@@ -1,0 +1,71 @@
+{
+  "country_select": {
+    "label": "Country",
+    "placeholder": "Select a country",
+    "search_placeholder": "Search country...",
+    "empty": "No country found."
+  },
+  "multi_select": {
+    "placeholder": "Select...",
+    "search_placeholder": "Search option...",
+    "empty": "No results found."
+  },
+  "file_dropzone": {
+    "label": "Select a file",
+    "drag_hint": "or drag and drop",
+    "allowed_types": "Allowed types: {types} | Max: {max}MB",
+    "remove_file": "Remove file",
+    "invalid_format": "Format not allowed: {type}",
+    "max_size": "File exceeds {size}MB"
+  },
+  "currency_select": {
+    "label": "Default currency",
+    "placeholder": "Select a currency",
+    "group_label": "Available currencies"
+  },
+  "date_field": {
+    "placeholder": "Select date"
+  },
+  "date_time_field": {
+    "placeholder": "Select date and time",
+    "hours": "Hours",
+    "minutes": "Minutes"
+  },
+  "tags_field": {
+    "placeholder": "Type and press Enter",
+    "remove": "Remove"
+  },
+  "church_field": {
+    "placeholder": "Select a church",
+    "empty_message": "No churches found",
+    "no_other_churches": "No other churches",
+    "select_type": "Select type",
+    "select_district": "Select district",
+    "all_districts": "All districts",
+    "clear": "Clear",
+    "type_all": "All",
+    "type_church": "Church",
+    "type_child_church": "Daughter church",
+    "type_cell": "Cell",
+    "type_preaching_point": "Preaching point",
+    "type_mission_field": "Mission field"
+  },
+  "church_multi_select": {
+    "placeholder": "Select churches",
+    "empty_message": "No churches found",
+    "show_less": "Show less",
+    "more_items": "+{count} more",
+    "no_permission": "You don't have permissions to assign churches",
+    "error_loading": "Unknown error",
+    "filter_by_district": "Filter by district (optional)",
+    "all_districts": "All districts"
+  },
+  "member_multi_select": {
+    "placeholder": "Select members",
+    "search_placeholder": "Search member by name or document...",
+    "empty_message": "No members found",
+    "show_less": "Show less",
+    "more_items": "+{count} more",
+    "document_prefix": "ID: {document}"
+  }
+}

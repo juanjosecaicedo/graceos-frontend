@@ -1,0 +1,12 @@
+{
+  "title": "Acceso Denegado",
+  "description": "No tienes permisos suficientes para acceder a esta página",
+  "reason_title": "¿Por qué veo este mensaje?",
+  "reason_1": "Tu rol actual no incluye los permisos necesarios",
+  "reason_2": "La página requiere permisos específicos que no tienes",
+  "reason_3": "Tu cuenta puede estar pendiente de activación",
+  "dashboard": "Ir al Dashboard",
+  "back": "Volver Atrás",
+  "help_title": "¿Necesitas acceso a esta página?",
+  "help_message": "Contacta a tu administrador para solicitar los permisos necesarios."
+}

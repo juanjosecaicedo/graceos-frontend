@@ -1,0 +1,11 @@
+{
+  "messages": {
+    "create_success": "Template created",
+    "create_error": "Error creating the template",
+    "update_success": "Template updated",
+    "update_error": "Error updating the template",
+    "delete_success": "Template deleted",
+    "delete_success_desc": "The template has been deleted.",
+    "delete_error": "Error deleting the template"
+  }
+}

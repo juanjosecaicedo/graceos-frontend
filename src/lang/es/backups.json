@@ -1,0 +1,49 @@
+{
+  "page": {
+    "title": "Copias de seguridad",
+    "description": "Genera, descarga y administra las copias de seguridad de la base de datos.",
+    "breadcrumbs": "Copias de seguridad"
+  },
+  "unauthorized": {
+    "title": "Acceso restringido",
+    "description": "Este módulo está reservado para usuarios del sistema con los permisos de copias de seguridad asignados."
+  },
+  "columns": {
+    "filename": "Archivo",
+    "type": "Tipo",
+    "status": "Estado",
+    "size": "Tamaño",
+    "created_at": "Creado",
+    "completed_at": "Finalizado"
+  },
+  "status": {
+    "completed": "Completado",
+    "pending": "En proceso",
+    "failed": "Fallido"
+  },
+  "type": {
+    "manual": "Manual",
+    "scheduled": "Programado"
+  },
+  "actions": {
+    "create": "Crear backup",
+    "creating": "Generando...",
+    "download": "Descargar"
+  },
+  "delete": {
+    "confirm_title": "¿Eliminar esta copia de seguridad?",
+    "confirm_description": "Esta acción no se puede deshacer. El archivo de backup se eliminará permanentemente.",
+    "confirm_button": "Eliminar",
+    "cancel_button": "Cancelar"
+  },
+  "table": {
+    "empty": "No se encontraron copias de seguridad."
+  },
+  "messages": {
+    "create_success": "Backup en proceso",
+    "create_success_desc": "La copia de seguridad se está generando, la lista se actualizará automáticamente.",
+    "create_error": "Error al generar el backup",
+    "delete_success": "Backup eliminado correctamente",
+    "delete_error": "Error al eliminar el backup"
+  }
+}

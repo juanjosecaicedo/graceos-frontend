@@ -1,0 +1,48 @@
+{
+  "title": "Testimonies Wall",
+  "description": "Moderate testimonies shared by members.",
+  "list": {
+    "breadcrumb": "Testimonies",
+    "empty": "No testimonies found.",
+    "delete_title": "Delete testimony?",
+    "delete_description": "This action cannot be undone."
+  },
+  "filters": {
+    "all": "All",
+    "status_label": "Status",
+    "category_label": "Category",
+    "search_placeholder": "Search by title or content..."
+  },
+  "status": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "categories": {
+    "healing": "Healing",
+    "provision": "Provision",
+    "salvation": "Salvation",
+    "family": "Family",
+    "answered_prayer": "Answered prayer",
+    "other": "Other"
+  },
+  "columns": {
+    "testimony": "Testimony",
+    "author": "Author",
+    "anonymous_on_wall": "Anonymous on wall",
+    "category": "Category",
+    "status": "Status",
+    "encouragements": "Encouragements"
+  },
+  "actions": {
+    "approve": "Approve",
+    "reject": "Reject"
+  },
+  "messages": {
+    "moderate_error": "Failed to moderate testimony.",
+    "moderate_approve_success": "Testimony approved.",
+    "moderate_reject_success": "Testimony rejected.",
+    "delete_success": "Testimony deleted.",
+    "delete_error": "Failed to delete testimony."
+  }
+}

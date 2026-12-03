@@ -1,0 +1,36 @@
+{
+  "messages": {
+    "success": "Importación completada",
+    "success_desc": "{created} creados, {updated} actualizados, {skipped} omitidos",
+    "error": "Error al importar",
+    "download_error": "Error al descargar el archivo"
+  },
+  "page": {
+    "title": "Centro de Importaciones",
+    "description": "Importa datos masivamente desde archivos CSV o Excel.",
+    "breadcrumb": "Importaciones"
+  },
+  "form": {
+    "title": "Configuración de importación",
+    "description": "Selecciona la entidad, descarga la plantilla, complétala y súbela para importar.",
+    "entity": "Entidad",
+    "entity_placeholder": "Selecciona una entidad...",
+    "format": "Formato",
+    "download_template": "Descargar plantilla ({format})",
+    "file_label": "Archivo a importar",
+    "drop_here": "Arrastra tu archivo aquí",
+    "drop_hint": "o haz clic para seleccionar — CSV, XLSX",
+    "file_size": "{size} KB — clic para cambiar",
+    "importing": "Importando...",
+    "import": "Importar"
+  },
+  "result": {
+    "title": "Resultado de la importación",
+    "total": "Total",
+    "created": "Creados",
+    "updated": "Actualizados",
+    "skipped": "Omitidos",
+    "errors": "Errores en {count} fila(s)",
+    "row": "Fila {row}"
+  }
+}

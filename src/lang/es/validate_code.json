@@ -1,0 +1,15 @@
+{
+  "title": "Verificar código",
+  "description": "Ingresa el código de verificación que enviamos a tu correo.",
+  "sent_to": "Código enviado a",
+  "code_label": "Código de verificación (6 dígitos)",
+  "code_placeholder": "Ingresa el código",
+  "code_required": "El código de verificación es requerido de 6 dígitos",
+  "submit_button": "Verificar código",
+  "validating": "Validando...",
+  "error_invalid_code": "Código de verificación inválido o expirado",
+  "resend_code": "Reenviar código",
+  "resend_in": "Reenviar código en",
+  "code_sent": "Hemos enviado un código de 6 dígitos a tu correo electrónico.",
+  "back_to_forgot": "Cambiar dirección de correo"
+}

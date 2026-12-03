@@ -1,0 +1,347 @@
+{
+  "title": "Worship",
+  "description": "Organize worship groups, service schedules, setlists, songs, templates, and reminders.",
+  "nav": {
+    "plans": "Schedules",
+    "songs": "Songs",
+    "templates": "Templates & Reminders",
+    "settings": "Settings"
+  },
+  "common": {
+    "active_church": "Active church",
+    "select_church": "Select church",
+    "clear_filters": "Clear filters",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "remove": "Remove",
+    "add": "Add",
+    "view": "View",
+    "close": "Close",
+    "description": "Description",
+    "others": "Others",
+    "move_down": "Move down",
+    "move_up": "Move up"
+  },
+  "status": {
+    "draft": "Draft",
+    "published": "Published"
+  },
+  "assignment_status": {
+    "pending": "Pending",
+    "accepted": "Confirmed",
+    "declined": "Declined"
+  },
+  "availability": {
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "busy": "Busy"
+  },
+  "validation": {
+    "name_required": "Name is required.",
+    "title_required": "Title is required.",
+    "member_required": "Select a member.",
+    "key_invalid": "Enter a valid key (e.g. G, Bb, Am).",
+    "time_sig_invalid": "Use time signature format (e.g. 4/4 or 6/8).",
+    "url_invalid": "Enter a valid URL (http or https).",
+    "days_range": "Days must be between 0 and 30.",
+    "time_invalid": "Select a valid time (HH:mm).",
+    "duration_range": "Duration is out of the allowed range",
+    "position_required": "Position is required",
+    "team_required": "Team is required",
+    "tempo_range": "Tempo is out of the allowed range",
+    "theme_max_length": "A theme is too long",
+    "themes_max": "Too many themes"
+  },
+  "toasts": {
+    "team_added": "Worship group added.",
+    "team_removed": "Worship group removed.",
+    "position_saved": "Position saved.",
+    "position_deleted": "Position deleted.",
+    "organizer_added": "Organizer added.",
+    "organizer_removed": "Organizer removed.",
+    "plan_created": "Schedule created.",
+    "plan_updated": "Schedule updated.",
+    "plan_published": "Schedule published and invitations sent.",
+    "plan_deleted": "Schedule deleted.",
+    "setlist_saved": "Setlist saved.",
+    "assignment_added": "Member scheduled.",
+    "assignment_removed": "Assignment removed.",
+    "song_created": "Song created.",
+    "song_updated": "Song updated.",
+    "song_deleted": "Song deleted.",
+    "song_copied": "Song copied to your library.",
+    "file_added": "Resource attached to song.",
+    "file_deleted": "Resource removed.",
+    "template_saved": "Template saved.",
+    "template_deleted": "Template deleted.",
+    "rule_saved": "Reminder rule saved.",
+    "rule_deleted": "Reminder rule deleted."
+  },
+  "plans": {
+    "columns": {
+      "title": "Title",
+      "date": "Date & time",
+      "status": "Status",
+      "team": "Team"
+    },
+    "filters": {
+      "from": "From",
+      "to": "To"
+    },
+    "actions": {
+      "new": "New schedule",
+      "open": "Manage",
+      "create": "Create schedule",
+      "publish": "Publish",
+      "open_chat": "Service chat"
+    },
+    "empty": "No schedules found in this date range.",
+    "not_found": "Schedule not found.",
+    "published_by": "Published by {name}",
+    "chat_error": "Could not open the service chat.",
+    "create": {
+      "title": "New schedule",
+      "description": "Select an event or an available weekly service date to schedule the worship team.",
+      "source": "Service or event",
+      "source_placeholder": "Choose an available event or service date",
+      "template_optional": "Template (optional)",
+      "no_template": "No template (blank)",
+      "custom_title": "Custom title (optional)",
+      "notes": "Notes",
+      "loading_sources": "Loading options...",
+      "no_sources": "No options available"
+    },
+    "edit": {
+      "title": "Edit schedule"
+    },
+    "delete": {
+      "title": "Delete schedule",
+      "message": "This schedule, its setlist, and its assignments will be deleted. This action cannot be undone."
+    },
+    "detail": {
+      "title": "Schedule details",
+      "description": "Manage scheduled members, setlist order, and publication status."
+    },
+    "tabs": {
+      "team": "Team",
+      "setlist": "Setlist"
+    },
+    "team": {
+      "assign": "Schedule member",
+      "empty": "No members scheduled for this service yet.",
+      "position": "Position",
+      "position_placeholder": "Select a position",
+      "select_position_first": "Select a position first.",
+      "force_assign": "Schedule anyway",
+      "no_candidates": "No members found in the linked worship groups."
+    },
+    "setlist": {
+      "add_song": "Add song",
+      "add_moment": "Add moment",
+      "edit_moment": "Edit moment",
+      "moment_title": "Moment title",
+      "duration_minutes": "Duration (minutes)",
+      "lead_optional": "Lead / singer (optional)",
+      "no_lead": "No lead",
+      "total_minutes": "{minutes} min total",
+      "empty": "The setlist is empty. Add songs or service moments.",
+      "edit_song": "Edit song",
+      "minutes_placeholder": "Duration in minutes",
+      "minutes_short": "{minutes} min",
+      "song_key": "Key"
+    }
+  },
+  "songs": {
+    "title": "Song library",
+    "description": "Manage ChordPro songs, keys, attached resources, and shared repertoire across churches.",
+    "tabs": {
+      "own": "My library",
+      "shared": "Shared"
+    },
+    "shared_help": "Songs shared by other churches. Copy them to your library to use them in your setlists.",
+    "columns": {
+      "title": "Song",
+      "key": "Key",
+      "tempo": "Tempo / Time",
+      "visibility": "Visibility"
+    },
+    "visibility": {
+      "private": "Private",
+      "shared": "Shared"
+    },
+    "filters": {
+      "search": "Search by title, artist, or lyrics...",
+      "all_keys": "All keys",
+      "all_themes": "All themes",
+      "all_churches": "All churches",
+      "tempo_min": "Min BPM",
+      "tempo_max": "Max BPM"
+    },
+    "actions": {
+      "new": "New song",
+      "copy": "Copy",
+      "open_existing": "Open existing"
+    },
+    "empty": "No songs match the current filters.",
+    "not_found": "Song not found.",
+    "create": {
+      "title": "New song",
+      "description": "Add a song with ChordPro lyrics and musical metadata."
+    },
+    "edit": {
+      "title": "Edit song",
+      "description": "Update song metadata, key, or ChordPro chart."
+    },
+    "detail": {
+      "title": "Song details",
+      "description": "Preview and transpose the ChordPro sheet and manage attachments.",
+      "original_key": "Original: {key}"
+    },
+    "form": {
+      "details": "Details & ChordPro",
+      "artist": "Artist / Author",
+      "tempo": "Tempo (BPM)",
+      "time_signature": "Time signature",
+      "themes": "Themes (comma-separated, max 4)",
+      "themes_placeholder": "Grace, Worship, Praise",
+      "copyright": "Copyright",
+      "chordpro": "Lyrics & chords (ChordPro)",
+      "preview": "Chart preview",
+      "preview_empty": "Enter ChordPro lyrics and chords to preview the chart.",
+      "ccli": "CCLI",
+      "chordpro_placeholder": "Write lyrics and chords in ChordPro format",
+      "structure": "Structure",
+      "structure_placeholder": "E.g. Intro, Verse, Chorus",
+      "time_signature_placeholder": "E.g. 4/4"
+    },
+    "files": {
+      "title": "Files & links",
+      "upload": "Upload file",
+      "add_link": "Add link",
+      "link_name": "Link name",
+      "empty": "No files or links attached yet.",
+      "max_size_error": "The file exceeds the maximum allowed size",
+      "url": "URL",
+      "url_placeholder": "https://..."
+    },
+    "bpm_value": "{tempo} BPM"
+  },
+  "templates": {
+    "page_title": "Templates & Reminders",
+    "page_description": "Create reusable service structures and configure automated reminders for your team.",
+    "title": "Schedule templates",
+    "empty": "No templates created yet.",
+    "summary": "{moments} moments · {slots} positions",
+    "actions": {
+      "new": "New template",
+      "use": "Use template"
+    },
+    "use": {
+      "title": "Create schedule from «{name}»"
+    },
+    "create": {
+      "title": "New template",
+      "description": "Define reusable moments and team positions to build schedules quickly."
+    },
+    "edit": {
+      "title": "Edit template",
+      "description": "Update the template's moments and team positions."
+    },
+    "delete": {
+      "title": "Delete template",
+      "message": "Schedules already created from this template will be kept."
+    },
+    "form": {
+      "basics": "General information",
+      "name": "Template name",
+      "plan_title": "Default schedule title",
+      "moments": "Service moments",
+      "slots": "Team positions",
+      "member_optional": "Pre-assigned member (optional)",
+      "no_member": "No member (chosen when scheduling)"
+    },
+    "result": {
+      "title": "Schedule created from template",
+      "scheduled": "{count} member(s) scheduled in draft.",
+      "skipped": "Could not be scheduled",
+      "warnings": "Scheduled with schedule conflicts",
+      "open_positions": "Positions without a member",
+      "open_plan": "Open schedule"
+    }
+  },
+  "reminders": {
+    "title": "Reminder rules",
+    "empty": "No reminder rules configured yet.",
+    "new_title": "New reminder rule",
+    "edit_title": "Edit reminder rule",
+    "days_before": "Days before (0 to 30)",
+    "time": "Send time",
+    "audience": "Audience",
+    "template_scope": "Apply to template",
+    "all_plans": "All schedules",
+    "same_day": "Same day",
+    "days_label": "{days} day(s) before",
+    "audiences": {
+      "pending": "Only those who have not answered",
+      "everyone": "Everyone scheduled"
+    },
+    "actions": {
+      "new": "New rule"
+    },
+    "delete": {
+      "title": "Delete rule",
+      "message": "This automated reminder will no longer be sent."
+    }
+  },
+  "settings": {
+    "title": "Worship Settings",
+    "description": "Link existing teams, manage positions, assign organizers, and review unavailabilities.",
+    "teams": {
+      "title": "Worship groups",
+      "description": "Choose existing teams without duplicating them. Removing a group does not delete the original team.",
+      "select_placeholder": "Choose an existing team...",
+      "add": "Add group",
+      "empty": "No worship groups linked yet.",
+      "members_count": "{count} member(s)",
+      "remove_title": "Remove worship group",
+      "remove_message": "This team will no longer be listed as a worship group, but the original team and its members remain intact."
+    }
+  },
+  "positions": {
+    "title": "Positions",
+    "description": "Musical and technical roles grouped by section.",
+    "new": "New position",
+    "new_title": "New position",
+    "edit_title": "Edit position",
+    "name": "Position name",
+    "group_name": "Section (optional)",
+    "group_placeholder": "e.g. Vocals, Band, Production",
+    "leads_worship": "Leads worship (can edit setlist)",
+    "leads_badge": "Leads",
+    "empty": "No positions configured yet.",
+    "delete_title": "Delete position",
+    "delete_message": "Are you sure you want to delete this position?"
+  },
+  "organizers": {
+    "title": "Organizers (Mobile app)",
+    "description": "Members with delegated roles to manage worship from the mobile app.",
+    "member": "Member",
+    "role": "Role",
+    "empty": "No organizers assigned yet.",
+    "roles": {
+      "administrative_director": "Administrative director",
+      "music_director": "Music director",
+      "scheduler": "Scheduler",
+      "song_editor": "Song editor"
+    },
+    "remove_title": "Remove organizer",
+    "remove_message": "The member will lose this organizer role in the mobile app."
+  },
+  "unavailabilities": {
+    "title": "Unavailable dates",
+    "description": "Dates blocked by team members within the selected range.",
+    "empty": "No unavailable dates registered in this range."
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "page_title": "Roles y Permisos",
+  "page_desc": "Sistema de roles personalizable con permisos granulares",
+  "create_button": "Crear Rol Personalizado",
+  "create_first": "Crear Primer Rol",
+  "copy_suffix": "(Copia)",
+  "loading": "Cargando roles y permisos...",
+  "stats": {
+    "total_roles": "Total Roles",
+    "total_roles_desc": "Roles registrados",
+    "assigned_users": "Usuarios Asignados",
+    "assigned_users_desc": "Total usuarios con roles",
+    "available_permissions": "Permisos Disponibles",
+    "available_permissions_desc": "Permisos granulares"
+  },
+  "roles_list": {
+    "title": "Roles",
+    "description": "Roles configurados en el sistema",
+    "empty_title": "No hay roles",
+    "empty_desc": "Crea roles específicos para las necesidades de tu iglesia",
+    "permissions_label": "Permisos asignados",
+    "no_permissions": "Sin permisos asignados",
+    "show_more": "+{count} más",
+    "show_less": "Mostrar menos"
+  },
+  "matrix": {
+    "title": "Matriz de Permisos",
+    "description": "Vista general de permisos por rol — haz clic en cada celda para activar o desactivar",
+    "search_placeholder": "Buscar permiso por nombre o clave...",
+    "permission_column": "Permiso",
+    "permission_granted": "Permiso concedido (clic para quitar)",
+    "permission_revoked": "Sin permiso (clic para conceder)",
+    "no_matches": "No se encontraron permisos que coincidan con la búsqueda.",
+    "loading": "Cargando matriz de permisos..."
+  },
+  "dialog": {
+    "create_title": "Crear Nuevo Rol",
+    "edit_title": "Editar Rol",
+    "create_desc": "Crea un nuevo rol con permisos específicos para tu organización.",
+    "edit_desc": "Actualiza la información del rol.",
+    "name_label": "Nombre del rol",
+    "name_placeholder": "Ej: Líder de Alabanza",
+    "name_required": "El nombre es obligatorio",
+    "guard_label": "Guard",
+    "guard_required": "El guard es obligatorio",
+    "cancel": "Cancelar",
+    "save_create": "Crear Rol",
+    "save_edit": "Actualizar Rol",
+    "saving": "Guardando..."
+  },
+  "delete_dialog": {
+    "title": "¿Eliminar rol?",
+    "desc": "Esto eliminará permanentemente el rol {name}. Esta acción no se puede deshacer.",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar Rol"
+  },
+  "messages": {
+    "create_success": "Rol creado con éxito.",
+    "create_error": "Error al crear el rol",
+    "update_success": "Rol actualizado con éxito.",
+    "update_error": "Error al actualizar el rol",
+    "delete_success": "Rol eliminado con éxito.",
+    "delete_error": "Error al eliminar el rol",
+    "permission_update_error": "Error al actualizar el permiso"
+  }
+}

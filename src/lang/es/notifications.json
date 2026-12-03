@@ -1,0 +1,117 @@
+{
+  "title": "Notificaciones",
+  "description": "Gestiona y envía notificaciones a miembros y equipos",
+  "new_notification": "Nueva Notificación",
+  "edit_notification": "Editar Notificación",
+  "edit_description": "Modifica los detalles de la notificación.",
+  "new_description": "Crea una nueva notificación para enviar a los miembros.",
+  "mark_all_as_read": "Marcar todas como leídas",
+  "form": {
+    "title": "Título",
+    "title_placeholder": "Título de la notificación",
+    "message": "Mensaje",
+    "message_placeholder": "Contenido de la notificación",
+    "type": "Tipo",
+    "type_placeholder": "Seleccionar tipo",
+    "priority": "Prioridad",
+    "priority_placeholder": "Seleccionar prioridad",
+    "recipients": "Destinatarios",
+    "recipients_placeholder": "Seleccionar destinatarios",
+    "send_now": "Enviar ahora",
+    "send_now_description": "Envía la notificación inmediatamente o guárdala como borrador",
+    "processing": "Procesando...",
+    "update": "Actualizar",
+    "send": "Enviar Notificación"
+  },
+  "stats": {
+    "total": "Total Notificaciones",
+    "sent": "Enviadas",
+    "unread": "No leídas",
+    "read_rate": "Tasa de Lectura",
+    "active_users": "Usuarios Activos",
+    "this_month": "Este mes: {count}",
+    "of_total": "{percentage}% del total",
+    "average": "Promedio",
+    "receive_notifications": "Reciben notificaciones",
+    "pending": "Pendientes",
+    "pending_review": "{count} mensajes por revisar",
+    "pending_review_singular": "1 mensaje por revisar"
+  },
+  "filters": {
+    "search_placeholder": "Buscar notificaciones...",
+    "filter_type": "Filtrar por tipo",
+    "filter_priority": "Filtrar por prioridad",
+    "all_types": "Todos los tipos",
+    "all_priorities": "Todas las prioridades",
+    "status_all": "Todas",
+    "status_unread": "Sin leer",
+    "status_read": "Leídas",
+    "clear_search": "Limpiar filtros"
+  },
+  "history": {
+    "title": "Historial de Notificaciones",
+    "description": "Gestiona todas las notificaciones enviadas y programadas",
+    "no_notifications": "No se encontraron notificaciones",
+    "no_notifications_desc": "No tienes notificaciones en este momento o no coinciden con los filtros aplicados."
+  },
+  "types": {
+    "general": "General",
+    "member": "Miembro",
+    "event": "Evento",
+    "finance": "Finanzas",
+    "meeting": "Reunión"
+  },
+  "priorities": {
+    "low": "Baja",
+    "normal": "Normal",
+    "high": "Alta",
+    "urgent": "Urgente"
+  },
+  "status": {
+    "sent": "Enviado",
+    "scheduled": "Programado",
+    "error": "Error",
+    "draft": "Borrador",
+    "read": "Leída",
+    "unread": "No leída"
+  },
+  "messages": {
+    "load_error": "Error al cargar notificaciones",
+    "load_error_desc": "No se pudieron cargar las notificaciones",
+    "updated": "Notificación actualizada",
+    "updated_desc": "La notificación ha sido actualizada exitosamente.",
+    "sent": "Notificación enviada",
+    "sent_desc": "Notificación enviada a {count} destinatarios.",
+    "process_error": "Hubo un problema al procesar la notificación.",
+    "confirm_delete": "¿Estás seguro de eliminar esta notificación?",
+    "deleted": "Notificación eliminada",
+    "deleted_desc": "La notificación ha sido eliminada exitosamente.",
+    "delete_error": "No se pudo eliminar la notificación."
+  },
+  "recipients_groups": {
+    "general": "General",
+    "teams": "Equipos"
+  },
+  "fallback": {
+    "default_title": "Nueva notificación",
+    "default_message": "Tienes una nueva actualización en la plataforma.",
+    "daily_verse_expired_title": "Asignación de Versículo Diario expirada",
+    "daily_verse_expired_with_date": "Asignación de Versículo Diario expirada ({date})",
+    "daily_verse_expired_body": "El plazo de {phase} para {member} ha vencido sin completarse.",
+    "daily_verse_phase_upload": "carga de contenido",
+    "daily_verse_phase_response": "confirmación",
+    "daily_verse_default_member": "el miembro designado",
+    "daily_verse_rejected_title": "Versículo Diario rechazado",
+    "daily_verse_rejected_with_date": "Versículo Diario rechazado ({date})",
+    "daily_verse_rejected_body": "{member} rechazó la asignación del Versículo Diario.{reason}",
+    "daily_verse_reason_prefix": " Motivo: {reason}",
+    "service_reminder_title": "Recordatorio de servicio",
+    "service_reminder_named_title": "Recordatorio de servicio: {name}",
+    "service_reminder_body": "Te recordamos que el servicio comenzará pronto.",
+    "service_reminder_time_body": "Te recordamos que el servicio comenzará a las {time}.",
+    "appointment_title": "Notificación de cita",
+    "appointment_body": "Tienes una actualización en tus citas.",
+    "volunteer_title": "Notificación de voluntariado",
+    "volunteer_body": "Tienes una actualización en tus postulaciones de voluntariado."
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "title": "Spiritual Tracking",
+  "description": "Spiritual score and growth of members by church",
+  "select_church_label": "Church:",
+  "select_church_placeholder": "Select a church...",
+  "no_churches_available": "No churches available",
+  "updating": "Updating...",
+  "member_single": "member",
+  "member_plural": "members",
+  "empty_church_title": "Select a church",
+  "empty_church_description": "Choose a church in the selector to explore member spiritual score and maturity.",
+  "stats": {
+    "total_members": "Total Members",
+    "registered": "registered",
+    "active": "Active",
+    "baptized": "Baptized",
+    "avg_score": "Average Score",
+    "pts": "pts"
+  },
+  "filters": {
+    "search_placeholder": "Search by name...",
+    "status": "Status",
+    "all_statuses": "All statuses",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "levels": {
+    "title": "Levels:",
+    "leader": "Leader",
+    "mature": "Mature",
+    "growing": "Growing",
+    "new_believer": "New Believer"
+  },
+  "breakdown": {
+    "seniority": "Seniority",
+    "baptized": "Baptism",
+    "team": "Teams",
+    "event_attendance": "Events",
+    "service_attendance": "Services",
+    "pastor": "Pastor",
+    "church_responsible": "Responsible"
+  },
+  "member_card": {
+    "pastor": "Pastor",
+    "active": "Active",
+    "inactive": "Inactive",
+    "score_label": "Spiritual score",
+    "baptized_badge": "Baptized"
+  },
+  "empty_results_title": "No results",
+  "empty_results_description": "No members matching the applied filters were found.",
+  "list": {
+    "showing": "Showing {filtered} of {total} members",
+    "sorted_by": "Sorted by spiritual score"
+  }
+}

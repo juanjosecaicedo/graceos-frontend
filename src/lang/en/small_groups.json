@@ -1,0 +1,119 @@
+{
+  "title": "Small Groups & Cells",
+  "description": "Manage small groups, members, join requests, and weekly sessions.",
+  "list": {
+    "breadcrumb": "Small Groups",
+    "new_button": "New group",
+    "empty": "No small groups found.",
+    "delete_title": "Delete small group?",
+    "delete_description": "This action cannot be undone."
+  },
+  "filters": {
+    "all": "All",
+    "category_label": "Category",
+    "day_label": "Day",
+    "status_label": "Status",
+    "search_placeholder": "Search by name or address..."
+  },
+  "categories": {
+    "general": "General",
+    "youth": "Youth",
+    "couples": "Couples",
+    "men": "Men",
+    "women": "Women",
+    "kids": "Kids"
+  },
+  "days": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "roles": {
+    "member": "Member",
+    "co_leader": "Co-leader",
+    "leader": "Leader"
+  },
+  "member_status": {
+    "pending": "Pending",
+    "active": "Active",
+    "left": "Left"
+  },
+  "columns": {
+    "name": "Group",
+    "category": "Category",
+    "schedule": "Schedule",
+    "leader": "Leader",
+    "members": "Members",
+    "status": "Status"
+  },
+  "create": {
+    "title": "New Small Group",
+    "description": "Create a new cell or small group.",
+    "breadcrumb": "New",
+    "card_title": "Group details"
+  },
+  "form": {
+    "name_label": "Name",
+    "name_placeholder": "E.g. North Cell",
+    "category_label": "Category",
+    "status_label": "Status",
+    "day_label": "Meeting day",
+    "day_placeholder": "Select day...",
+    "time_label": "Time",
+    "leader_label": "Leader",
+    "leader_placeholder": "Select leader...",
+    "capacity_label": "Max capacity",
+    "address_label": "Address",
+    "description_label": "Description",
+    "is_open_label": "Open to new join requests",
+    "submit_create": "Create group",
+    "submit_update": "Save changes"
+  },
+  "detail": {
+    "title": "Small Group Detail",
+    "not_found": "Small group not found.",
+    "edit_title": "Edit Small Group",
+    "members_title": "Members & Requests",
+    "members_empty": "No members in this group yet."
+  },
+  "sessions": {
+    "title": "Weekly Sessions",
+    "empty": "No sessions recorded yet.",
+    "new_button": "New session",
+    "dialog_title": "Record Weekly Session",
+    "date_label": "Date",
+    "topic_label": "Topic",
+    "visitors_label": "Visitors",
+    "visitors_count": "Visitors",
+    "notes_label": "Notes",
+    "attendance_label": "Member attendance",
+    "submit": "Save session"
+  },
+  "validation": {
+    "name_min": "Name must be at least 2 characters.",
+    "date_required": "Date is required.",
+    "topic_min": "Topic must be at least 2 characters."
+  },
+  "messages": {
+    "create_success": "Small group created successfully.",
+    "create_error": "Failed to create small group.",
+    "update_success": "Small group updated successfully.",
+    "update_error": "Failed to update small group.",
+    "delete_success": "Small group deleted successfully.",
+    "delete_error": "Failed to delete small group.",
+    "approve_success": "Join request approved.",
+    "approve_error": "Failed to approve request.",
+    "reject_success": "Join request rejected.",
+    "reject_error": "Failed to reject request.",
+    "session_success": "Session recorded successfully.",
+    "session_error": "Failed to record session."
+  }
+}

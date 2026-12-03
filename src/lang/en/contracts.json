@@ -1,0 +1,88 @@
+{
+  "title": "Contracts",
+  "description": "Manage employment and ministerial contracts",
+  "types": {
+    "permanent": "Permanent",
+    "temporary": "Temporary",
+    "part_time": "Part Time",
+    "volunteer": "Volunteer",
+    "contractor": "Contractor",
+    "intern": "Intern"
+  },
+  "statuses": {
+    "active": "Active",
+    "expired": "Expired",
+    "terminated": "Terminated",
+    "pending": "Pending"
+  },
+  "salary_types": {
+    "monthly": "Monthly",
+    "weekly": "Weekly",
+    "biweekly": "Biweekly",
+    "annual": "Annual",
+    "hourly": "Hourly"
+  },
+  "count": "{count} contract(s) registered",
+  "new": "New Contract",
+  "empty": "No contracts registered.",
+  "create_title": "New Contract",
+  "edit_title": "Edit Contract",
+  "create_modal_title": "New Contract",
+  "edit_modal_title": "Edit Contract",
+  "delete_title": "Delete contract?",
+  "delete_desc": "This action cannot be undone.",
+  "delete_dialog_title": "Delete contract?",
+  "delete_dialog_desc": "This action cannot be undone.",
+  "expiring_soon": "Expiring soon",
+  "indefinite": "Indefinite",
+  "start": "Start",
+  "end": "End",
+  "start_date": "Start Date",
+  "end_date": "End Date",
+  "salary": "Salary",
+  "church": "Church",
+  "benefits": "Benefits",
+  "buttons": {
+    "create": "Create Contract",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "validation": {
+    "church_required": "Church or campus is required",
+    "type_required": "Contract type is required",
+    "start_date_required": "Start date is required",
+    "end_date_after_start": "End date must be after the start date.",
+    "invalid_salary": "Salary must be a number greater than or equal to zero."
+  },
+  "form": {
+    "church": "Church / Campus",
+    "select_church": "Select church",
+    "contract_type": "Contract Type",
+    "select_type": "Select type",
+    "status": "Status",
+    "select_status": "Select status",
+    "start_date": "Start Date",
+    "end_date": "End Date",
+    "end_date_hint": "(empty = indefinite)",
+    "salary": "Salary / Compensation",
+    "currency": "Currency",
+    "frequency": "Frequency",
+    "benefits": "Benefits",
+    "benefits_placeholder": "e.g. Health insurance, transport allowance...",
+    "add_benefit": "Add",
+    "notes": "Notes",
+    "notes_placeholder": "Special conditions, remarks...",
+    "create": "Create Contract",
+    "save": "Save Changes",
+    "cancel": "Cancel"
+  },
+  "messages": {
+    "create_success": "Contract created successfully.",
+    "create_error": "Error creating contract",
+    "update_success": "Contract updated successfully.",
+    "update_error": "Error updating contract",
+    "delete_success": "Contract deleted successfully.",
+    "delete_error": "Error deleting contract"
+  }
+}

@@ -108,8 +108,9 @@ Plantilla real de página de creación (adaptar módulo/entidad): [src/app/[loca
 **Este proyecto NO usa `next-intl`** (`useTranslations`/`getTranslations`), aunque la plantilla de `/modal-to-page-crud` lo sugiera. La convención real es:
 
 - Hook `useTranslation()` desde `@/context/i18n-context` (Client Component), que expone `{ locale, t }`.
-- `t("modulo.seccion.clave")` con **notación de punto sobre un diccionario JSON anidado**, no namespaces separados por módulo.
-- Diccionarios completos en un único archivo por idioma: [src/lang/en.json](src/lang/en.json) y [src/lang/es.json](src/lang/es.json). Agrega las claves nuevas del módulo anidadas bajo su propia clave raíz (ej. `events.form.create`, `events.validation.title_min`).
+- `t("modulo.seccion.clave")` con **notación de punto**, donde el primer segmento es el namespace del módulo.
+- Motor: `i18next` + `next-i18next` (v16). Un namespace por módulo: [src/lang/es/](src/lang/es/) y [src/lang/en/](src/lang/en/), un JSON por namespace. El primer segmento de la clave es el archivo (`events.form.create` → `events.json`).
+- Al crear un namespace nuevo ejecuta `pnpm i18n:generate`; tras cambiar traducciones ejecuta `pnpm i18n:check`.
 - No hay equivalente server-side (`getTranslations`) en uso real — las páginas de creación/edición son client components y usan el hook directamente.
 
 Al generar código con `/modal-to-page-crud`, adapta la plantilla genérica de i18n a este hook real; no introduzcas `next-intl`.
@@ -139,7 +140,7 @@ Autorización en UI: `PermissionGuard` ([src/components/auth/permission-guard.ts
 - Ningún archivo debe superar 100 líneas. Si un componente o lógica crece, se debe dividir en módulos, subcomponentes o utilidades con responsabilidades separadas.
 - Todo cambio debe seguir el patrón de módulos: una responsabilidad por archivo, sin archivos monolíticos ni lógica mezclada en el mismo bloque.
 - Todo formulario nuevo o modificado debe incluir validación con Zod y enlazarla con `react-hook-form` (`zodResolver` o equivalente). No se aceptan validaciones ad hoc, condicionales sueltas ni solo validación HTML nativa.
-- Regla global de i18n: todos los textos visibles en UI deben ser traducibles. No se aceptan strings hardcodeados en JSX, placeholders, toasts, validaciones, títulos, badges, tooltips, mensajes de error, labels, botones ni textos de estado. Cada texto visible debe salir de `t("...")` usando `useTranslation()` del contexto del proyecto y deben agregarse en [src/lang/es.json](src/lang/es.json) y [src/lang/en.json](src/lang/en.json).
+- Regla global de i18n: todos los textos visibles en UI deben ser traducibles. No se aceptan strings hardcodeados en JSX, placeholders, toasts, validaciones, títulos, badges, tooltips, mensajes de error, labels, botones ni textos de estado. Cada texto visible debe salir de `t("...")` usando `useTranslation()` del contexto del proyecto y deben agregarse en [src/lang/es/](src/lang/es/) y [src/lang/en/](src/lang/en/).
 - Cuando se detecte texto literal, el agente debe reemplazarlo por la clave correcta, no dejarlo como valor fijo. Si la traducción no existe, debe agregarse en ambos idiomas con la misma estructura jerárquica (`module.section.key`) y mantener la clave en inglés y en español sincronizadas.
 - Documentación real de traducción: `useTranslation()` expone `{ locale, t }`; se usa como `t("events.form.create")`, `t("auth.protected_route.back_to_login")`, `t("common.loading")` y se soporta interpolación con parámetros como `t("dashboard.birthdays.age_celebration", { age, date })`. Para validaciones Zod, usa mensajes traducibles en el builder del schema (`t("validation...")`) y no texto fijo. En componentes de servidor que no tienen hook, usa `__()` desde [src/lib/i18n.ts](src/lib/i18n.ts) con claves tipo `access_denied.title`.
 - Las reglas anteriores tienen prioridad sobre la conveniencia inmediata: cuando un archivo se vuelva grande o una funcionalidad mezcle responsabilidades, refactorizar antes de continuar.

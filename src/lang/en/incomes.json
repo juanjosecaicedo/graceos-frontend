@@ -1,0 +1,138 @@
+{
+  "messages": {
+    "create_error": "Error creating the income",
+    "create_success": "Income created successfully",
+    "name_desc": "Name: {name}",
+    "bulk_create_error": "Error creating the incomes",
+    "bulk_create_success": "Incomes created successfully",
+    "bulk_create_success_desc": "{count} incomes were created",
+    "update_error": "Error updating the income",
+    "update_success": "Income updated successfully",
+    "delete_error": "Error deleting the income",
+    "delete_success": "Income deleted successfully",
+    "fetch_error": "Error fetching incomes",
+    "not_invoiced_fetch_error": "Error fetching uninvoiced incomes",
+    "stats_fetch_error": "Error fetching income statistics",
+    "siigo_send_success": "Income sent to Siigo successfully",
+    "siigo_send_error": "Error sending to Siigo"
+  },
+  "page": {
+    "title": "Incomes",
+    "description": "Here you can view the recorded incomes.",
+    "breadcrumb": "Incomes"
+  },
+  "table": {
+    "search_placeholder": "Search by income name...",
+    "empty_message": "No incomes found.",
+    "categories_link": "Income Categories",
+    "actions": "Actions",
+    "open_actions": "More actions for {name}",
+    "send_to_siigo": "Send to Siigo"
+  },
+  "columns": {
+    "name": "Income Name",
+    "category": "Category",
+    "no_category": "Uncategorized",
+    "church": "Church",
+    "date": "Date",
+    "donor": "Donor",
+    "amount": "Amount",
+    "metadata": "Metadata",
+    "created_at": "Created: {date}",
+    "updated_at": "Updated: {date}"
+  },
+  "form": {
+    "new_income": "New Income",
+    "create_title": "Create New Income",
+    "edit_title": "Edit Income",
+    "create_description": "Enter the details for the new income.",
+    "edit_description": "Update the income details.",
+    "church": "Church",
+    "church_placeholder": "Select Church",
+    "name": "Income Name",
+    "name_placeholder": "Income",
+    "category": "Category",
+    "category_placeholder": "Select Category",
+    "category_search_placeholder": "Search category...",
+    "category_empty": "No categories found.",
+    "create_categories": "Create categories",
+    "date": "Date",
+    "date_placeholder": "Select a date",
+    "donor": "Donor",
+    "donor_placeholder": "Donor name",
+    "member": "Member",
+    "member_placeholder": "Select Member",
+    "donor_or_member_hint": "Enter the donor's name or select a member from the system.",
+    "amount": "Amount",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "submit_create": "Create Income",
+    "submit_update": "Update Income"
+  },
+  "form_multiple": {
+    "trigger_button": "Create multiple incomes",
+    "title": "Create multiple incomes",
+    "description": "Record multiple incomes at once under the same category",
+    "group_name": "Group Name",
+    "group_name_placeholder": "E.g.: Sunday Tithes 11/20",
+    "section_title": "Incomes",
+    "add_row": "Add Income",
+    "col_donor_member": "Donor / Member",
+    "col_amount": "Amount",
+    "col_date": "Date",
+    "or_separator": "OR",
+    "remove_row": "Remove income {index}",
+    "donor_or_member_hint": "Enter the donor's name or select a member from the system.",
+    "submit": "Save Incomes"
+  },
+  "combobox": {
+    "placeholder": "Select income...",
+    "placeholder_optional": "Select income (optional)...",
+    "search_placeholder": "Search by name...",
+    "loading": "Loading incomes...",
+    "empty": "No incomes found.",
+    "clear": "Clear selection"
+  },
+  "stats": {
+    "loading": "Loading...",
+    "total_title": "Total Incomes",
+    "total_subtitle": "All records",
+    "current_month_title": "Current Month",
+    "current_month_subtitle": "Current month incomes",
+    "month_records_title": "Month Records",
+    "month_records_singular": "{count} record this month",
+    "month_records_plural": "{count} records this month"
+  },
+  "charts": {
+    "loading": "Loading data...",
+    "no_data": "No data available",
+    "category": {
+      "title": "Incomes by Category",
+      "description": "Current month distribution",
+      "total": "Total: {amount}",
+      "active_singular": "{count} active category",
+      "active_plural": "{count} active categories"
+    },
+    "trend": {
+      "title": "Income Trend",
+      "series_incomes": "Incomes",
+      "series_count": "Count",
+      "growth": "Trending up by {percentage}% this month",
+      "decline": "Trending down by {percentage}% this month",
+      "no_change": "No change this month",
+      "footer_subtitle": "Showing total incomes for the last {months} months"
+    }
+  },
+  "validation": {
+    "amount_required": "Amount is required",
+    "amount_positive": "Amount must be greater than 0",
+    "category_name_min": "Category name must be at least 2 characters",
+    "color_invalid": "Must be a valid hexadecimal color",
+    "name_required": "Name is required",
+    "category_required": "You must select a category",
+    "date_invalid": "Invalid date",
+    "church_required": "Church is required",
+    "donor_or_member_required": "You must enter a member or a donor",
+    "min_one_income": "You must add at least one income"
+  }
+}

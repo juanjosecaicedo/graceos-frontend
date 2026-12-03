@@ -1,0 +1,39 @@
+{
+  "messages": {
+    "create_error": "Error creating the district",
+    "create_success": "District created successfully",
+    "update_error": "Error updating the district",
+    "update_success": "District updated successfully",
+    "delete_error": "Error deleting the district",
+    "delete_success": "District deleted successfully",
+    "name_desc": "Name: {name}"
+  },
+  "page": {
+    "title": "Districts",
+    "description": "Manage church districts",
+    "breadcrumb": "Districts",
+    "search_placeholder": "Search by name..."
+  },
+  "columns": {
+    "name": "Name",
+    "description": "Description"
+  },
+  "actions": {
+    "new": "New District"
+  },
+  "form": {
+    "create_title": "Create New District",
+    "edit_title": "Edit District",
+    "create_description": "Enter the details for the new system district.",
+    "edit_description": "Update the selected district information.",
+    "name": "Name",
+    "name_placeholder": "District A",
+    "name_hint": "District name.",
+    "description": "Description",
+    "description_placeholder": "Description",
+    "description_hint": "(optional) Add a detailed description for the district.",
+    "create": "Create District",
+    "update": "Update District",
+    "saving": "Saving..."
+  }
+}

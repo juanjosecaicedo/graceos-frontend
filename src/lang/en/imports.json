@@ -1,0 +1,36 @@
+{
+  "messages": {
+    "download_error": "Error downloading the template",
+    "error": "Import failed",
+    "success": "Import completed",
+    "success_desc": "Created: {created}, updated: {updated}, skipped: {skipped}"
+  },
+  "page": {
+    "title": "Import Center",
+    "description": "Import data in bulk from CSV or Excel files.",
+    "breadcrumb": "Imports"
+  },
+  "form": {
+    "title": "Import settings",
+    "description": "Select the entity, download the template, fill it in, and upload it to import.",
+    "entity": "Entity",
+    "entity_placeholder": "Select an entity...",
+    "format": "Format",
+    "download_template": "Download template ({format})",
+    "file_label": "File to import",
+    "drop_here": "Drag your file here",
+    "drop_hint": "or click to select — CSV, XLSX",
+    "file_size": "{size} KB — click to change",
+    "importing": "Importing...",
+    "import": "Import"
+  },
+  "result": {
+    "title": "Import result",
+    "total": "Total",
+    "created": "Created",
+    "updated": "Updated",
+    "skipped": "Skipped",
+    "errors": "Errors in {count} row(s)",
+    "row": "Row {row}"
+  }
+}

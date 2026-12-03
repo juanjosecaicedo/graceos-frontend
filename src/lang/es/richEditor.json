@@ -1,0 +1,78 @@
+{
+  "placeholder": "Empieza a escribir...",
+  "link": {
+    "dialogTitle": "Insertar enlace",
+    "urlLabel": "URL",
+    "urlPlaceholder": "https://ejemplo.com",
+    "insert": "Insertar enlace"
+  },
+  "image": {
+    "dialogTitle": "Insertar imagen",
+    "tabUpload": "Subir",
+    "tabUrl": "URL",
+    "uploadLabel": "Subir imagen",
+    "dropHint": "Suelta una imagen aquí, o haz clic para seleccionar",
+    "dropSupports": "Formatos soportados: JPG, PNG, GIF, WebP (máx. 10MB)",
+    "previewAlt": "Vista previa",
+    "urlLabel": "URL de imagen",
+    "urlPlaceholder": "https://ejemplo.com/imagen.jpg",
+    "advancedOptions": "Opciones avanzadas",
+    "altLabel": "Texto alternativo (opcional)",
+    "altPlaceholder": "Describe la imagen para accesibilidad",
+    "captionLabel": "Pie de imagen (opcional)",
+    "captionPlaceholder": "Pie de imagen",
+    "insert": "Insertar imagen"
+  },
+  "htmlEmbed": {
+    "editHtml": "Editar HTML",
+    "preview": "Vista previa"
+  },
+  "table": {
+    "dialogTitle": "Insertar tabla",
+    "rowsLabel": "Filas",
+    "columnsLabel": "Columnas",
+    "includeHeaders": "Incluir encabezados",
+    "insert": "Insertar tabla"
+  },
+  "tooltip": {
+    "bold": "Negrita",
+    "boldShortcut": "Negrita (Ctrl+B)",
+    "italic": "Cursiva",
+    "italicShortcut": "Cursiva (Ctrl+I)",
+    "underline": "Subrayado",
+    "underlineShortcut": "Subrayado (Ctrl+U)",
+    "strikethrough": "Tachado",
+    "inlineCode": "Código en línea",
+    "insertLink": "Insertar enlace",
+    "removeLink": "Eliminar enlace",
+    "addLink": "Añadir enlace",
+    "bulletList": "Lista con viñetas",
+    "numberedList": "Lista numerada",
+    "indentList": "Aumentar sangría",
+    "outdentList": "Reducir sangría",
+    "insertImage": "Insertar imagen",
+    "insertTable": "Insertar tabla",
+    "insertHorizontalRule": "Insertar línea horizontal",
+    "htmlEmbed": "Insertar HTML",
+    "undo": "Deshacer (Ctrl+Z)",
+    "redo": "Rehacer (Ctrl+Y)",
+    "commandPalette": "Paleta de comandos (Ctrl+K)",
+    "alignLeft": "Alinear a la izquierda",
+    "alignCenter": "Centrar",
+    "alignRight": "Alinear a la derecha",
+    "editCaption": "Editar pie de imagen",
+    "textFormat": "Formato de texto"
+  },
+  "blockFormat": {
+    "paragraph": "Párrafo",
+    "heading1": "Encabezado 1",
+    "heading2": "Encabezado 2",
+    "heading3": "Encabezado 3",
+    "quote": "Cita"
+  },
+  "commandPalette": {
+    "placeholder": "Escribe un comando o busca...",
+    "noResults": "Sin resultados."
+  },
+  "editCaptionPrompt": "Ingresa el pie de imagen:"
+}

@@ -1,0 +1,102 @@
+{
+  "messages": {
+    "update_success": "Profile updated successfully.",
+    "update_error": "Error updating the profile",
+    "password_change_success": "Password changed successfully.",
+    "password_change_error": "Error changing the password",
+    "logout_success": "Session closed successfully.",
+    "logout_error": "Error closing the session",
+    "logout_all_success": "All sessions have been closed.",
+    "logout_all_error": "Error closing the sessions",
+    "deactivate_success": "Account deactivated.",
+    "deactivate_error": "Error deactivating the account"
+  },
+  "page": {
+    "title": "My Profile",
+    "description": "Manage your personal information and account settings"
+  },
+  "status": {
+    "active": "Active",
+    "system": "System"
+  },
+  "actions": {
+    "edit_profile": "Edit profile",
+    "save_changes": "Save changes",
+    "change": "Change",
+    "change_password": "Change password",
+    "revoke_other_sessions": "Close other sessions",
+    "logout_session": "Log out",
+    "deactivate": "Deactivate"
+  },
+  "forms": {
+    "edit_profile": {
+      "title": "Edit profile",
+      "description": "Update your personal information",
+      "full_name": "Full name",
+      "full_name_placeholder": "Your full name",
+      "email": "Email",
+      "email_placeholder": "name@example.com",
+      "phone": "Phone",
+      "phone_placeholder": "+1 555 000 0000",
+      "color": "Profile color"
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Enter your current password and then your new one.",
+      "current": "Current password",
+      "current_placeholder": "Your current password",
+      "new": "New password",
+      "new_placeholder": "At least 8 characters",
+      "confirm": "Confirm new password",
+      "confirm_placeholder": "Repeat the new password"
+    }
+  },
+  "sections": {
+    "personal": {
+      "title": "Personal information",
+      "description": "Your basic profile data"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Change your account access password",
+      "label": "Password"
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "description": "Devices currently signed in to your account",
+      "empty": "No active sessions",
+      "current": "Current",
+      "created": "Created {date}",
+      "inactive": "No recent activity"
+    },
+    "danger": {
+      "title": "Danger zone",
+      "description": "Irreversible actions on your account",
+      "deactivate_account": "Deactivate account",
+      "deactivate_description": "Your account will be deactivated and all sessions will be revoked"
+    }
+  },
+  "fields": {
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "role": "Role"
+  },
+  "dialogs": {
+    "revoke_all": {
+      "title": "Close all other sessions?",
+      "description": "All devices except the current one will be disconnected.",
+      "confirm": "Yes, close sessions"
+    },
+    "revoke_session": {
+      "title": "Close this session?",
+      "description": "The device \"{device}\" will be disconnected.",
+      "confirm": "Log out"
+    },
+    "deactivate": {
+      "title": "Deactivate your account?",
+      "description": "This action will deactivate your account and revoke all active sessions. You will lose access to the system immediately.",
+      "confirm": "Yes, deactivate account"
+    }
+  }
+}

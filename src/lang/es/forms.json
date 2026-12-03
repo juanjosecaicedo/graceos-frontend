@@ -1,0 +1,71 @@
+{
+  "country_select": {
+    "label": "País",
+    "placeholder": "Seleccionar país",
+    "search_placeholder": "Buscar país...",
+    "empty": "No se encontraron países."
+  },
+  "multi_select": {
+    "placeholder": "Seleccionar...",
+    "search_placeholder": "Buscar opción...",
+    "empty": "No se encontraron resultados."
+  },
+  "file_dropzone": {
+    "label": "Seleccione un archivo",
+    "drag_hint": "o arrastra y suelta",
+    "allowed_types": "Tipos permitidos: {types} | Máx: {max}MB",
+    "remove_file": "Eliminar archivo",
+    "invalid_format": "Formato no permitido: {type}",
+    "max_size": "El archivo supera los {size}MB"
+  },
+  "currency_select": {
+    "label": "Moneda predeterminada",
+    "placeholder": "Seleccione una moneda",
+    "group_label": "Monedas disponibles"
+  },
+  "date_field": {
+    "placeholder": "Seleccione fecha"
+  },
+  "date_time_field": {
+    "placeholder": "Seleccione fecha y hora",
+    "hours": "Horas",
+    "minutes": "Minutos"
+  },
+  "tags_field": {
+    "placeholder": "Escribe y presiona Enter",
+    "remove": "Quitar"
+  },
+  "church_field": {
+    "placeholder": "Seleccione una iglesia",
+    "empty_message": "No hay iglesias",
+    "no_other_churches": "No hay otras iglesias",
+    "select_type": "Seleccionar tipo",
+    "select_district": "Seleccionar distrito",
+    "all_districts": "Todos los distritos",
+    "clear": "Limpiar",
+    "type_all": "Todas",
+    "type_church": "Iglesia",
+    "type_child_church": "Iglesia Hija",
+    "type_cell": "Célula",
+    "type_preaching_point": "Punto de predicación",
+    "type_mission_field": "Campo misionero"
+  },
+  "church_multi_select": {
+    "placeholder": "Seleccione iglesias",
+    "empty_message": "No hay iglesias",
+    "show_less": "Mostrar menos",
+    "more_items": "+{count} más",
+    "no_permission": "No tienes permisos para asignar iglesias",
+    "error_loading": "Error desconocido",
+    "filter_by_district": "Filtrar por distrito (Opcional)",
+    "all_districts": "Todos los distritos"
+  },
+  "member_multi_select": {
+    "placeholder": "Seleccione miembros",
+    "search_placeholder": "Buscar miembro por nombre o documento...",
+    "empty_message": "No se encontraron miembros",
+    "show_less": "Mostrar menos",
+    "more_items": "+{count} más",
+    "document_prefix": "ID: {document}"
+  }
+}

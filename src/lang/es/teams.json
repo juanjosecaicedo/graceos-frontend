@@ -1,0 +1,91 @@
+{
+  "page": {
+    "title": "Equipos y Ministerios",
+    "description": "Gestión de equipos de trabajo y ministerios de la iglesia",
+    "breadcrumbs": "Equipos y Ministerios"
+  },
+  "stats": {
+    "total_teams": "Total Equipos",
+    "total_desc": "Equipos registrados",
+    "active_teams": "Equipos Activos",
+    "active_desc": "Equipos en funcionamiento",
+    "with_leader": "Con Líder",
+    "leader_desc": "Equipos con líder asignado",
+    "apps": "Apps Disponibles",
+    "apps_desc": "Aplicaciones móviles",
+    "total_members": "Total Integrantes",
+    "members_desc": "Miembros asignados a equipos",
+    "leaders": "Líderes de Equipo",
+    "ministries": "Ministerios",
+    "active_badge": "Activos",
+    "servers_badge": "Servidores",
+    "in_charge_badge": "Encargados"
+  },
+  "table": {
+    "name": "Nombre del equipo",
+    "members": "Miembros",
+    "add_member": "Agregar miembro",
+    "search": "Buscar equipos...",
+    "new_team": "Nuevo Equipo",
+    "church": "Iglesia",
+    "empty": "No se encontraron equipos."
+  },
+  "validation": {
+    "name_required": "El nombre del equipo es obligatorio",
+    "color_required": "El color es obligatorio",
+    "church_required": "La iglesia es obligatoria",
+    "apk_url_invalid": "Debe ser una URL válida"
+  },
+  "form": {
+    "create_title": "Crear Nuevo Equipo",
+    "edit_title": "Editar Equipo",
+    "create_desc": "Crea un nuevo equipo o ministerio.",
+    "edit_desc": "Actualiza la información del equipo.",
+    "name_label": "Nombre del equipo*",
+    "name_placeholder": "Nombre del equipo",
+    "color_label": "Color*",
+    "church_label": "Iglesia*",
+    "apk_label": "URL de descarga APK (opcional)",
+    "apk_placeholder": "https://example.com/app.apk",
+    "apk_desc": "Proporciona un enlace directo para descargar la aplicación móvil del equipo",
+    "submit_create": "Crear Equipo",
+    "submit_edit": "Actualizar Equipo",
+    "submitting": "Guardando..."
+  },
+  "messages": {
+    "load_error": "Error al cargar los equipos",
+    "load_error_desc": "No se pudieron cargar los equipos",
+    "create_success": "Equipo creado",
+    "create_success_desc": "El nuevo equipo ha sido creado exitosamente.",
+    "update_success": "Equipo actualizado",
+    "update_success_desc": "El equipo ha sido actualizado exitosamente.",
+    "delete_success": "Equipo eliminado",
+    "delete_success_desc": "El equipo ha sido eliminado del sistema.",
+    "delete_error": "Error al eliminar el equipo",
+    "download_start": "Descarga iniciada",
+    "download_desc": "Descargando APK de {teamName}",
+    "apk_not_available": "APK no disponible",
+    "apk_not_available_desc": "Este equipo no tiene una aplicación disponible para descargar.",
+    "create_error": "Error al crear el equipo",
+    "update_error": "Error al actualizar el equipo"
+  },
+  "members_form": {
+    "leader": "Líder",
+    "title": "Miembros del equipo",
+    "desc": "Aquí puedes administrar los miembros del equipo seleccionado.",
+    "warning": "¡Aviso!",
+    "select_placeholder": "Seleccione un miembro...",
+    "no_members": "No hay miembros disponibles para agregar.",
+    "no_members_desc": "Todos los miembros ya están asignados a este equipo.",
+    "leaders_info": "Los miembros seleccionados o resaltados son líderes de equipo.",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "error_load_members": "Error al cargar los miembros.",
+    "error_load_team_members": "Error al cargar los miembros del equipo.",
+    "error_save_members": "Error al guardar los miembros del equipo.",
+    "error_select_one": "Debe seleccionar al menos un miembro.",
+    "error_delete_member": "Error al eliminar el miembro del equipo.",
+    "success_save": "Miembros guardados",
+    "success_save_desc": "Los miembros del equipo se han guardado correctamente."
+  }
+}

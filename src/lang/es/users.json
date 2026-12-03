@@ -1,0 +1,109 @@
+{
+  "title": "Usuarios",
+  "description": "Gestión de usuarios con roles personalizables",
+  "stats": {
+    "total_users": "Total Usuarios",
+    "total_users_desc": "Total de usuarios registrados",
+    "system_roles": "Roles del Sistema",
+    "system_roles_desc": "Roles predefinidos",
+    "active_users": "Usuarios Activos",
+    "active_users_desc": "{percentage}% del total",
+    "roles_assign": "Roles Asignados",
+    "roles_assign_desc": "Total de roles asignados"
+  },
+  "columns": {
+    "user": "Usuario",
+    "contact": "Contacto",
+    "roles": "Roles",
+    "assigned_churches": "Iglesias asignadas",
+    "status": "Estado",
+    "global": "Global",
+    "all_churches": "Todas las iglesias",
+    "assign_churches": "Asignar iglesias",
+    "yes": "SI",
+    "no": "NO",
+    "active": "Activo",
+    "system_user": "Usuario global"
+  },
+  "filters": {
+    "role": "Filtrar por rol",
+    "all_roles": "Todos los roles",
+    "status": "Filtrar por estado",
+    "all_statuses": "Todos los estados",
+    "search": "Buscar usuarios..."
+  },
+  "status": {
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "pending": "Pendiente"
+  },
+  "actions": {
+    "new_user": "Nuevo Usuario",
+    "edit_user": "Editar Usuario",
+    "change_password": "Cambiar contraseña"
+  },
+  "form": {
+    "create_title": "Crear Nuevo Usuario",
+    "edit_title": "Editar Usuario",
+    "create_description": "Ingresa los datos del nuevo usuario del sistema.",
+    "edit_description": "Actualiza los datos del usuario seleccionado.",
+    "first_name": "Nombre",
+    "first_name_placeholder": "Juan",
+    "last_name": "Apellido",
+    "last_name_placeholder": "Pérez",
+    "email": "Correo electrónico",
+    "email_placeholder": "juan@iglesia.com",
+    "phone": "Teléfono",
+    "phone_placeholder": "+1 234 567 8900",
+    "role": "Rol",
+    "select_role": "Seleccionar rol",
+    "status": "Estado",
+    "select_status": "Seleccionar estado",
+    "password": "Contraseña",
+    "color": "Color",
+    "notes": "Notas adicionales",
+    "notes_placeholder": "Información adicional sobre el usuario...",
+    "global_user": "Usuario Global",
+    "global_user_desc": "Los usuario globales son aquellos que tienen acceso a ver todas las iglesias",
+    "request_new_password": "Solicitar cambio de contraseña",
+    "request_new_password_desc": "El usuario deberá cambiar su contraseña en el próximo inicio de sesión",
+    "saving": "Guardando...",
+    "create_button": "Crear Usuario",
+    "update_button": "Actualizar Usuario",
+    "no_roles_found": "No se encontraron roles.",
+    "search_role": "Buscar rol..."
+  },
+  "password_dialog": {
+    "title": "Actualiza contraseña",
+    "password": "Contraseña",
+    "confirm_password": "Confirmar contraseña",
+    "change_button": "Cambiar contraseña"
+  },
+  "assign_churches": {
+    "title": "Asignar iglesias a {fullName}",
+    "description": "Al asignar una iglesia a {fullName}, {fullName} podrá acceder a todas las funciones de la iglesia.",
+    "select_churches": "Seleccione las iglesias",
+    "assigning": "Asignando...",
+    "assign": "Asignar"
+  },
+  "messages": {
+    "fetch_roles_error": "No se pudieron cargar los roles",
+    "password_updated": "Contraseña actualizada",
+    "password_updated_desc": "La contraseña del usuario ha sido actualizada exitosamente.",
+    "password_update_error": "No se pudo actualizar la contraseña",
+    "empty_message": "No se encontraron usuarios.",
+    "select_at_least_one_church": "Debe seleccionar al menos una iglesia",
+    "status_updated": "Estado actualizado",
+    "status_updated_desc": "El estado del usuario ha sido actualizado exitosamente.",
+    "status_update_error": "No se pudo actualizar el estado del usuario",
+    "create_success": "Usuario creado con éxito.",
+    "create_error": "Error al crear el usuario",
+    "update_success": "Usuario actualizado",
+    "update_error": "Error al actualizar el usuario",
+    "delete_success": "Usuario eliminado con éxito.",
+    "delete_error": "Error al eliminar usuario",
+    "assign_churches_success": "Iglesias asignadas correctamente",
+    "assign_churches_error": "Error al asignar iglesias",
+    "fetch_user_error": "Error al cargar el usuario"
+  }
+}

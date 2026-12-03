@@ -1,0 +1,159 @@
+{
+  "title": "Dashboard",
+  "welcome": "Bienvenido de vuelta, {name}",
+  "filters": {
+    "church": "Iglesia",
+    "all_churches": "Todas las iglesias",
+    "date_range": "Rango de Fechas",
+    "year": "Año",
+    "select_year": "Seleccionar año",
+    "updating": "Actualizando...",
+    "clear": "Limpiar filtros",
+    "button": "Filtros",
+    "title": "Filtros del Dashboard",
+    "description": "Filtra las métricas por congregación, año o rango de fechas.",
+    "active_count": "{count} activo",
+    "active_count_plural": "{count} activos",
+    "clear_all": "Limpiar todo",
+    "apply": "Listo",
+    "current_year": "Año actual",
+    "all_time": "Todos los registros"
+  },
+  "stats": {
+    "total_members": "Total Miembros",
+    "events_this_month": "Eventos Este Mes",
+    "monthly_income": "Ingresos del Mes",
+    "average_attendance": "Asistencia Promedio",
+    "since_last_month": "desde el mes pasado"
+  },
+  "charts": {
+    "donation_types": "Tipos de Donaciones",
+    "income_distribution": "Distribución de ingresos",
+    "member_growth": "Crecimiento de Miembros",
+    "last_6_months": "Últimos 6 meses",
+    "monthly_events": "Eventos por Mes",
+    "scheduled_activities": "Actividades programadas",
+    "income_expenses_title": "Ingresos vs Gastos",
+    "income_expenses_description": "Comparación de flujo de caja mensual",
+    "period": "Periodo",
+    "full_year": "Todo el año",
+    "last_3_months": "Últimos 3 meses",
+    "no_data": "No hay datos",
+    "try_another_filter": "Intenta con otro filtro o año",
+    "total_collected": "Total Recaudado",
+    "incomes": "Ingresos",
+    "expenses": "Gastos",
+    "attendance_title": "Asistencia Semanal",
+    "attendance_description": "Promedio de asistencia por servicio",
+    "attendance_empty": {
+      "title": "Sin datos de asistencia",
+      "description": "No hay datos de asistencia disponibles para la fecha seleccionada"
+    },
+    "attendees": "Asistentes",
+    "most_attended_service": "Servicio con mayor asistencia",
+    "total_attendees": "Total de asistentes",
+    "growth_of": "Crecimiento del",
+    "period_label": "Periodo",
+    "events": "Eventos",
+    "most_active_month": "Mes más activo",
+    "total_events_yearly": "Total de {total} eventos en el año {year}",
+    "area": {
+      "section_title": "Análisis y Tendencias en Área",
+      "section_description": "Modelos predictivos y evolución temporal multivariable para la administración congregacional",
+      "view_focused": "Vista enfocada",
+      "view_grid": "Vista en cuadrícula",
+      "no_data": "No hay datos disponibles para la gráfica seleccionada.",
+      "type": "Tipo: área {type}",
+      "cumulative_total": "Total Acumulado",
+      "average": "Promedio",
+      "peak": "Pico Máximo",
+      "granularity": {
+        "day": "Día",
+        "week": "Semana",
+        "month": "Mes",
+        "year": "Año"
+      },
+      "tabs": {
+        "attendance": "Asistencia",
+        "financial_flow": "Flujo Financiero",
+        "member_growth": "Membresía",
+        "visitor_conversion": "Consolidación",
+        "pastoral_care": "Consejería",
+        "discipleship_pipeline": "Discipulado",
+        "event_performance": "Eventos",
+        "donation_trends": "Donaciones",
+        "volunteer_coverage": "Voluntariado",
+        "inventory_valuation": "Inventario"
+      }
+    }
+  },
+  "birthdays": {
+    "title": "Cumpleaños 🥳",
+    "view_by_date": "Ver cumpleaños por fecha:",
+    "loading": "Cargando cumpleaños...",
+    "error": "Ocurrió un error al cargar los cumpleaños.",
+    "no_birthdays": "No hay cumpleaños para la fecha seleccionada.",
+    "birthday_count": "{count} cumpleañero(s)",
+    "age_celebration": "Cumple {age} años 🎂 • Nació el {date}",
+    "today": "Hoy",
+    "upcoming": "Próximos",
+    "years": "años"
+  },
+  "pending_appointments": {
+    "title": "Citas Pendientes",
+    "count": "{count} pendiente(s)",
+    "view_all": "Ver todas las citas"
+  },
+  "spiritual_tracking_alert": {
+    "title": "Nivel Espiritual Bajo",
+    "count": "{count} miembros",
+    "view_all": "Ver seguimiento espiritual"
+  },
+  "visitors_alert": {
+    "title": "Nuevos Visitantes",
+    "count": "{count} visitantes",
+    "view_all": "Ver todos los visitantes"
+  },
+  "quick_actions": {
+    "title": "Acciones Rápidas",
+    "description": "Tareas comunes que puedes realizar",
+    "add_member": {
+      "title": "Agregar Miembro",
+      "description": "Registrar nuevo miembro"
+    },
+    "create_event": {
+      "title": "Crear Evento",
+      "description": "Programar nuevo evento"
+    },
+    "new_news": {
+      "title": "Nueva Noticia",
+      "description": "Crear contenido"
+    },
+    "manage_incomes": {
+      "title": "Gestionar Ingresos",
+      "description": "Registrar nuevos ingresos"
+    },
+    "manage_services": {
+      "title": "Gestionar Servicios",
+      "description": "Crear nuevos servicios"
+    },
+    "manage_expenses": {
+      "title": "Gestionar Gastos",
+      "description": "Registrar nuevos gastos"
+    },
+    "churches": {
+      "title": "Iglesias",
+      "description": "Gestionar las iglesias"
+    }
+  },
+  "recent_activities": {
+    "loading": "Cargando actividades...",
+    "title": "Acciones en el sistema",
+    "description": "Últimas acciones realizadas en el sistema",
+    "action": "Acción",
+    "by": "por",
+    "view_more": "Ver más actividad",
+    "empty_desc": "No hay registros de actividad auditados por el momento.",
+    "empty_title": "Sin actividad reciente"
+  }
+}

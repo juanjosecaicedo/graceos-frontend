@@ -1,0 +1,22 @@
+{
+  "balance": {
+    "critical": "Crítico",
+    "deficit": "Déficit",
+    "description": "Comparación entre ingresos y gastos",
+    "excellent": "Excelente",
+    "expenses": "Gastos",
+    "good": "Buena",
+    "incomes": "Ingresos",
+    "net_balance": "Balance neto",
+    "stable": "Estable",
+    "surplus": "Superávit",
+    "title": "Balance financiero",
+    "warning": "Precaución"
+  },
+  "stats": {
+    "description": "Resumen de la salud financiera",
+    "select_church": "Selecciona una iglesia",
+    "title": "Estadísticas financieras",
+    "year": "Año"
+  }
+}

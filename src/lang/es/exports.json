@@ -1,0 +1,31 @@
+{
+  "page": {
+    "title": "Centro de Exportaciones",
+    "description": "Exporta datos de la iglesia con filtros avanzados y previsualización en tiempo real.",
+    "breadcrumb": "Exportaciones"
+  },
+  "form": {
+    "title": "Configuración de Exportación"
+  },
+  "actions": {
+    "title": "Acciones",
+    "refresh_preview": "Actualizar previsualización",
+    "download_format": "Descargar en formato:",
+    "excel": "Excel (.xlsx)",
+    "csv": "CSV (.csv)"
+  },
+  "summary": {
+    "total_records": "Total registros:"
+  },
+  "messages": {
+    "load_error_title": "Oops!",
+    "load_error_description": "No se pudo cargar el esquema de exportaciones.",
+    "preview_error_title": "Oops!",
+    "preview_error_description": "No se pudo cargar la previsualización.",
+    "export_error": "Error al exportar",
+    "export_error_title": "Oops!",
+    "export_error_default": "Ocurrió un error al exportar.",
+    "export_success_title": "Exportación completada",
+    "export_success_description": "El archivo \"{filename}\" ha sido descargado."
+  }
+}

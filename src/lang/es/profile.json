@@ -1,0 +1,102 @@
+{
+  "messages": {
+    "update_success": "Perfil actualizado exitosamente.",
+    "update_error": "Error al actualizar el perfil",
+    "password_change_success": "Contraseña cambiada exitosamente.",
+    "password_change_error": "Error al cambiar la contraseña",
+    "logout_success": "Sesión cerrada exitosamente.",
+    "logout_error": "Error al cerrar la sesión",
+    "logout_all_success": "Todas las sesiones han sido cerradas.",
+    "logout_all_error": "Error al cerrar las sesiones",
+    "deactivate_success": "Cuenta desactivada.",
+    "deactivate_error": "Error al desactivar la cuenta"
+  },
+  "page": {
+    "title": "Mi Perfil",
+    "description": "Gestiona tu información personal y configuración de cuenta"
+  },
+  "status": {
+    "active": "Activo",
+    "system": "Sistema"
+  },
+  "actions": {
+    "edit_profile": "Editar perfil",
+    "save_changes": "Guardar cambios",
+    "change": "Cambiar",
+    "change_password": "Cambiar contraseña",
+    "revoke_other_sessions": "Cerrar otras sesiones",
+    "logout_session": "Cerrar sesión",
+    "deactivate": "Desactivar"
+  },
+  "forms": {
+    "edit_profile": {
+      "title": "Editar perfil",
+      "description": "Actualiza tu información personal",
+      "full_name": "Nombre completo",
+      "full_name_placeholder": "Tu nombre completo",
+      "email": "Correo electrónico",
+      "email_placeholder": "correo@ejemplo.com",
+      "phone": "Teléfono",
+      "phone_placeholder": "+57 300 000 0000",
+      "color": "Color de perfil"
+    },
+    "password": {
+      "title": "Cambiar contraseña",
+      "description": "Ingresa tu contraseña actual y luego la nueva contraseña",
+      "current": "Contraseña actual",
+      "current_placeholder": "Tu contraseña actual",
+      "new": "Nueva contraseña",
+      "new_placeholder": "Mínimo 8 caracteres",
+      "confirm": "Confirmar nueva contraseña",
+      "confirm_placeholder": "Repite la nueva contraseña"
+    }
+  },
+  "sections": {
+    "personal": {
+      "title": "Información personal",
+      "description": "Tus datos básicos de perfil"
+    },
+    "password": {
+      "title": "Contraseña",
+      "description": "Cambia tu contraseña de acceso al sistema",
+      "label": "Contraseña"
+    },
+    "sessions": {
+      "title": "Sesiones activas",
+      "description": "Dispositivos con sesión iniciada en tu cuenta",
+      "empty": "No hay sesiones activas",
+      "current": "Actual",
+      "created": "Creada {date}",
+      "inactive": "Sin actividad reciente"
+    },
+    "danger": {
+      "title": "Zona peligrosa",
+      "description": "Acciones irreversibles sobre tu cuenta",
+      "deactivate_account": "Desactivar cuenta",
+      "deactivate_description": "Tu cuenta será desactivada y todas las sesiones serán revocadas"
+    }
+  },
+  "fields": {
+    "name": "Nombre",
+    "email": "Correo electrónico",
+    "phone": "Teléfono",
+    "role": "Rol"
+  },
+  "dialogs": {
+    "revoke_all": {
+      "title": "¿Cerrar todas las otras sesiones?",
+      "description": "Todos los dispositivos excepto el actual serán desconectados.",
+      "confirm": "Sí, cerrar sesiones"
+    },
+    "revoke_session": {
+      "title": "¿Cerrar esta sesión?",
+      "description": "El dispositivo \"{device}\" será desconectado.",
+      "confirm": "Cerrar sesión"
+    },
+    "deactivate": {
+      "title": "¿Desactivar tu cuenta?",
+      "description": "Esta acción desactivará tu cuenta y revocará todas las sesiones activas. Perderás acceso al sistema inmediatamente.",
+      "confirm": "Sí, desactivar cuenta"
+    }
+  }
+}

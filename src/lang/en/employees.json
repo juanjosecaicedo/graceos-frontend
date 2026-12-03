@@ -1,0 +1,117 @@
+{
+  "title": "Employees",
+  "description": "Manage church staff, job roles and contracts",
+  "create": {
+    "title": "Create Employee",
+    "description": "Link an existing member as an employee and configure their employment details"
+  },
+  "edit": {
+    "title": "Edit Employee",
+    "description": "Update employee job information",
+    "loading": "Loading employee...",
+    "not_found": "Employee not found."
+  },
+  "detail": {
+    "title": "Employee Detail",
+    "description": "Job role information, schedule, notes and employment contracts",
+    "breadcrumb": "Employee Detail",
+    "not_found": "Employee not found.",
+    "tab_general": "Job Details",
+    "tab_contracts": "Contracts",
+    "tab_absences": "Absences",
+    "email": "Email",
+    "phone": "Phone",
+    "church": "Church / Campus",
+    "hire_date": "Hire Date",
+    "edit_employee": "Edit Employee",
+    "active_contract": "Active Contract",
+    "type": "Type",
+    "salary": "Salary",
+    "end": "End",
+    "indefinite": "Indefinite",
+    "job_info": "Job Information",
+    "internal_notes": "Internal Notes",
+    "record": "System Record",
+    "created_at": "Created",
+    "updated_at": "Updated"
+  },
+  "stats": {
+    "total_employees": "Total Employees",
+    "staff_badge": "Staff",
+    "registered_desc": "Staff members registered in the system",
+    "active": "Active Employees",
+    "active_badge": "Active",
+    "active_desc": "Currently working staff",
+    "departments": "Departments",
+    "areas_badge": "Areas",
+    "departments_desc": "Active departments",
+    "total_list": "Total in Query",
+    "records_badge": "Records",
+    "total_desc": "Total in current filter"
+  },
+  "columns": {
+    "employee": "Employee",
+    "code": "Code",
+    "position": "Position / Role",
+    "department": "Department",
+    "church": "Church / Campus",
+    "status": "Status",
+    "contract": "Contract",
+    "no_contract": "No contract",
+    "hire_date": "Hire Date"
+  },
+  "filters": {
+    "search": "Search by role, code, dept or name...",
+    "status": "Status",
+    "all_status": "All statuses"
+  },
+  "statuses": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "terminated": "Terminated",
+    "on_leave": "On Leave"
+  },
+  "form": {
+    "member_section": "Member & Church Assignment",
+    "member": "Member",
+    "select_member": "Select member",
+    "church": "Church / Campus",
+    "select_church": "Select church or campus",
+    "position_section": "Position Details",
+    "position": "Position / Role",
+    "position_placeholder": "e.g. Administrator, Assistant, Designer...",
+    "department": "Department",
+    "department_placeholder": "e.g. Administration, Media, Worship...",
+    "employee_code": "Employee Code",
+    "generate_code": "Generate auto code",
+    "status": "Status",
+    "schedule_section": "Schedule & Hours",
+    "hire_date": "Hire Date",
+    "work_schedule": "Work Schedule",
+    "work_schedule_placeholder": "e.g. Mon to Fri 8:00 AM - 5:00 PM",
+    "notes": "Internal Notes",
+    "notes_placeholder": "Internal remarks about this staff member...",
+    "create": "Create Employee",
+    "save_changes": "Save Changes"
+  },
+  "actions": {
+    "new_employee": "New Employee",
+    "create": "Create Employee",
+    "save_changes": "Save Changes"
+  },
+  "messages": {
+    "empty": "No employees registered.",
+    "create_success": "Employee registered successfully.",
+    "create_error": "Error registering employee.",
+    "update_success": "Employee updated successfully.",
+    "update_error": "Error updating employee.",
+    "delete_success": "Employee deleted successfully.",
+    "delete_error": "Error deleting employee."
+  },
+  "validation": {
+    "member_required": "You must select a member.",
+    "church_required": "You must select a church.",
+    "position_required": "Position is required.",
+    "hire_date_required": "Hire date is required."
+  }
+}

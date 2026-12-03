@@ -1,0 +1,87 @@
+{
+  "title": "Planes de Lectura y Devocionales",
+  "description": "Crea y administra planes de lectura bíblica y devocionales diarios.",
+  "list": {
+    "breadcrumb": "Planes de Lectura",
+    "new_button": "Nuevo plan",
+    "empty": "No se encontraron planes de lectura.",
+    "delete_title": "¿Eliminar plan de lectura?",
+    "delete_description": "Esta acción no se puede deshacer."
+  },
+  "filters": {
+    "all": "Todos",
+    "category_label": "Categoría",
+    "status_label": "Estado",
+    "search_placeholder": "Buscar por título o descripción..."
+  },
+  "categories": {
+    "devotional": "Devocional",
+    "bible_book": "Libro Bíblico",
+    "topical": "Temático",
+    "new_believer": "Nuevo Creyente"
+  },
+  "status": {
+    "published": "Publicado",
+    "draft": "Borrador"
+  },
+  "columns": {
+    "title": "Plan",
+    "global": "Global",
+    "category": "Categoría",
+    "duration": "Duración",
+    "days_unit": "días",
+    "status": "Estado"
+  },
+  "create": {
+    "title": "Nuevo Plan de Lectura",
+    "description": "Crea un nuevo plan de lectura bíblica o devocional.",
+    "breadcrumb": "Nuevo",
+    "card_title": "Datos del plan"
+  },
+  "form": {
+    "title_label": "Título",
+    "title_placeholder": "Ej. 7 Días de Fe",
+    "category_label": "Categoría",
+    "duration_label": "Duración (días)",
+    "description_label": "Descripción",
+    "is_published_label": "Publicado para miembros",
+    "submit_create": "Crear plan",
+    "submit_update": "Guardar cambios"
+  },
+  "detail": {
+    "title": "Detalle del Plan",
+    "not_found": "No se encontró el plan de lectura.",
+    "edit_title": "Editar Plan de Lectura"
+  },
+  "days": {
+    "title": "Días y Lecturas",
+    "empty": "Aún no hay días configurados en este plan.",
+    "add_button": "Agregar día",
+    "dialog_title": "Agregar Día al Plan",
+    "day_prefix": "Día",
+    "day_number_label": "Número de día",
+    "title_label": "Título del día",
+    "scripture_label": "Pasaje bíblico",
+    "content_label": "Contenido devocional",
+    "reflection_label": "Pregunta de reflexión (opcional)",
+    "submit": "Guardar día"
+  },
+  "validation": {
+    "title_min": "El título debe tener al menos 2 caracteres.",
+    "duration_min": "La duración debe ser al menos 1 día.",
+    "scripture_min": "Ingresa una referencia bíblica válida.",
+    "content_min": "El contenido debe tener al menos 5 caracteres."
+  },
+  "messages": {
+    "create_success": "Plan creado correctamente.",
+    "create_error": "Error al crear el plan.",
+    "update_success": "Plan actualizado correctamente.",
+    "update_error": "Error al actualizar el plan.",
+    "delete_success": "Plan eliminado correctamente.",
+    "delete_error": "Error al eliminar el plan.",
+    "day_add_success": "Día agregado correctamente.",
+    "day_add_error": "Error al agregar el día.",
+    "day_remove_success": "Día eliminado correctamente.",
+    "day_remove_error": "Error al eliminar el día."
+  }
+}

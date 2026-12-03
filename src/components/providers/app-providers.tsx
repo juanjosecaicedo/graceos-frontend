@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { I18nProvider } from "@/context/i18n-context"
+import type { Dictionary } from "@/lib/i18n-core/load-dictionary"
 import { QueryProvider } from "@/components/providers/query-provider"
 import GlobalProgressBar from "@/components/global-progress-bar"
 import { ThemeProvider } from "@/components/providers/theme-provider"
@@ -15,7 +16,7 @@ import { PwaInstallPrompt } from "@/components/pwa/pwa-install-prompt"
 interface AppProvidersProps {
   children: React.ReactNode
   locale: string
-  dictionary: Record<string, unknown>
+  dictionary: Dictionary
 }
 
 export function AppProviders({

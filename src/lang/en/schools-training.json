@@ -1,0 +1,27 @@
+{
+  "messages": {
+    "course_create_error": "Error creating the course",
+    "course_create_success": "Course created successfully",
+    "course_update_error": "Error updating the course",
+    "course_update_success": "Course updated successfully",
+    "course_delete_error": "Error deleting the course",
+    "course_delete_success": "Course deleted successfully",
+    "name_desc": "Name: {name}",
+    "enrollment_create_error": "Error creating the enrollment",
+    "enrollment_create_success": "Enrollment created successfully",
+    "enrollment_update_error": "Error updating the enrollment",
+    "enrollment_update_success": "Enrollment updated successfully",
+    "enrollment_delete_error": "Error deleting the enrollment",
+    "enrollment_delete_success": "Enrollment deleted successfully",
+    "lesson_create_error": "Error creating the lesson",
+    "lesson_create_success": "Lesson created successfully",
+    "lesson_update_error": "Error updating the lesson",
+    "lesson_update_success": "Lesson updated successfully",
+    "lesson_delete_error": "Error deleting the lesson",
+    "lesson_delete_success": "Lesson deleted successfully",
+    "progress_save_error": "Error updating progress",
+    "progress_save_success": "Progress updated successfully",
+    "progress_delete_error": "Error deleting progress",
+    "progress_delete_success": "Progress deleted successfully"
+  }
+}

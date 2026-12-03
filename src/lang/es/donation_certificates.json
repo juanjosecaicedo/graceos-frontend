@@ -1,0 +1,38 @@
+{
+  "title": "Certificados de Diezmos y Ofrendas",
+  "description": "Consulta y emite certificados anuales de donación para los miembros.",
+  "list": {
+    "breadcrumb": "Certificados de Donación",
+    "empty": "No se encontraron certificados de donación."
+  },
+  "filters": {
+    "year_label": "Año",
+    "all_years": "Todos los años"
+  },
+  "columns": {
+    "certificate_number": "N.º Certificado",
+    "member": "Miembro",
+    "year": "Año",
+    "total_amount": "Total anual",
+    "delivery": "Envío",
+    "church": "Iglesia"
+  },
+  "generate_dialog": {
+    "button": "Generar certificado",
+    "title": "Generar Certificado Anual",
+    "description": "Calcula el total de diezmos y ofrendas del miembro en el año indicado y emite su certificado.",
+    "member_label": "Miembro",
+    "member_placeholder": "Seleccionar miembro...",
+    "year_label": "Año fiscal",
+    "send_notification_label": "Enviar por Email / WhatsApp al miembro",
+    "submit": "Emitir certificado"
+  },
+  "validation": {
+    "member_required": "Debes seleccionar un miembro.",
+    "year_invalid": "Ingresa un año válido."
+  },
+  "messages": {
+    "generate_success": "Certificado generado correctamente.",
+    "generate_error": "Error al generar el certificado."
+  }
+}
