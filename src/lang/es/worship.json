@@ -226,7 +226,11 @@
       "url": "URL",
       "url_placeholder": "https://..."
     },
-    "bpm_value": "{tempo} BPM"
+    "bpm_value": "{tempo} BPM",
+    "key_picker": {
+      "major": "Mayor",
+      "minor": "Menor"
+    }
   },
   "templates": {
     "page_title": "Plantillas y Recordatorios",

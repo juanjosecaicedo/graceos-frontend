@@ -226,7 +226,11 @@
       "url": "URL",
       "url_placeholder": "https://..."
     },
-    "bpm_value": "{tempo} BPM"
+    "bpm_value": "{tempo} BPM",
+    "key_picker": {
+      "major": "Major",
+      "minor": "Minor"
+    }
   },
   "templates": {
     "page_title": "Templates & Reminders",

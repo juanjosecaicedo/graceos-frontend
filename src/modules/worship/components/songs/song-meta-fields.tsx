@@ -5,8 +5,8 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
-import { ALL_WORSHIP_KEYS } from "../../utils/chordpro";
 import type { SongFormValues } from "../../validations";
+import { KeyPicker } from "./key-picker/key-picker";
 
 export type { SongFormValues };
 
@@ -22,21 +22,16 @@ export function SongMetaFields({ control }: { control: Control<SongFormValues> }
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
       )} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Controller name="artist" control={control} render={({ field }) => (
-          <Field><FieldLabel>{t("worship.songs.form.artist")}</FieldLabel><Input {...field} /></Field>
-        )} />
-        <Controller name="default_key" control={control} render={({ field, fieldState }) => (
-          <Field data-invalid={fieldState.invalid}>
-            <FieldLabel>{t("worship.songs.columns.key")}</FieldLabel>
-            <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>{ALL_WORSHIP_KEYS.map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent>
-            </Select>
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )} />
-      </div>
+      <Controller name="artist" control={control} render={({ field }) => (
+        <Field><FieldLabel>{t("worship.songs.form.artist")}</FieldLabel><Input {...field} /></Field>
+      )} />
+      <Controller name="default_key" control={control} render={({ field, fieldState }) => (
+        <Field data-invalid={fieldState.invalid}>
+          <FieldLabel>{t("worship.songs.columns.key")}</FieldLabel>
+          <KeyPicker value={field.value} onChange={field.onChange} label={t("worship.songs.columns.key")} />
+          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+        </Field>
+      )} />
       <div className="grid gap-4 sm:grid-cols-3">
         <Controller name="tempo" control={control} render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
