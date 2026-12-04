@@ -28,6 +28,7 @@ export function useChallengeAiGenerator() {
 
   return {
     start: start.mutate,
+    generationId,
     status,
     isBusy: status === "pending" || status === "processing",
     generation: attributes ?? null,

@@ -6,7 +6,7 @@ import { PermissionGuard } from "@/components/auth/permission-guard";
 import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
-import { AiGenerateButton } from "@/modules/daily-challenges/components/ai/ai-generate-button";
+import { AiGeneratorDrawer } from "@/modules/daily-challenges/components/ai/ai-generator-drawer";
 import DailyChallengesContent from "@/modules/daily-challenges/components/daily-challenges-content";
 import { LayoutPage } from "../layoutPage";
 
@@ -22,7 +22,7 @@ export default function DailyChallengesPageContent() {
       toolbar={
         <PermissionGuard permissions={[PERMISSIONS.DAILY_CHALLENGES.CREATE]}>
           <div className="flex flex-wrap gap-2">
-            <AiGenerateButton />
+            <AiGeneratorDrawer />
             <Button asChild>
               <Link href={`/${locale}/daily-challenges/create`}>
                 <Plus data-icon="inline-start" />

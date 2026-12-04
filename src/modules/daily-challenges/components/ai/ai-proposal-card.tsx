@@ -12,6 +12,8 @@ import { ProposalState } from "../../hooks/useAcceptProposals";
 import { AiProposalMeta } from "./ai-proposal-meta";
 
 interface Props {
+  number: number;
+  total: number;
   proposal: ChallengeProposal;
   state: ProposalState;
   onAccept: () => void;
@@ -19,15 +21,15 @@ interface Props {
 }
 
 /** AI Elements "Confirmation": the admin approves or rejects each proposed question. */
-export function AiProposalCard({ proposal, state, onAccept, onDiscard }: Props) {
+export function AiProposalCard({ number, total, proposal, state, onAccept, onDiscard }: Props) {
   const { t } = useTranslation();
   const settled = state === "accepted" || state === "discarded";
 
   return (
     <Card data-state={state} className="gap-3 transition-opacity data-[state=discarded]:opacity-50">
       <CardHeader className="gap-2">
-        <AiProposalMeta proposal={proposal} />
-        <CardTitle className="text-base leading-snug">{proposal.question}</CardTitle>
+        <AiProposalMeta proposal={proposal} label={t("daily_challenges.ai.proposal.number", { number, total })} />
+        <CardTitle className="text-base leading-relaxed text-pretty sm:text-lg">{proposal.question}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <ol className="grid gap-1.5 sm:grid-cols-2">
@@ -44,13 +46,13 @@ export function AiProposalCard({ proposal, state, onAccept, onDiscard }: Props) 
           ))}
         </ol>
         {proposal.explanation && (
-          <p className="flex gap-2 text-sm text-muted-foreground">
+          <p className="flex gap-2 rounded-md bg-muted/50 p-3 text-sm leading-relaxed text-muted-foreground">
             <BookOpenIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             {proposal.explanation}
           </p>
         )}
       </CardContent>
-      <CardFooter className="justify-end gap-2">
+      <CardFooter className="justify-end gap-2 border-t pt-4">
         {settled ? (
           <Badge variant={state === "accepted" ? "default" : "outline"}>
             {t(`daily_challenges.ai.proposal.${state}`)}
