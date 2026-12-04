@@ -31,6 +31,10 @@ export interface ChallengeAiOutput {
   requested: number;
   free_slots: number;
   discarded: number;
+  /** Proposals dropped because they repeat a question already in the database. */
+  duplicates?: number;
+  /** How many existing questions they were compared with. */
+  existing_checked?: number;
 }
 
 export type ChallengeAiGeneration = AiGenerationResource<ChallengeAiInput, ChallengeAiOutput>;

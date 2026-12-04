@@ -270,7 +270,8 @@
       "title": "{count} proposed questions",
       "description": "Review each question before accepting it. It will be saved as a draft on the day shown.",
       "fewer": "You asked for {requested}; there are {slots} free slots and some proposals did not pass validation.",
-      "accept_all": "Accept pending ({count})"
+      "accept_all": "Accept pending ({count})",
+      "duplicates": "{count} were dropped for repeating existing questions (compared with {checked})."
     },
     "proposal": {
       "slot": "{date} · position {position}",
