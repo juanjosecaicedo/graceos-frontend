@@ -123,6 +123,8 @@
   }
   body {
     @apply bg-background text-foreground overflow-x-clip;
+    /* Base UI Drawer: lets the overlay cover the viewport on iOS Safari after scrolling. */
+    position: relative;
   }
   html {
     @apply font-sans;

@@ -10,13 +10,15 @@ export type ProposalState = "pending" | "saving" | "accepted" | "discarded";
 /**
  * Turns accepted AI proposals into draft questions through the normal create
  * endpoint, so the module's rules (max per day, positions...) still apply.
+ * Decisions are keyed by generation, so a new generation starts clean.
  */
-export function useAcceptProposals(proposals: ChallengeProposal[]) {
+export function useAcceptProposals(proposals: ChallengeProposal[], generationId: string | null) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const [states, setStates] = useState<Record<number, ProposalState>>({});
-  const stateOf = (index: number): ProposalState => states[index] ?? "pending";
-  const mark = (index: number, state: ProposalState) => setStates((prev) => ({ ...prev, [index]: state }));
+  const [states, setStates] = useState<Record<string, ProposalState>>({});
+  const keyOf = (index: number) => `${generationId}:${index}`;
+  const stateOf = (index: number): ProposalState => states[keyOf(index)] ?? "pending";
+  const mark = (index: number, state: ProposalState) => setStates((prev) => ({ ...prev, [keyOf(index)]: state }));
 
   const save = async (index: number): Promise<boolean> => {
     mark(index, "saving");
@@ -51,12 +53,15 @@ export function useAcceptProposals(proposals: ChallengeProposal[]) {
     }
   };
 
+  const count = (state: ProposalState) => proposals.filter((_, index) => stateOf(index) === state).length;
+
   return {
     stateOf,
     accept,
     acceptAll,
     discard: (index: number) => mark(index, "discarded"),
-    pendingCount: proposals.filter((_, index) => stateOf(index) === "pending").length,
-    resetStates: () => setStates({}),
+    counts: { pending: count("pending"), accepted: count("accepted"), discarded: count("discarded"), saving: count("saving") },
   };
 }
+
+export type ProposalReview = ReturnType<typeof useAcceptProposals>;

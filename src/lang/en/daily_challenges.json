@@ -233,7 +233,6 @@
   "ai": {
     "title": "Generate challenges with AI",
     "description": "Describe a topic and the AI proposes questions ready to review. The ones you accept are saved as drafts.",
-    "breadcrumb": "Generate with AI",
     "button": "Generate with AI",
     "difficulty": {
       "mixed": "Mixed",
@@ -279,12 +278,8 @@
       "accept": "Accept",
       "discard": "Discard",
       "accepted": "Saved as draft",
-      "discarded": "Discarded"
-    },
-    "unavailable": {
-      "title": "AI is not available",
-      "description": "An administrator must turn AI on, save an API key and enable it for the daily challenge.",
-      "action": "Go to Settings"
+      "discarded": "Discarded",
+      "number": "Question {number} of {total}"
     },
     "messages": {
       "start_error": "The generation could not start",
@@ -298,6 +293,10 @@
     "validation": {
       "topic_min": "Describe the topic with at least 3 characters",
       "topic_max": "The topic cannot exceed 500 characters"
+    },
+    "close": "Close",
+    "review": {
+      "progress": "{accepted} accepted · {discarded} discarded · of {total}"
     }
   }
 }
