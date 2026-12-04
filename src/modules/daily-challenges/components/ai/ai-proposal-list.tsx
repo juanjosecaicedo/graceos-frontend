@@ -21,6 +21,11 @@ export function AiProposalList({ output, review }: { output: ChallengeAiOutput; 
           {total < output.requested &&
             ` ${t("daily_challenges.ai.proposals.fewer", { requested: output.requested, slots: output.free_slots })}`}
         </p>
+        {Boolean(output.duplicates) && (
+          <p className="text-xs text-muted-foreground">
+            {t("daily_challenges.ai.proposals.duplicates", { count: output.duplicates ?? 0, checked: output.existing_checked ?? 0 })}
+          </p>
+        )}
       </div>
       <ol className="flex flex-col gap-4">
         {output.proposals.map((proposal, index) => (

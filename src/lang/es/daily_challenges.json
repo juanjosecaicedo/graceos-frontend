@@ -270,7 +270,8 @@
       "title": "{count} preguntas propuestas",
       "description": "Revisa cada pregunta antes de aceptarla. Se guardará como borrador en el día indicado.",
       "fewer": "Pediste {requested}; hay {slots} espacios libres y algunas propuestas no pasaron la validación.",
-      "accept_all": "Aceptar pendientes ({count})"
+      "accept_all": "Aceptar pendientes ({count})",
+      "duplicates": "Se descartaron {count} por repetir preguntas existentes (se compararon con {checked})."
     },
     "proposal": {
       "slot": "{date} · posición {position}",
