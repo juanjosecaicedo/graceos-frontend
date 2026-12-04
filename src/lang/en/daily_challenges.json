@@ -229,5 +229,75 @@
     "current_streak": "Current streak: {count} days",
     "streak_broken": "No active streak",
     "days": "{count} days"
+  },
+  "ai": {
+    "title": "Generate challenges with AI",
+    "description": "Describe a topic and the AI proposes questions ready to review. The ones you accept are saved as drafts.",
+    "breadcrumb": "Generate with AI",
+    "button": "Generate with AI",
+    "difficulty": {
+      "mixed": "Mixed",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "prompt": {
+      "label": "Topic of the questions",
+      "placeholder": "E.g.: Miracles of Jesus in the gospel of John, for young people…",
+      "submit": "Generate questions",
+      "count": "{count} questions",
+      "count_label": "How many",
+      "from": "From"
+    },
+    "suggestions": {
+      "label": "Suggested topics",
+      "jesus_miracles": "Miracles of Jesus",
+      "kings": "Kings of Israel",
+      "parables": "Parables of Jesus",
+      "women": "Women of the Bible",
+      "acts": "Acts of the apostles",
+      "psalms_proverbs": "Psalms and Proverbs"
+    },
+    "trace": {
+      "title_running": "Generating questions…",
+      "title_completed": "Questions generated",
+      "title_failed": "Could not generate",
+      "seconds": "{s} s",
+      "context": "Checking free days and existing questions",
+      "writing": "Writing questions with AI",
+      "checking": "Validating options, correct answer and references"
+    },
+    "proposals": {
+      "title": "{count} proposed questions",
+      "description": "Review each question before accepting it. It will be saved as a draft on the day shown.",
+      "fewer": "You asked for {requested}; there are {slots} free slots and some proposals did not pass validation.",
+      "accept_all": "Accept pending ({count})"
+    },
+    "proposal": {
+      "slot": "{date} · position {position}",
+      "correct": "Correct answer",
+      "accept": "Accept",
+      "discard": "Discard",
+      "accepted": "Saved as draft",
+      "discarded": "Discarded"
+    },
+    "unavailable": {
+      "title": "AI is not available",
+      "description": "An administrator must turn AI on, save an API key and enable it for the daily challenge.",
+      "action": "Go to Settings"
+    },
+    "messages": {
+      "start_error": "The generation could not start",
+      "failed_title": "The AI could not generate the questions",
+      "empty_title": "No proposal passed validation",
+      "empty_description": "Try a more specific topic or generate again.",
+      "accept_error": "The question could not be saved",
+      "accepted_one": "Question saved as draft",
+      "accepted_many": "{count} questions saved as drafts"
+    },
+    "validation": {
+      "topic_min": "Describe the topic with at least 3 characters",
+      "topic_max": "The topic cannot exceed 500 characters"
+    }
   }
 }

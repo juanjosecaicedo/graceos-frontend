@@ -1,6 +1,7 @@
 // Archivo generado con `pnpm i18n:generate`. No editar a mano.
 import type ns_absences from "@/lang/es/absences.json";
 import type ns_access_denied from "@/lang/es/access_denied.json";
+import type ns_ai from "@/lang/es/ai.json";
 import type ns_appointments from "@/lang/es/appointments.json";
 import type ns_attendance from "@/lang/es/attendance.json";
 import type ns_attendances from "@/lang/es/attendances.json";
@@ -43,11 +44,11 @@ import type ns_forms from "@/lang/es/forms.json";
 import type ns_imports from "@/lang/es/imports.json";
 import type ns_income__categories from "@/lang/es/income-categories.json";
 import type ns_income_categories from "@/lang/es/income_categories.json";
-import type ns_incomes from "@/lang/es/incomes.json";
 
 export type Part1 = {
   "absences": typeof ns_absences;
   "access_denied": typeof ns_access_denied;
+  "ai": typeof ns_ai;
   "appointments": typeof ns_appointments;
   "attendance": typeof ns_attendance;
   "attendances": typeof ns_attendances;
@@ -90,5 +91,4 @@ export type Part1 = {
   "imports": typeof ns_imports;
   "income-categories": typeof ns_income__categories;
   "income_categories": typeof ns_income_categories;
-  "incomes": typeof ns_incomes;
 };

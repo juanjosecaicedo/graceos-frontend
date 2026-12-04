@@ -229,5 +229,75 @@
     "current_streak": "Racha actual: {count} días",
     "streak_broken": "Sin racha activa",
     "days": "{count} días"
+  },
+  "ai": {
+    "title": "Generar retos con IA",
+    "description": "Describe un tema y la IA propone preguntas listas para revisar. Las que aceptes se guardan como borrador.",
+    "breadcrumb": "Generar con IA",
+    "button": "Generar con IA",
+    "difficulty": {
+      "mixed": "Mixta",
+      "easy": "Fácil",
+      "medium": "Media",
+      "hard": "Difícil"
+    },
+    "prompt": {
+      "label": "Tema de las preguntas",
+      "placeholder": "Ej.: Milagros de Jesús en el evangelio de Juan, para jóvenes…",
+      "submit": "Generar preguntas",
+      "count": "{count} preguntas",
+      "count_label": "Cantidad",
+      "from": "Desde"
+    },
+    "suggestions": {
+      "label": "Temas sugeridos",
+      "jesus_miracles": "Milagros de Jesús",
+      "kings": "Reyes de Israel",
+      "parables": "Parábolas de Jesús",
+      "women": "Mujeres de la Biblia",
+      "acts": "Hechos de los apóstoles",
+      "psalms_proverbs": "Salmos y Proverbios"
+    },
+    "trace": {
+      "title_running": "Generando preguntas…",
+      "title_completed": "Preguntas generadas",
+      "title_failed": "No se pudo generar",
+      "seconds": "{s} s",
+      "context": "Revisando días libres y preguntas existentes",
+      "writing": "Escribiendo preguntas con la IA",
+      "checking": "Validando opciones, respuesta correcta y citas"
+    },
+    "proposals": {
+      "title": "{count} preguntas propuestas",
+      "description": "Revisa cada pregunta antes de aceptarla. Se guardará como borrador en el día indicado.",
+      "fewer": "Pediste {requested}; hay {slots} espacios libres y algunas propuestas no pasaron la validación.",
+      "accept_all": "Aceptar pendientes ({count})"
+    },
+    "proposal": {
+      "slot": "{date} · posición {position}",
+      "correct": "Respuesta correcta",
+      "accept": "Aceptar",
+      "discard": "Descartar",
+      "accepted": "Guardada como borrador",
+      "discarded": "Descartada"
+    },
+    "unavailable": {
+      "title": "La IA no está disponible",
+      "description": "Un administrador debe activar la IA, guardar una API key y habilitarla para el reto diario.",
+      "action": "Ir a Configuración"
+    },
+    "messages": {
+      "start_error": "No se pudo iniciar la generación",
+      "failed_title": "La IA no pudo generar las preguntas",
+      "empty_title": "Ninguna propuesta pasó la validación",
+      "empty_description": "Intenta con un tema más concreto o vuelve a generar.",
+      "accept_error": "No se pudo guardar la pregunta",
+      "accepted_one": "Pregunta guardada como borrador",
+      "accepted_many": "{count} preguntas guardadas como borrador"
+    },
+    "validation": {
+      "topic_min": "Describe el tema con al menos 3 caracteres",
+      "topic_max": "El tema no puede superar 500 caracteres"
+    }
   }
 }

@@ -1,6 +1,8 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import {
   CalendarFilters,
+  ChallengeAiGeneration,
+  ChallengeAiInput,
   CalendarResponse,
   CreateDailyChallengeData,
   DailyChallengeFilters,
@@ -44,6 +46,11 @@ class DailyChallengesApi extends CrudApi<
 
   async stats(id: string | number): Promise<{ data: DailyChallengeStats }> {
     return this.request(`/daily-challenges/${id}/stats`, { method: "GET" });
+  }
+
+  /** Starts an AI generation of question proposals; poll it with aiApi.getGeneration. */
+  async generateWithAi(data: ChallengeAiInput): Promise<{ data: ChallengeAiGeneration }> {
+    return this.request("/daily-challenges/ai-generations", { method: "POST", body: JSON.stringify(data) });
   }
 }
 

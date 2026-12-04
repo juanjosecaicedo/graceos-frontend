@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "title": "Artificial intelligence",
+    "description": "Connect an AI provider so modules can use it. The API key is stored encrypted and never shown again.",
+    "status_ready": "Ready",
+    "status_off": "Off",
+    "enabled": "Turn on AI",
+    "enabled_description": "If you turn it off, no module can use AI.",
+    "model": "Provider and model",
+    "model_placeholder": "Default: {model}",
+    "model_suggestions": "Suggested models",
+    "model_description": "Pick a suggested model or type the id of another model from the same provider. Empty uses the default.",
+    "tier_default": "Recommended",
+    "tier_cheapest": "Cheapest",
+    "tier_smartest": "Most capable",
+    "api_key": "API key",
+    "api_key_placeholder": "Paste the provider's API key",
+    "api_key_replace": "Leave empty to keep the current one",
+    "api_key_saved": "Saved {hint}",
+    "api_key_description": "Create it in the provider's console. It is encrypted when saved and only used on the server.",
+    "api_key_remove": "Delete the saved API key",
+    "modules_title": "Modules",
+    "modules_description": "Choose which modules can use AI.",
+    "daily_challenge": "Daily challenge",
+    "daily_challenge_description": "Lets admins generate daily challenge questions with AI. They are always saved as drafts for review.",
+    "instructions": "Guidance for the AI",
+    "instructions_placeholder": "E.g.: We are a Pentecostal church. Use the Reina-Valera 1960 as reference. Simple language.",
+    "instructions_description": "Added to every generation: tradition, Bible version, tone or topics to avoid.",
+    "saved": "AI settings were saved.",
+    "test": "Test connection",
+    "test_save_first": "Save your changes before testing",
+    "test_success": "Connection works",
+    "test_success_detail": "Model {model} · {ms} ms",
+    "test_error": "The connection failed"
+  },
+  "validation": {
+    "model_format": "The model id only allows letters, numbers and . _ : / -",
+    "api_key_min": "The API key is too short",
+    "api_key_required": "Add an API key to turn AI on",
+    "instructions_max": "The guidance cannot exceed 2000 characters"
+  }
+}

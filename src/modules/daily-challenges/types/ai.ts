@@ -1,0 +1,36 @@
+import { AiGenerationResource } from "@/modules/ai/types";
+import { DailyChallengeDifficulty } from "./models";
+import { DailyChallengeOptionPayload } from "./payloads";
+
+export type ChallengeAiDifficulty = DailyChallengeDifficulty | "mixed";
+
+export interface ChallengeAiInput {
+  church_id: number | null;
+  topic: string;
+  count: number;
+  difficulty: ChallengeAiDifficulty;
+  start_date: string;
+}
+
+/** A question written by the AI, already placed on a free day and position. Not saved yet. */
+export interface ChallengeProposal {
+  church_id: number | null;
+  challenge_date: string;
+  position: number;
+  question: string;
+  explanation: string | null;
+  reference_book: string | null;
+  reference_chapter: number | null;
+  reference_verses: string | null;
+  difficulty: DailyChallengeDifficulty;
+  options: DailyChallengeOptionPayload[];
+}
+
+export interface ChallengeAiOutput {
+  proposals: ChallengeProposal[];
+  requested: number;
+  free_slots: number;
+  discarded: number;
+}
+
+export type ChallengeAiGeneration = AiGenerationResource<ChallengeAiInput, ChallengeAiOutput>;
