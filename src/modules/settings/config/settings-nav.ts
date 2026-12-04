@@ -1,4 +1,4 @@
-import { Bell, Calendar, CalendarCog, CalendarOff, Church, CreditCard, HeartHandshake, LayoutDashboard, LucideIcon, Mail, Shield, Trophy, Users } from "lucide-react"
+import { Bell, Calendar, CalendarCog, CalendarOff, Church, CreditCard, HeartHandshake, LayoutDashboard, LucideIcon, Mail, Shield, Sparkles, Trophy, Users } from "lucide-react"
 
 export type SettingsTabValue =
   | "church"
@@ -12,6 +12,7 @@ export type SettingsTabValue =
   | "events"
   | "absences"
   | "daily_challenge"
+  | "ai"
   | "security"
 
 export interface SettingsNavItem {
@@ -32,6 +33,7 @@ export const SETTINGS_NAV_GROUPS: SettingsNavGroup[] = [
       { value: "church", icon: Church, labelKey: "settings.tabs.church" },
       { value: "membership", icon: Users, labelKey: "settings.tabs.membership" },
       { value: "dashboard", icon: LayoutDashboard, labelKey: "settings.tabs.dashboard" },
+      { value: "ai", icon: Sparkles, labelKey: "settings.tabs.ai" },
     ],
   },
   {

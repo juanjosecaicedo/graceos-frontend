@@ -1,8 +1,8 @@
 // Archivo generado con `pnpm i18n:generate`. No editar a mano.
 export const namespaces = [
-  "absences", "access_denied", "appointments", "attendance", "attendances", "audit_logs", "auth",
-  "auth_common", "avatar_upload", "backups", "calendar", "change_password", "chat", "churches",
-  "commercial-users", "commercial_users", "common", "communication-templates",
+  "absences", "access_denied", "ai", "appointments", "attendance", "attendances", "audit_logs",
+  "auth", "auth_common", "avatar_upload", "backups", "calendar", "change_password", "chat",
+  "churches", "commercial-users", "commercial_users", "common", "communication-templates",
   "communication_templates", "contracts", "daily_challenges", "daily_verse", "dashboard",
   "data_table", "districts", "docs", "donation_categories", "donation_certificates", "donations",
   "employees", "eventCollections", "events", "expense-categories", "expense_categories",

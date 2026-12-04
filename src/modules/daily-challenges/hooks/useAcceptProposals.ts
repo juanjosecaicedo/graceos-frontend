@@ -1,0 +1,62 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "@/lib/toast";
+import { useTranslation } from "@/context/i18n-context";
+import { dailyChallengesApi } from "../api-client/daily-challenges";
+import { ChallengeProposal, dailyChallengeKeys } from "../types";
+
+export type ProposalState = "pending" | "saving" | "accepted" | "discarded";
+
+/**
+ * Turns accepted AI proposals into draft questions through the normal create
+ * endpoint, so the module's rules (max per day, positions...) still apply.
+ */
+export function useAcceptProposals(proposals: ChallengeProposal[]) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [states, setStates] = useState<Record<number, ProposalState>>({});
+  const stateOf = (index: number): ProposalState => states[index] ?? "pending";
+  const mark = (index: number, state: ProposalState) => setStates((prev) => ({ ...prev, [index]: state }));
+
+  const save = async (index: number): Promise<boolean> => {
+    mark(index, "saving");
+    try {
+      await dailyChallengesApi.create({ ...proposals[index], status: "draft" });
+      mark(index, "accepted");
+      return true;
+    } catch (e) {
+      mark(index, "pending");
+      toast.error(t("daily_challenges.ai.messages.accept_error"), { description: e instanceof Error ? e.message : "" });
+      return false;
+    }
+  };
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: dailyChallengeKeys.all });
+
+  const accept = async (index: number) => {
+    if (await save(index)) {
+      toast.success(t("daily_challenges.ai.messages.accepted_one"));
+      refresh();
+    }
+  };
+
+  const acceptAll = async () => {
+    let saved = 0;
+    for (const index of proposals.keys()) {
+      if (stateOf(index) === "pending" && (await save(index))) saved++;
+    }
+    if (saved > 0) {
+      toast.success(t("daily_challenges.ai.messages.accepted_many", { count: saved }));
+      refresh();
+    }
+  };
+
+  return {
+    stateOf,
+    accept,
+    acceptAll,
+    discard: (index: number) => mark(index, "discarded"),
+    pendingCount: proposals.filter((_, index) => stateOf(index) === "pending").length,
+    resetStates: () => setStates({}),
+  };
+}

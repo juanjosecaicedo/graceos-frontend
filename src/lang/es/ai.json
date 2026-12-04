@@ -1,0 +1,42 @@
+{
+  "settings": {
+    "title": "Inteligencia artificial",
+    "description": "Conecta un proveedor de IA para que los módulos puedan usarla. La API key se guarda cifrada y nunca se vuelve a mostrar.",
+    "status_ready": "Lista",
+    "status_off": "Inactiva",
+    "enabled": "Activar IA",
+    "enabled_description": "Si la desactivas, ningún módulo podrá usar la IA.",
+    "model": "Proveedor y modelo",
+    "model_placeholder": "Predeterminado: {model}",
+    "model_suggestions": "Modelos sugeridos",
+    "model_description": "Elige un modelo sugerido o escribe el id de otro modelo del mismo proveedor. Vacío usa el predeterminado.",
+    "tier_default": "Recomendado",
+    "tier_cheapest": "Económico",
+    "tier_smartest": "Más capaz",
+    "api_key": "API key",
+    "api_key_placeholder": "Pega la API key del proveedor",
+    "api_key_replace": "Deja vacío para conservar la actual",
+    "api_key_saved": "Guardada {hint}",
+    "api_key_description": "Créala en la consola del proveedor. Se cifra al guardarla y solo se usa en el servidor.",
+    "api_key_remove": "Eliminar la API key guardada",
+    "modules_title": "Módulos",
+    "modules_description": "Elige qué módulos pueden usar la IA.",
+    "daily_challenge": "Reto diario",
+    "daily_challenge_description": "Permite generar preguntas del reto diario con IA. Siempre se guardan como borrador para revisarlas.",
+    "instructions": "Indicaciones para la IA",
+    "instructions_placeholder": "Ej.: Somos una iglesia pentecostal. Toma como referencia la Reina-Valera 1960. Lenguaje sencillo.",
+    "instructions_description": "Se agregan a cada generación: tradición, versión bíblica, tono o temas a evitar.",
+    "saved": "La configuración de IA se guardó.",
+    "test": "Probar conexión",
+    "test_save_first": "Guarda los cambios antes de probar",
+    "test_success": "Conexión correcta",
+    "test_success_detail": "Modelo {model} · {ms} ms",
+    "test_error": "La conexión falló"
+  },
+  "validation": {
+    "model_format": "El id del modelo solo admite letras, números y . _ : / -",
+    "api_key_min": "La API key es demasiado corta",
+    "api_key_required": "Agrega una API key para activar la IA",
+    "instructions_max": "Las indicaciones no pueden superar 2000 caracteres"
+  }
+}

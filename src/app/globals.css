@@ -136,3 +136,32 @@
     display: none;
   }
 }
+/* Text sweep used by AI Elements (Trace) while a step is running. */
+@utility shimmer {
+  background: linear-gradient(
+      90deg,
+      var(--muted-foreground) 0%,
+      var(--foreground) 50%,
+      var(--muted-foreground) 100%
+    )
+    0 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2s linear infinite;
+}
+
+@utility shimmer-none {
+  animation: none;
+  background: none;
+  color: inherit;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

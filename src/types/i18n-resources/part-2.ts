@@ -1,4 +1,5 @@
 // Archivo generado con `pnpm i18n:generate`. No editar a mano.
+import type ns_incomes from "@/lang/es/incomes.json";
 import type ns_inventories from "@/lang/es/inventories.json";
 import type ns_invoices from "@/lang/es/invoices.json";
 import type ns_login from "@/lang/es/login.json";
@@ -44,6 +45,7 @@ import type ns_volunteering from "@/lang/es/volunteering.json";
 import type ns_worship from "@/lang/es/worship.json";
 
 export type Part2 = {
+  "incomes": typeof ns_incomes;
   "inventories": typeof ns_inventories;
   "invoices": typeof ns_invoices;
   "login": typeof ns_login;
