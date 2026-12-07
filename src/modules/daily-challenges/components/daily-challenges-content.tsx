@@ -1,64 +1,66 @@
 "use client";
 
-import { useState } from "react";
-import { useSession } from "next-auth/react";
+import type { ReactNode } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
-import { useDailyChallengeCalendar } from "../hooks/useDailyChallengesQueries";
-import { ChallengeCalendar } from "./calendar/challenge-calendar";
-import { ChallengeMonthNav, currentMonth } from "./calendar/challenge-month-nav";
-import { ChallengeMonthStats } from "./calendar/challenge-month-stats";
+import { ChallengeBadges } from "./badges/challenge-badges";
+import { ChallengeCalendarTab } from "./calendar/challenge-calendar-tab";
+import { ChallengeCompetitions } from "./competitions/challenge-competitions";
 import { ChallengeLeaderboard } from "./leaderboard/challenge-leaderboard";
+import { ChallengeLeagues } from "./leagues/challenge-leagues";
 import { ChallengeList } from "./list/challenge-list";
+import { ChallengeMissions } from "./missions/challenge-missions";
 
-/** Daily challenge home: month calendar, list of questions and ranking. */
+interface Tab {
+  value: string;
+  label: string;
+  content: ReactNode;
+  visible: boolean;
+}
+
+/** Daily challenge home: calendar, questions, ranking and the game around them. */
 export default function DailyChallengesContent() {
   const { t } = useTranslation();
-  const permissions = usePermissions();
-  const [month, setMonth] = useState(currentMonth);
-  const { data, isLoading } = useDailyChallengeCalendar({ month });
-  const { data: session } = useSession();
-  const canCreate = permissions.hasPermission(PERMISSIONS.DAILY_CHALLENGES.CREATE);
-  const canSeeStats = permissions.hasPermission(PERMISSIONS.DAILY_CHALLENGES.STATS);
+  const { hasPermission } = usePermissions();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const canSeeStats = hasPermission(PERMISSIONS.DAILY_CHALLENGES.STATS);
+
+  const tabs: Tab[] = [
+    { value: "calendar", label: t("daily_challenges.tabs.calendar"), content: <ChallengeCalendarTab />, visible: true },
+    { value: "list", label: t("daily_challenges.tabs.list"), content: <ChallengeList />, visible: true },
+    { value: "ranking", label: t("daily_challenges.tabs.ranking"), content: <ChallengeLeaderboard />, visible: canSeeStats },
+    { value: "missions", label: t("daily_challenges.tabs.missions"), content: <ChallengeMissions />, visible: true },
+    { value: "leagues", label: t("daily_challenges.tabs.leagues"), content: <ChallengeLeagues />, visible: canSeeStats },
+    { value: "badges", label: t("daily_challenges.tabs.badges"), content: <ChallengeBadges />, visible: true },
+    { value: "groups", label: t("daily_challenges.tabs.groups"), content: <ChallengeCompetitions />, visible: true },
+  ].filter((tab) => tab.visible);
+
+  const requested = searchParams.get("tab");
+  const active = tabs.some((tab) => tab.value === requested) ? requested! : "calendar";
+
+  const change = (value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value === "calendar") params.delete("tab");
+    else params.set("tab", value);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
 
   return (
-    <Tabs defaultValue="calendar" className="flex flex-col gap-6">
-      <TabsList>
-        <TabsTrigger value="calendar">{t("daily_challenges.tabs.calendar")}</TabsTrigger>
-        <TabsTrigger value="list">{t("daily_challenges.tabs.list")}</TabsTrigger>
-        {canSeeStats && <TabsTrigger value="ranking">{t("daily_challenges.tabs.ranking")}</TabsTrigger>}
-      </TabsList>
-
-      <TabsContent value="calendar" className="flex flex-col gap-6">
-        <ChallengeMonthStats meta={data?.meta} isLoading={isLoading} />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ChallengeMonthNav month={month} onChange={setMonth} />
-          {data?.meta && (
-            <span className="text-sm text-muted-foreground">
-              {t("daily_challenges.calendar.max_per_day", { max: data.meta.max_per_day })}
-            </span>
-          )}
-        </div>
-        <ChallengeCalendar
-          days={data?.data}
-          isLoading={isLoading}
-          canCreate={canCreate}
-          maxPerDay={data?.meta.max_per_day ?? 1}
-          isSystem={Boolean(session?.user?.is_system)}
-        />
-      </TabsContent>
-
-      <TabsContent value="list">
-        <ChallengeList />
-      </TabsContent>
-
-      {canSeeStats && (
-        <TabsContent value="ranking">
-          <ChallengeLeaderboard />
-        </TabsContent>
-      )}
+    <Tabs value={active} onValueChange={change} className="flex flex-col gap-6">
+      <div className="overflow-x-auto">
+        <TabsList>
+          {tabs.map((tab) => <TabsTrigger key={tab.value} value={tab.value}>{tab.label}</TabsTrigger>)}
+        </TabsList>
+      </div>
+      {tabs.map((tab) => (
+        <TabsContent key={tab.value} value={tab.value}>{tab.content}</TabsContent>
+      ))}
     </Tabs>
   );
 }

@@ -34,7 +34,11 @@
   "tabs": {
     "calendar": "Calendario",
     "list": "Lista",
-    "ranking": "Ranking"
+    "ranking": "Ranking",
+    "missions": "Misiones",
+    "leagues": "Ligas",
+    "badges": "Insignias",
+    "groups": "Células"
   },
   "scope": {
     "global": "Global",
@@ -201,7 +205,50 @@
     "churches_title": "Reto diario por iglesia",
     "churches_description": "Apágalo para una iglesia y sus miembros dejarán de ver el reto en la app.",
     "churches_search": "Buscar iglesia...",
-    "church_toggle": "Reto diario en {church}"
+    "church_toggle": "Reto diario en {church}",
+    "game": {
+      "title": "Reglas de juego",
+      "streak_title": "Racha y protectores",
+      "streak_description": "Protege la racha de quien falla un día y celebra los hitos.",
+      "freezes_max": "Protectores máximos",
+      "freezes_max_hint": "Cuántos puede guardar un miembro.",
+      "freeze_every": "Gana 1 protector cada (días)",
+      "freeze_every_hint": "Días seguidos de racha. 0 para no darlos por racha.",
+      "freeze_overflow": "Puntos si ya tiene el máximo",
+      "freeze_overflow_hint": "Se dan en lugar del protector.",
+      "rest_days": "Los días sin pregunta no rompen la racha",
+      "rest_days_hint": "Si un día no hay pregunta publicada, la racha sigue sin gastar protectores.",
+      "milestones": "Hitos de racha (días)",
+      "milestones_hint": "Separados por comas. En cada uno el miembro ve una celebración.",
+      "missions_title": "Misiones",
+      "missions_description": "Objetivos diarios y semanales con recompensa. El catálogo está en Reto diario › Misiones.",
+      "missions_daily": "Misiones por día",
+      "missions_daily_hint": "Elegidas entre las activas (máximo 6).",
+      "missions_weekly": "Misiones por semana",
+      "missions_weekly_hint": "0 para no darlas.",
+      "chest_points": "Cofre al completar las del día",
+      "chest_points_hint": "Puntos extra.",
+      "leagues_title": "Ligas semanales",
+      "leagues_description": "Grupos de miembros por división que compiten de lunes a domingo.",
+      "league_scope": "Alcance",
+      "league_scope_church": "Por iglesia",
+      "league_scope_global": "Entre todas las iglesias",
+      "league_scope_hint": "Con quién compite cada miembro.",
+      "league_size": "Miembros por grupo",
+      "league_size_hint": "Máximo por grupo de liga.",
+      "league_promote": "Suben",
+      "league_promote_hint": "Primeros puestos de cada grupo.",
+      "league_demote": "Bajan",
+      "league_demote_hint": "Últimos puestos de cada grupo.",
+      "league_divisions": "Divisiones",
+      "league_divisions_hint": "Seis nombres separados por comas, de la más baja a la más alta.",
+      "groups_title": "Competencias de células",
+      "groups_description": "Permite crear competencias entre las células de una iglesia.",
+      "group_quorum": "Racha grupal desde (%)",
+      "group_quorum_hint": "Valor por defecto de cada competencia nueva.",
+      "group_scoring": "Puntaje por defecto",
+      "group_scoring_hint": "Se puede cambiar en cada competencia."
+    }
   },
   "widget": {
     "title": "Reto diario",
@@ -298,6 +345,170 @@
     "close": "Cerrar",
     "review": {
       "progress": "{accepted} aceptadas · {discarded} descartadas · de {total}"
+    }
+  },
+  "game": {
+    "frequency": {
+      "daily": "Diaria",
+      "weekly": "Semanal"
+    },
+    "messages": {
+      "mission_saved": "Misión actualizada",
+      "mission_error": "No se pudo actualizar la misión",
+      "badge_saved": "Insignia actualizada",
+      "badge_error": "No se pudo actualizar la insignia"
+    },
+    "validation": {
+      "target_min": "La meta debe ser al menos 1",
+      "target_max": "La meta no puede ser mayor que {max}",
+      "reward_range": "La recompensa debe estar entre 0 y 500 puntos"
+    },
+    "missions": {
+      "columns": {
+        "mission": "Misión",
+        "frequency": "Frecuencia",
+        "target": "Meta",
+        "reward": "Recompensa",
+        "completion": "Completada (30 días)",
+        "active": "Activa"
+      },
+      "kpi_completed": "Misiones completadas hoy",
+      "kpi_completed_hint": "De {total} asignadas",
+      "kpi_chests": "Cofres abiertos hoy",
+      "kpi_active": "Misiones activas",
+      "target": "Meta",
+      "hour": "Hora límite",
+      "reward": "Puntos de recompensa",
+      "points": "+{points} pts",
+      "freeze": "+1 protector",
+      "toggle": "Activar {name}",
+      "footnote": "Cada miembro recibe misiones elegidas entre las activas. Los cambios de meta o recompensa aplican a las misiones del día siguiente."
+    },
+    "leagues": {
+      "previous_week": "Semana anterior",
+      "next_week": "Semana siguiente",
+      "this_week": "Esta semana",
+      "week_range": "{from} – {to}",
+      "kpi_members": "Miembros en ligas",
+      "kpi_groups": "Grupos activos",
+      "kpi_promoted": "Subieron la semana pasada",
+      "kpi_demoted": "{count} bajaron",
+      "kpi_average": "Puntos promedio por miembro",
+      "by_division": "Miembros por división",
+      "members": "{count} miembros",
+      "columns": {
+        "group": "Grupo",
+        "division": "División",
+        "church": "Iglesia",
+        "members": "Miembros",
+        "leader": "Va primero",
+        "points": "Puntos de la semana"
+      },
+      "all_churches": "Todas las iglesias",
+      "empty_title": "Aún no hay ligas esta semana",
+      "empty_description": "Los miembros entran a su liga con la primera respuesta de la semana."
+    },
+    "badges": {
+      "description": "Insignias que los miembros ganan por niveles. Si ocultas una, quienes ya la tienen conservan su nivel.",
+      "all_disabled": "Las insignias están desactivadas en Configuración › Reto diario: los miembros no las ven.",
+      "toggle": "Mostrar {name} en la app",
+      "levels": "Niveles",
+      "holders": "{count} miembros tienen al menos el nivel I"
+    }
+  },
+  "competitions": {
+    "breadcrumb": "Células",
+    "description": "Competencias entre las células de una iglesia durante un periodo.",
+    "new_button": "Nueva competencia",
+    "empty_title": "Aún no hay competencias de células",
+    "empty_description": "Crea una para que las células compitan con los puntos del reto diario.",
+    "not_found": "No encontramos esta competencia.",
+    "edit_aria": "Editar {name}",
+    "delete": "Eliminar {name}",
+    "delete_title": "¿Eliminar la competencia?",
+    "delete_description": "Se eliminará «{name}» y su tabla de células. Los puntos de los miembros no cambian.",
+    "delete_confirm": "Eliminar",
+    "prize": "Premio: {prize}",
+    "status": {
+      "scheduled": "Programada",
+      "active": "Activa",
+      "finished": "Finalizada"
+    },
+    "scoring_hint": {
+      "average": "Puntos de la célula divididos entre sus miembros activos. Justo para células de distinto tamaño.",
+      "total": "Suma de los puntos de todos sus miembros. Favorece a las células grandes."
+    },
+    "columns": {
+      "name": "Competencia",
+      "church": "Iglesia",
+      "period": "Periodo",
+      "groups": "Células",
+      "leader": "Va ganando",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "standings": {
+      "rank": "#",
+      "group": "Célula",
+      "leader": "Líder",
+      "members": "Miembros",
+      "today": "Respondieron hoy",
+      "streak": "Racha grupal",
+      "score": "Puntaje",
+      "days": "{count} días"
+    },
+    "create": {
+      "title": "Nueva competencia de células",
+      "description": "Los puntos del reto diario que ganan los miembros durante el periodo suman a su célula.",
+      "breadcrumb": "Nueva"
+    },
+    "edit": {
+      "title": "Editar competencia",
+      "description": "Cambia el periodo, las células o las reglas de la competencia.",
+      "breadcrumb": "Editar"
+    },
+    "form": {
+      "name": "Nombre",
+      "name_placeholder": "Reto de diciembre",
+      "church": "Iglesia",
+      "church_placeholder": "Selecciona la iglesia",
+      "starts_on": "Inicio",
+      "ends_on": "Fin",
+      "prize": "Premio (opcional)",
+      "prize_placeholder": "Almuerzo para la célula ganadora",
+      "groups_legend": "Células participantes",
+      "groups_all": "Todas las activas",
+      "groups_pick": "Elegir células",
+      "groups_all_hint": "Participan las {count} células activas de la iglesia. Las que se creen durante el periodo no se agregan.",
+      "groups_choose_church": "Elige primero la iglesia.",
+      "groups_none": "Esta iglesia no tiene células activas.",
+      "scoring_legend": "Cómo se calcula el puntaje",
+      "scoring_average": "Promedio por miembro",
+      "scoring_total": "Total de puntos",
+      "quorum": "Racha grupal desde (%)",
+      "quorum_hint": "La racha de la célula sube cada día que responde al menos este porcentaje de sus miembros.",
+      "notify": "Avisar a los miembros",
+      "notify_hint": "Notificación push al iniciar y al terminar la competencia.",
+      "submit_create": "Crear competencia",
+      "submit_update": "Guardar cambios"
+    },
+    "messages": {
+      "create_success": "Competencia creada",
+      "create_error": "No se pudo crear la competencia",
+      "update_success": "Competencia actualizada",
+      "update_error": "No se pudo actualizar la competencia",
+      "delete_success": "Competencia eliminada",
+      "delete_error": "No se pudo eliminar la competencia"
+    },
+    "validation": {
+      "church_required": "Elige la iglesia",
+      "name_min": "El nombre debe tener al menos 3 caracteres",
+      "name_max": "El nombre no puede pasar de 120 caracteres",
+      "date_required": "Elige una fecha",
+      "ends_after_start": "El fin debe ser igual o posterior al inicio",
+      "prize_max": "El premio no puede pasar de 255 caracteres",
+      "quorum_range": "Debe estar entre 1 y 100",
+      "groups_min": "Elige al menos 2 células"
     }
   }
 }
