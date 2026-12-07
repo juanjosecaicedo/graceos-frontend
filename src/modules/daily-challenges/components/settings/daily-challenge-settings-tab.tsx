@@ -17,7 +17,9 @@ import { useDailyChallengeSettings } from "../../hooks/useDailyChallengeSettings
 import { DailyChallengeConfiguration } from "../../types";
 import { ChallengeChurchToggleCard } from "./challenge-church-toggle-card";
 import { ChallengeGeneralSettings } from "./challenge-general-settings";
+import { ChallengeLeagueGroupSettings } from "./challenge-league-group-settings";
 import { ChallengePointsSettings } from "./challenge-points-settings";
+import { ChallengeStreakMissionSettings } from "./challenge-streak-mission-settings";
 
 /** System-wide settings of the daily challenge, inside the Settings page. */
 export function DailyChallengeSettingsTab() {
@@ -61,6 +63,12 @@ export function DailyChallengeSettingsTab() {
                 {t("daily_challenges.settings.points_title")}
               </h3>
               <ChallengePointsSettings values={values} onChange={update} />
+            </div>
+            <Separator />
+            <div className="flex flex-col gap-3">
+              <h3 className="font-semibold">{t("daily_challenges.settings.game.title")}</h3>
+              <ChallengeStreakMissionSettings values={values} onChange={update} />
+              <ChallengeLeagueGroupSettings values={values} onChange={update} />
             </div>
             <div className="flex justify-end gap-2">
               {draft && (

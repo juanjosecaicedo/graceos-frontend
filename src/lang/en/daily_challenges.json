@@ -34,7 +34,11 @@
   "tabs": {
     "calendar": "Calendar",
     "list": "List",
-    "ranking": "Ranking"
+    "ranking": "Ranking",
+    "missions": "Missions",
+    "leagues": "Leagues",
+    "badges": "Badges",
+    "groups": "Cells"
   },
   "scope": {
     "global": "Global",
@@ -201,7 +205,50 @@
     "churches_title": "Daily challenge per church",
     "churches_description": "Turn it off for a church and its members stop seeing the challenge in the app.",
     "churches_search": "Search church...",
-    "church_toggle": "Daily challenge in {church}"
+    "church_toggle": "Daily challenge in {church}",
+    "game": {
+      "title": "Game rules",
+      "streak_title": "Streak and freezes",
+      "streak_description": "Protect the streak of members who miss a day and celebrate milestones.",
+      "freezes_max": "Maximum freezes",
+      "freezes_max_hint": "How many a member can hold.",
+      "freeze_every": "Earn 1 freeze every (days)",
+      "freeze_every_hint": "Days of streak. 0 to not give them for streaks.",
+      "freeze_overflow": "Points when already at the maximum",
+      "freeze_overflow_hint": "Given instead of the freeze.",
+      "rest_days": "Days with no question don't break the streak",
+      "rest_days_hint": "If no question is published one day, the streak continues without spending freezes.",
+      "milestones": "Streak milestones (days)",
+      "milestones_hint": "Comma-separated. Members see a celebration at each one.",
+      "missions_title": "Missions",
+      "missions_description": "Daily and weekly goals with rewards. The catalog is in Daily challenge › Missions.",
+      "missions_daily": "Missions per day",
+      "missions_daily_hint": "Picked among the active ones (up to 6).",
+      "missions_weekly": "Missions per week",
+      "missions_weekly_hint": "0 to not give them.",
+      "chest_points": "Chest for completing the day's",
+      "chest_points_hint": "Extra points.",
+      "leagues_title": "Weekly leagues",
+      "leagues_description": "Groups of members per division competing Monday to Sunday.",
+      "league_scope": "Scope",
+      "league_scope_church": "Per church",
+      "league_scope_global": "Across all churches",
+      "league_scope_hint": "Who each member competes with.",
+      "league_size": "Members per group",
+      "league_size_hint": "Maximum per league group.",
+      "league_promote": "Move up",
+      "league_promote_hint": "Top places of each group.",
+      "league_demote": "Move down",
+      "league_demote_hint": "Bottom places of each group.",
+      "league_divisions": "Divisions",
+      "league_divisions_hint": "Six comma-separated names, lowest to highest.",
+      "groups_title": "Cell competitions",
+      "groups_description": "Allows creating competitions between the cells of a church.",
+      "group_quorum": "Group streak from (%)",
+      "group_quorum_hint": "Default for each new competition.",
+      "group_scoring": "Default scoring",
+      "group_scoring_hint": "Can be changed in each competition."
+    }
   },
   "widget": {
     "title": "Daily challenge",
@@ -298,6 +345,170 @@
     "close": "Close",
     "review": {
       "progress": "{accepted} accepted · {discarded} discarded · of {total}"
+    }
+  },
+  "game": {
+    "frequency": {
+      "daily": "Daily",
+      "weekly": "Weekly"
+    },
+    "messages": {
+      "mission_saved": "Mission updated",
+      "mission_error": "The mission could not be updated",
+      "badge_saved": "Badge updated",
+      "badge_error": "The badge could not be updated"
+    },
+    "validation": {
+      "target_min": "The target must be at least 1",
+      "target_max": "The target cannot be more than {max}",
+      "reward_range": "The reward must be between 0 and 500 points"
+    },
+    "missions": {
+      "columns": {
+        "mission": "Mission",
+        "frequency": "Frequency",
+        "target": "Target",
+        "reward": "Reward",
+        "completion": "Completed (30 days)",
+        "active": "Active"
+      },
+      "kpi_completed": "Missions completed today",
+      "kpi_completed_hint": "Out of {total} given",
+      "kpi_chests": "Chests opened today",
+      "kpi_active": "Active missions",
+      "target": "Target",
+      "hour": "Deadline hour",
+      "reward": "Reward points",
+      "points": "+{points} pts",
+      "freeze": "+1 freeze",
+      "toggle": "Turn on {name}",
+      "footnote": "Each member gets missions picked among the active ones. Target or reward changes apply to the next day's missions."
+    },
+    "leagues": {
+      "previous_week": "Previous week",
+      "next_week": "Next week",
+      "this_week": "This week",
+      "week_range": "{from} – {to}",
+      "kpi_members": "Members in leagues",
+      "kpi_groups": "Active groups",
+      "kpi_promoted": "Moved up last week",
+      "kpi_demoted": "{count} moved down",
+      "kpi_average": "Average points per member",
+      "by_division": "Members per division",
+      "members": "{count} members",
+      "columns": {
+        "group": "Group",
+        "division": "Division",
+        "church": "Church",
+        "members": "Members",
+        "leader": "In the lead",
+        "points": "Points this week"
+      },
+      "all_churches": "All churches",
+      "empty_title": "No leagues this week yet",
+      "empty_description": "Members join their league with their first answer of the week."
+    },
+    "badges": {
+      "description": "Badges members earn in levels. If you hide one, members who have it keep their level.",
+      "all_disabled": "Badges are turned off in Settings › Daily challenge: members don't see them.",
+      "toggle": "Show {name} in the app",
+      "levels": "Levels",
+      "holders": "{count} members hold at least level I"
+    }
+  },
+  "competitions": {
+    "breadcrumb": "Cells",
+    "description": "Competitions between the cells of a church over a period.",
+    "new_button": "New competition",
+    "empty_title": "No cell competitions yet",
+    "empty_description": "Create one so cells compete with their daily challenge points.",
+    "not_found": "We couldn't find this competition.",
+    "edit_aria": "Edit {name}",
+    "delete": "Delete {name}",
+    "delete_title": "Delete the competition?",
+    "delete_description": "“{name}” and its table of cells will be deleted. Members' points don't change.",
+    "delete_confirm": "Delete",
+    "prize": "Prize: {prize}",
+    "status": {
+      "scheduled": "Scheduled",
+      "active": "Active",
+      "finished": "Finished"
+    },
+    "scoring_hint": {
+      "average": "The cell's points divided by its active members. Fair to cells of any size.",
+      "total": "The sum of the points of all its members. Favors large cells."
+    },
+    "columns": {
+      "name": "Competition",
+      "church": "Church",
+      "period": "Period",
+      "groups": "Cells",
+      "leader": "In the lead",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "standings": {
+      "rank": "#",
+      "group": "Cell",
+      "leader": "Leader",
+      "members": "Members",
+      "today": "Answered today",
+      "streak": "Group streak",
+      "score": "Score",
+      "days": "{count} days"
+    },
+    "create": {
+      "title": "New cell competition",
+      "description": "The daily challenge points members earn during the period count for their cell.",
+      "breadcrumb": "New"
+    },
+    "edit": {
+      "title": "Edit competition",
+      "description": "Change the period, the cells or the rules of the competition.",
+      "breadcrumb": "Edit"
+    },
+    "form": {
+      "name": "Name",
+      "name_placeholder": "December challenge",
+      "church": "Church",
+      "church_placeholder": "Select the church",
+      "starts_on": "Start",
+      "ends_on": "End",
+      "prize": "Prize (optional)",
+      "prize_placeholder": "Lunch for the winning cell",
+      "groups_legend": "Taking part",
+      "groups_all": "Every active cell",
+      "groups_pick": "Pick cells",
+      "groups_all_hint": "The church's {count} active cells take part. Cells created during the period are not added.",
+      "groups_choose_church": "Choose the church first.",
+      "groups_none": "This church has no active cells.",
+      "scoring_legend": "How the score is computed",
+      "scoring_average": "Average per member",
+      "scoring_total": "Total points",
+      "quorum": "Group streak from (%)",
+      "quorum_hint": "The cell's streak grows each day at least this share of its members answers.",
+      "notify": "Notify members",
+      "notify_hint": "Push notification when the competition starts and ends.",
+      "submit_create": "Create competition",
+      "submit_update": "Save changes"
+    },
+    "messages": {
+      "create_success": "Competition created",
+      "create_error": "The competition could not be created",
+      "update_success": "Competition updated",
+      "update_error": "The competition could not be updated",
+      "delete_success": "Competition deleted",
+      "delete_error": "The competition could not be deleted"
+    },
+    "validation": {
+      "church_required": "Choose the church",
+      "name_min": "The name must have at least 3 characters",
+      "name_max": "The name cannot be longer than 120 characters",
+      "date_required": "Choose a date",
+      "ends_after_start": "The end must be on or after the start",
+      "prize_max": "The prize cannot be longer than 255 characters",
+      "quorum_range": "Must be between 1 and 100",
+      "groups_min": "Pick at least 2 cells"
     }
   }
 }

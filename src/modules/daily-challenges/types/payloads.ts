@@ -58,4 +58,23 @@ export interface DailyChallengeConfiguration extends Record<string, unknown> {
   daily_challenge_points_hard: number;
   daily_challenge_streak_bonus_points: number;
   daily_challenge_streak_bonus_every: number;
+  daily_challenge_freezes_enabled: boolean;
+  daily_challenge_freezes_max: number;
+  daily_challenge_freeze_every: number;
+  daily_challenge_freeze_overflow_points: number;
+  daily_challenge_rest_days_keep_streak: boolean;
+  daily_challenge_streak_milestones: string;
+  daily_challenge_missions_enabled: boolean;
+  daily_challenge_missions_daily: number;
+  daily_challenge_missions_weekly: number;
+  daily_challenge_missions_chest_points: number;
+  daily_challenge_leagues_enabled: boolean;
+  daily_challenge_league_scope: "church" | "global";
+  daily_challenge_league_group_size: number;
+  daily_challenge_league_promote: number;
+  daily_challenge_league_demote: number;
+  daily_challenge_league_divisions: string;
+  daily_challenge_groups_enabled: boolean;
+  daily_challenge_group_quorum: number;
+  daily_challenge_group_scoring: "average" | "total";
 }

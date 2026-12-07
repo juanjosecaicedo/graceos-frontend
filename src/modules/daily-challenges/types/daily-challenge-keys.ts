@@ -1,3 +1,4 @@
+import { GroupCompetitionFilters } from "./competitions";
 import { CalendarFilters, DailyChallengeFilters, LeaderboardFilters } from "./payloads";
 
 export const dailyChallengeKeys = {
@@ -13,4 +14,10 @@ export const dailyChallengeKeys = {
   settings: () => ["daily-challenges", "settings"] as const,
   summary: (churchId?: number | string, period?: string) =>
     ["daily-challenges", "summary", churchId ?? "all", period ?? "month"] as const,
+  missions: () => ["daily-challenges", "missions"] as const,
+  leagues: (week?: string) => ["daily-challenges", "leagues", week ?? "current"] as const,
+  badges: () => ["daily-challenges", "badges"] as const,
+  competitions: () => ["daily-challenges", "competitions"] as const,
+  competitionList: (filters: GroupCompetitionFilters) => ["daily-challenges", "competitions", "list", filters] as const,
+  competition: (id: string | number) => ["daily-challenges", "competitions", "detail", id] as const,
 };

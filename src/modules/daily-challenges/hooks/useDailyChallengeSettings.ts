@@ -1,22 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSaveSettings } from "@/modules/settings/hooks/useSaveSettings";
 import { DailyChallengeConfiguration, dailyChallengeKeys } from "../types";
+import { DAILY_CHALLENGE_DEFAULTS } from "./daily-challenge-defaults";
 
-export const DAILY_CHALLENGE_DEFAULTS: DailyChallengeConfiguration = {
-  daily_challenge_enabled: true,
-  daily_challenge_max_per_day: 1,
-  daily_challenge_ranking_visible: true,
-  daily_challenge_past_mode: "practice",
-  daily_challenge_reminders_enabled: true,
-  daily_challenge_reminder_time: "07:00",
-  daily_challenge_streak_reminder_time: "19:00",
-  daily_challenge_points_participation: 2,
-  daily_challenge_points_easy: 10,
-  daily_challenge_points_medium: 15,
-  daily_challenge_points_hard: 20,
-  daily_challenge_streak_bonus_points: 10,
-  daily_challenge_streak_bonus_every: 7,
-};
+export { DAILY_CHALLENGE_DEFAULTS };
 
 const KEYS = Object.keys(DAILY_CHALLENGE_DEFAULTS) as (keyof DailyChallengeConfiguration)[];
 
