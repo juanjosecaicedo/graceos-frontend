@@ -11,17 +11,23 @@ import {
 import {useBreadcrumbs} from "@/context/BreadcrumbContext"
 import {Fragment} from "react";
 import Link from "next/link";
+import {usePathname} from "next/navigation";
+import {useTranslation} from "@/context/i18n-context";
 
 export const RenderBreadcrumb = () => {
-  const {breadcrumbs} = useBreadcrumbs()
+  const {breadcrumbs: stored} = useBreadcrumbs()
+  const {t} = useTranslation()
+  const pathname = usePathname()
+  // En el inicio no hay migas: así no se heredan las de la página anterior.
+  const breadcrumbs = pathname.endsWith("/dashboard") ? [{label: t("dashboard.title")}] : stored
 
   return (
     <Breadcrumb>
       <BreadcrumbList>
         {breadcrumbs.map((item, index) => (
           <Fragment key={index}>
-            <BreadcrumbItem className="hidden md:block">
-              {item.href ? (
+            <BreadcrumbItem className={index < breadcrumbs.length - 1 ? "hidden md:block" : undefined}>
+              {"href" in item && item.href ? (
                 <BreadcrumbLink asChild>
                   <Link href={item.href}>{item.label}</Link>
                 </BreadcrumbLink>

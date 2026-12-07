@@ -107,7 +107,7 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
                   className={cn(
                     "hover:bg-primary/10 hover:text-primary transition-colors group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2!",
                     isParentActive &&
-                      "bg-primary/10 text-primary font-medium ring-1 ring-primary/30 shadow-xs",
+                      "bg-primary/[0.09] text-primary font-semibold",
                   )}
                 >
                   <item.icon className="size-4 shrink-0" />
@@ -184,7 +184,7 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
                 className={cn(
                   "hover:bg-primary/10 hover:text-primary transition-colors group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2!",
                   isParentActive && [
-                    "font-semibold text-foreground bg-sidebar-accent/50",
+                    "font-semibold text-foreground",
                     "group-data-[collapsible=icon]:border-l-0 group-data-[collapsible=icon]:bg-primary/10 group-data-[collapsible=icon]:text-primary group-data-[collapsible=icon]:ring-1 group-data-[collapsible=icon]:ring-primary/30",
                   ],
                 )}
@@ -223,7 +223,7 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
                         className={cn(
                           "transition-colors",
                           isSubActive
-                            ? "border-l-2 border-primary bg-primary/10 text-primary font-medium hover:bg-primary/15 hover:text-primary rounded-l-none"
+                            ? "bg-primary/[0.09] text-primary font-semibold hover:bg-primary/15 hover:text-primary"
                             : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/50",
                         )}
                       >
@@ -280,7 +280,7 @@ export function NavMain({ sections, badgeValues = {} }: NavMainProps) {
           className={cn(
             "hover:bg-primary/10 hover:text-primary transition-colors group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-2!",
             isActive && [
-              "border-l-2 border-primary bg-primary/10 text-primary font-medium hover:bg-primary/15 rounded-l-none",
+              "bg-primary/[0.09] text-primary font-semibold hover:bg-primary/15",
               "group-data-[collapsible=icon]:border-l-0 group-data-[collapsible=icon]:bg-primary/10 group-data-[collapsible=icon]:text-primary group-data-[collapsible=icon]:ring-1 group-data-[collapsible=icon]:ring-primary/30",
             ],
           )}

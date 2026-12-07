@@ -97,7 +97,16 @@
     "age_celebration": "Turns {age} years old 🎂 • Born on {date}",
     "today": "Today",
     "upcoming": "Upcoming",
-    "years": "years old"
+    "years": "years old",
+    "today_label": "Today",
+    "next_7_days": "Next 7 days",
+    "greet": "Greet",
+    "turns": "Turns {age}",
+    "tomorrow": "Tomorrow",
+    "view_all": "View all",
+    "heading": "Birthdays",
+    "none": "No upcoming birthdays",
+    "greeting_message": "Happy birthday, {name}! God bless you."
   },
   "pending_appointments": {
     "title": "Pending Appointments",
@@ -155,5 +164,108 @@
     "view_more": "View more activity",
     "empty_desc": "There is no audited activity yet.",
     "empty_title": "No recent activity"
-  }
+  },
+  "greeting": {
+    "morning": "Good morning, {name}",
+    "afternoon": "Good afternoon, {name}",
+    "evening": "Good evening, {name}"
+  },
+  "period": {
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "label": "Period",
+    "custom": "Custom range",
+    "clear": "Clear range"
+  },
+  "kpi": {
+    "active_members": "Active members",
+    "avg_attendance": "Average attendance",
+    "events_month": "Events this month",
+    "new_visitors": "New visitors",
+    "income_month": "Income this month",
+    "this_month": "this month",
+    "vs_prev_month": "vs. {month}",
+    "vs_prev_period": "vs. previous period",
+    "in_month": "in {month}",
+    "previous_period": "in the previous period",
+    "in_period": "in the period"
+  },
+  "alerts": {
+    "pending_appointments": "pastoral appointments awaiting confirmation",
+    "low_spiritual": "members with a low spiritual level",
+    "visitors_unfollowed": "visitors without follow-up",
+    "cta": {
+      "review": "Review",
+      "view_list": "View list",
+      "assign": "Assign"
+    }
+  },
+  "trends": {
+    "title": "Trends",
+    "total": "Period total",
+    "current": "Current",
+    "average": "Average",
+    "peak": "Peak",
+    "last_vs_prev": "Latest vs. previous",
+    "in_progress": "{month} in progress",
+    "all_churches": "All campuses",
+    "empty": "No data for this period",
+    "metrics": {
+      "attendance": "Attendance",
+      "membership": "Membership",
+      "finance": "Finances",
+      "events": "Events"
+    },
+    "series": {
+      "members": "Members",
+      "visitors": "Visitors",
+      "active": "Active",
+      "new_members": "New members",
+      "incomes": "Income",
+      "expenses": "Expenses",
+      "events": "Events"
+    }
+  },
+  "scope": {
+    "label": "Campus",
+    "all": "All campuses",
+    "summary": "{churches} campuses · {members} members",
+    "members": "{members} members",
+    "search": "Search campus...",
+    "empty": "No results"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "view_all": "View all",
+    "system": "System",
+    "user": "User #{id}",
+    "CREATED": "created",
+    "UPDATED": "updated",
+    "DELETED": "deleted",
+    "other": "logged a change in",
+    "about": "for {name}"
+  },
+  "cards": {
+    "attendance_by_service": "Attendance by service",
+    "per_meeting": "Average per meeting",
+    "new_members": "New members",
+    "last_6_months": "Last 6 months",
+    "events_by_month": "Events by month",
+    "year": "Year {year}",
+    "events_count": "{count} events",
+    "empty": "No data yet"
+  },
+  "search": {
+    "placeholder": "Search pages...",
+    "button": "Search",
+    "empty": "No results"
+  },
+  "theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "create": "Create"
 }

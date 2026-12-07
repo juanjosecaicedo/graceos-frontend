@@ -7,24 +7,24 @@ import { Separator } from "./ui/separator";
 import { SidebarTrigger } from "./ui/sidebar";
 import { RenderBreadcrumb } from "./render-breadcrumb";
 import { ThemeToggle } from "./theme-toggle";
+import { PageSearch } from "./page-search";
 
 export default function AppSidebarHeader() {
   const { user } = useAuth();
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
-      <div className="flex items-center gap-2 px-4">
-        {user ? (
-          <>
-            <SidebarTrigger className="-ml-1" />
-            <Separator orientation="vertical" className="mr-2 h-4" />
-            <RenderBreadcrumb />
-          </>
-        ) : null}
-      </div>
-      <div className="ml-auto flex items-center gap-2 px-4">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 rounded-t-[inherit] border-b bg-background/85 px-4 backdrop-blur">
+      {user ? (
+        <>
+          <SidebarTrigger className="-ml-1 size-10 lg:size-8" />
+          <Separator orientation="vertical" className="mr-2 h-4 data-vertical:self-center" />
+          <RenderBreadcrumb />
+        </>
+      ) : null}
+      <div className="ml-auto flex items-center gap-2">
         {user && (
           <>
+            <PageSearch />
             <ChatDrawer />
             <NotificationCenter />
           </>
@@ -34,4 +34,3 @@ export default function AppSidebarHeader() {
     </header>
   );
 }
-

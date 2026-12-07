@@ -22,6 +22,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { useChatUnreadCount } from "@/modules/chat/hooks/useConversations";
 import { NavMain } from "@/components/nav-main";
 import { NavUser } from "@/components/nav-user";
+import { ChurchSwitcher } from "@/modules/dashboard/components/sidebar/church-switcher";
 import { navigationItems } from "@/components/navigation-items";
 
 export { navigationItems };
@@ -51,23 +52,13 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
             >
               <Link href={l("/dashboard")}>
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg shrink-0">
-                  {logoApp ? (
-                    <Image
-                      src={logoApp}
-                      className="size-7 object-cover rounded-lg"
-                      alt={name || t("sidebar.system_management")}
-                      width={28}
-                      height={28}
-                    />
-                  ) : (
-                    <Image
-                      src={logo.src}
-                      alt={name || t("sidebar.system_management")}
-                      className="size-7 object-contain"
-                      width={28}
-                      height={28}
-                    />
-                  )}
+                  <Image
+                    src={logoApp || logo.src}
+                    className={logoApp ? "size-7 object-cover rounded-lg" : "size-7 object-contain"}
+                    alt={name || t("sidebar.system_management")}
+                    width={28}
+                    height={28}
+                  />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
                   <span className="truncate font-semibold">{name || ""}</span>
@@ -79,6 +70,7 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <ChurchSwitcher />
       </SidebarHeader>
 
       <SidebarContent className="group-data-[collapsible=icon]:overflow-y-auto group-data-[collapsible=icon]:overflow-x-hidden">

@@ -97,7 +97,16 @@
     "age_celebration": "Cumple {age} años 🎂 • Nació el {date}",
     "today": "Hoy",
     "upcoming": "Próximos",
-    "years": "años"
+    "years": "años",
+    "today_label": "Hoy",
+    "next_7_days": "Próximos 7 días",
+    "greet": "Saludar",
+    "turns": "Cumple {age} años",
+    "tomorrow": "Mañana",
+    "view_all": "Ver todos",
+    "heading": "Cumpleaños",
+    "none": "No hay cumpleaños próximos",
+    "greeting_message": "¡Feliz cumpleaños, {name}! Que Dios te bendiga."
   },
   "pending_appointments": {
     "title": "Citas Pendientes",
@@ -155,5 +164,108 @@
     "view_more": "Ver más actividad",
     "empty_desc": "No hay registros de actividad auditados por el momento.",
     "empty_title": "Sin actividad reciente"
-  }
+  },
+  "greeting": {
+    "morning": "Buenos días, {name}",
+    "afternoon": "Buenas tardes, {name}",
+    "evening": "Buenas noches, {name}"
+  },
+  "period": {
+    "week": "Semana",
+    "month": "Mes",
+    "year": "Año",
+    "label": "Período",
+    "custom": "Rango personalizado",
+    "clear": "Quitar rango"
+  },
+  "kpi": {
+    "active_members": "Miembros activos",
+    "avg_attendance": "Asistencia promedio",
+    "events_month": "Eventos del mes",
+    "new_visitors": "Visitantes nuevos",
+    "income_month": "Ingresos del mes",
+    "this_month": "este mes",
+    "vs_prev_month": "vs. {month}",
+    "vs_prev_period": "vs. período anterior",
+    "in_month": "en {month}",
+    "previous_period": "en el período anterior",
+    "in_period": "en el período"
+  },
+  "alerts": {
+    "pending_appointments": "citas pastorales pendientes de confirmar",
+    "low_spiritual": "miembros con nivel espiritual bajo",
+    "visitors_unfollowed": "visitantes sin seguimiento",
+    "cta": {
+      "review": "Revisar",
+      "view_list": "Ver lista",
+      "assign": "Asignar"
+    }
+  },
+  "trends": {
+    "title": "Tendencias",
+    "total": "Total del período",
+    "current": "Actual",
+    "average": "Promedio",
+    "peak": "Pico",
+    "last_vs_prev": "Último vs. anterior",
+    "in_progress": "{month} en curso",
+    "all_churches": "Todas las sedes",
+    "empty": "Sin datos en este período",
+    "metrics": {
+      "attendance": "Asistencia",
+      "membership": "Membresía",
+      "finance": "Finanzas",
+      "events": "Eventos"
+    },
+    "series": {
+      "members": "Miembros",
+      "visitors": "Visitantes",
+      "active": "Activos",
+      "new_members": "Nuevos miembros",
+      "incomes": "Ingresos",
+      "expenses": "Gastos",
+      "events": "Eventos"
+    }
+  },
+  "scope": {
+    "label": "Sede",
+    "all": "Todas las sedes",
+    "summary": "{churches} sedes · {members} miembros",
+    "members": "{members} miembros",
+    "search": "Buscar sede...",
+    "empty": "Sin resultados"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "view_all": "Ver todo",
+    "system": "Sistema",
+    "user": "Usuario #{id}",
+    "CREATED": "creó",
+    "UPDATED": "actualizó",
+    "DELETED": "eliminó",
+    "other": "registró un cambio en",
+    "about": "de {name}"
+  },
+  "cards": {
+    "attendance_by_service": "Asistencia por servicio",
+    "per_meeting": "Promedio por reunión",
+    "new_members": "Nuevos miembros",
+    "last_6_months": "Últimos 6 meses",
+    "events_by_month": "Eventos por mes",
+    "year": "Año {year}",
+    "events_count": "{count} eventos",
+    "empty": "Sin datos todavía"
+  },
+  "search": {
+    "placeholder": "Buscar páginas...",
+    "button": "Buscar",
+    "empty": "Sin resultados"
+  },
+  "theme": {
+    "toggle": "Cambiar tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema"
+  },
+  "create": "Crear"
 }

@@ -15,7 +15,7 @@ export function ChatDrawerTrigger({ totalUnreadCount }: Props) {
     <Button
       variant="ghost"
       size="icon"
-      className="relative size-9 rounded-full text-muted-foreground hover:text-foreground"
+      className="relative size-10 rounded-[10px] text-muted-foreground hover:text-foreground"
       title={t("chat.drawer.title_tooltip")}
       aria-label={t("chat.drawer.open_chat")}
     >
