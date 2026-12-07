@@ -35,12 +35,22 @@ export default function DashboardContent() {
   const stats = data?.data;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 sm:px-3 sm:pt-2 sm:pb-6">
-      <DashboardHeader period={period} range={range} onPeriodChange={setPeriod} onRangeChange={setRange} />
+    <div className="mx-auto flex w-full flex-col gap-5 sm:px-3 sm:pt-2 sm:pb-6">
+      <DashboardHeader
+        period={period}
+        range={range}
+        onPeriodChange={setPeriod}
+        onRangeChange={setRange}
+      />
       <KpiGrid stats={stats} custom={custom} />
       <AlertChips churchId={churchId} />
       <div className="flex flex-wrap gap-5">
-        <TrendsCard period={period} range={range} churchId={churchId} churchName={church?.name ?? t("dashboard.trends.all_churches")} />
+        <TrendsCard
+          period={period}
+          range={range}
+          churchId={churchId}
+          churchName={church?.name ?? t("dashboard.trends.all_churches")}
+        />
         <BirthdaysCard churchId={churchId} />
       </div>
       <div className="flex flex-wrap items-start gap-5">
