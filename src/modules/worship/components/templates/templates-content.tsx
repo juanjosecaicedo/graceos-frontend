@@ -3,9 +3,8 @@
 import { usePermissions } from "@/components/auth/permission-guard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PERMISSIONS } from "@/lib/permissions";
-import { useWorshipChurch } from "../../hooks/useWorshipChurch";
+import { useChurchScope } from "@/modules/church-scope/context";
 import { useWorshipReminderRules, useWorshipTemplates } from "../../hooks/useWorshipTemplates";
-import { WorshipChurchBar } from "../shared/worship-church-bar";
 import { WorshipNavTabs } from "../shared/worship-nav-tabs";
 import { ReminderRulesCard } from "./reminder-rules-card";
 import { TemplatesListCard } from "./templates-list-card";
@@ -13,7 +12,7 @@ import { TemplatesListCard } from "./templates-list-card";
 export function TemplatesContent() {
   const { hasPermission } = usePermissions();
   const canManage = hasPermission(PERMISSIONS.WORSHIP.MANAGE);
-  const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
+  const { churchId: activeChurchId = 0 } = useChurchScope();
   const { data: tplData, isLoading: loadingTpl } = useWorshipTemplates(activeChurchId, canManage);
   const { data: rulesData, isLoading: loadingRules } = useWorshipReminderRules(
     activeChurchId,
@@ -26,11 +25,6 @@ export function TemplatesContent() {
   return (
     <div className="flex flex-col gap-5">
       <WorshipNavTabs active="templates" />
-      <WorshipChurchBar
-        churches={churches}
-        activeChurchId={activeChurchId}
-        onSelectChurch={setActiveChurchId}
-      />
       {loadingTpl || loadingRules ? (
         <Skeleton className="h-64 w-full rounded-xl" />
       ) : (

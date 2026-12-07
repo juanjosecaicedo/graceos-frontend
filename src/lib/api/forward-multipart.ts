@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getForwardHeaders } from "@/lib/api";
+import { churchHeader } from "@/lib/church-scope/server";
 
 const LARAVEL_API_URL =
   process.env.LARAVEL_INTERNAL_API_URL ||
@@ -23,6 +24,7 @@ export async function forwardMultipart(path: string, form: FormData) {
       Accept: "application/json",
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...forwardHeaders,
+      ...(await churchHeader(path)),
     },
     body: form,
   });

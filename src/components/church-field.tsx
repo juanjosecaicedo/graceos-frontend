@@ -32,6 +32,7 @@ import {
 } from "./ui/select";
 import { useDistricts } from "@/modules/districts/hooks/useDistrictsQueries";
 import { useTranslation } from "@/context/i18n-context";
+import { useScopedChurchValue } from "@/modules/church-scope/hooks/useScopedChurchValue";
 
 interface ChurchFieldAdapter {
   value?: unknown;
@@ -49,6 +50,8 @@ interface BaseChruchComboboxFieldProps {
   filterByType?: boolean;
   filterByDistrict?: boolean;
   disabled?: boolean;
+  /** El selector actúa como filtro: queda fijado a la sede activa. */
+  asFilter?: boolean;
   id?: string;
   "aria-invalid"?: boolean;
 }
@@ -80,6 +83,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     filterByType,
     filterByDistrict,
     disabled,
+    asFilter,
     id,
     "aria-invalid": ariaInvalid,
   } = props;
@@ -109,6 +113,17 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
         ? propsValue
         : internalValue
       : (field.value as number | undefined);
+
+  const { isFixed, churches: scopeChurches } = useScopedChurchValue({
+    value,
+    asFilter,
+    // `inChurch` elige "otra" sede (traslados): no se precarga.
+    disabled: isPublic || inChurch || disabled,
+    onChange: (churchId) => {
+      if (type === "openField" && propsValue === undefined) setInternalValue(churchId);
+      onChange?.(churchId);
+    },
+  });
 
   const { data: initialChurch } = useChurch(value ?? undefined, {
     enabled: !!value && !selectedLabel && !isPublic,
@@ -190,6 +205,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
 
   const selectedName =
     selectedLabel ??
+    scopeChurches.find((c) => c.id === value)?.name ??
     initialChurch?.data.attributes.name ??
     churches.find((c: ChurchFromFieldResource) => Number(c.id) === value)
       ?.attributes.name;
@@ -214,7 +230,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
     <Button
       id={id}
       aria-invalid={ariaInvalid}
-      disabled={disabled}
+      disabled={disabled || isFixed}
       variant="outline"
       role="combobox"
       aria-expanded={open}
@@ -344,7 +360,7 @@ export default function ChruchComboboxField(props: ChruchComboboxFieldProps) {
           </Command>
         </PopoverContent>
       </Popover>
-      {enabledClearButton && value && (
+      {enabledClearButton && !isFixed && value && (
         <Button
           variant="outline"
           className="border-none px-1"

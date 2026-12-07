@@ -15,13 +15,13 @@ import { ChartsRow } from "@/modules/dashboard/components/charts/charts-row";
 import { DashboardHeader } from "@/modules/dashboard/components/header/dashboard-header";
 import { KpiGrid } from "@/modules/dashboard/components/kpi/kpi-grid";
 import { TrendsCard } from "@/modules/dashboard/components/trends/trends-card";
-import { useSelectedChurch } from "@/modules/dashboard/hooks/useSelectedChurch";
+import { useChurchScope } from "@/modules/church-scope/context";
 import type { Period } from "@/modules/dashboard/types/period";
 
 export default function DashboardContent() {
   const { t } = useTranslation();
   const { hasPermission } = useAuth();
-  const { church, churchId } = useSelectedChurch();
+  const { church, churchId } = useChurchScope();
   const [period, setPeriod] = useState<Period>("month");
   const [range, setRange] = useState<DateRange>();
   const custom = Boolean(range?.from && range.to);

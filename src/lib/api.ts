@@ -1,4 +1,5 @@
 import axios, { AxiosError } from "axios";
+import { churchHeader } from "@/lib/church-scope/server";
 import { MEMBER_TOKEN_COOKIE } from "@/lib/member-token-cookie";
 import { publicApiRequest } from "@/lib/public-api-request";
 import { isPublicApiPath, webProxyHeaders } from "@/lib/web-proxy-headers";
@@ -101,6 +102,9 @@ api.interceptors.request.use(
         } catch {
           // ignore if auth is unavailable
         }
+
+        // Sede activa del selector global; Laravel valida que sea del usuario.
+        config.headers.set(await churchHeader(config.url));
       }
 
       try {

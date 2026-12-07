@@ -3,16 +3,15 @@
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
-import { WorshipChurchBar } from "@/modules/worship/components/shared/worship-church-bar";
 import { TemplateForm } from "@/modules/worship/components/templates/template-form";
-import { useWorshipChurch } from "@/modules/worship/hooks/useWorshipChurch";
+import { useChurchScope } from "@/modules/church-scope/context";
 import { useWorshipTemplateMutations } from "@/modules/worship/hooks/useWorshipTemplateMutations";
 import { LayoutPage } from "../../../layoutPage";
 
 export default function WorshipTemplateCreatePage() {
   const { t, locale } = useTranslation();
   const router = useRouter();
-  const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
+  const { churchId: activeChurchId = 0 } = useChurchScope();
   const { createTemplate } = useWorshipTemplateMutations(activeChurchId);
 
   return (
@@ -29,11 +28,6 @@ export default function WorshipTemplateCreatePage() {
       ]}
     >
       <div className="space-y-5">
-        <WorshipChurchBar
-          churches={churches}
-          activeChurchId={activeChurchId}
-          onSelectChurch={setActiveChurchId}
-        />
         <TemplateForm
           key={activeChurchId}
           churchId={activeChurchId}

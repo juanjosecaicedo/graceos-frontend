@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import api, { getForwardHeaders } from "@/lib/api";
 import axios from "axios";
+import { churchHeader } from "@/lib/church-scope/server";
 
 const LARAVEL_API_URL = process.env.NEXT_PUBLIC_LARAVEL_API_URL || 'http://localhost/api/v1';
 
@@ -27,6 +28,7 @@ export async function POST(request: NextRequest) {
         'Accept': 'application/json',
         ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
         ...forwardHeaders,
+        ...(await churchHeader('files')),
       },
       body: forwardForm,
     });

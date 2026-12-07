@@ -22,6 +22,7 @@ import type {
   DataTableFilter,
 } from "./types";
 import ChruchComboboxField from "../church-field";
+import { useScopedChurchFilter } from "@/modules/church-scope/hooks/useScopedChurchFilter";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -71,8 +72,8 @@ export function DataTableToolbar({
   filters = [],
   onRefresh,
   children,
-  churchValue,
-  onChangeChurch,
+  churchValue: churchValueProp,
+  onChangeChurch: onChangeChurchProp,
   onResetFilters,
   sortOptions,
   sortKey: sortKeyProp,
@@ -80,6 +81,7 @@ export function DataTableToolbar({
   onSortChange,
 }: DataTableToolbarProps) {
   const { data: dataChurches } = useChurchesFromField();
+  const { churchValue, onChangeChurch } = useScopedChurchFilter(churchValueProp, onChangeChurchProp);
   const [internalChurch, setInternalChurch] = useState<number | null>(null);
   const [internalSortKey, setInternalSortKey] = useState<string>(sortKeyProp ?? "");
   const [internalSortDirection, setInternalSortDirection] = useState<SortDirection>(

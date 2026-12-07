@@ -63,7 +63,7 @@ export default function SpiritualTrackingPage() {
               <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground shrink-0">
                 <ChurchIcon className="size-4 text-primary" /><span>{t("spiritual_tracking_page.select_church_label")}</span>
               </div>
-              <ChruchComboboxField type="openField" placeholder={t("spiritual_tracking_page.select_church_placeholder")} emptyMessage={t("spiritual_tracking_page.no_churches_available")} value={church_id} onChange={(val) => setChurchId(val ?? null)} className="w-full sm:w-72" />
+              <ChruchComboboxField type="openField" placeholder={t("spiritual_tracking_page.select_church_placeholder")} emptyMessage={t("spiritual_tracking_page.no_churches_available")} asFilter value={church_id} onChange={(val) => setChurchId(val ?? null)} className="w-full sm:w-72" />
               {church_id && <span className="text-xs text-muted-foreground font-medium">{isFetching ? t("spiritual_tracking_page.updating") : `${stats.total} ${stats.total !== 1 ? t("spiritual_tracking_page.member_plural") : t("spiritual_tracking_page.member_single")}`}</span>}
             </div>
             <NewBelieverDialog key={church_id ?? "none"} defaultChurchId={church_id ?? undefined} />
