@@ -228,6 +228,11 @@
     }
   },
   "scope": {
+    "none": "No church assigned",
+    "no_churches_title": "You have no churches assigned",
+    "no_churches_description": "Ask an administrator to assign you a church to see this information.",
+    "pick_title": "Pick a church",
+    "pick_description": "This module works on one specific church.",
     "label": "Campus",
     "all": "All campuses",
     "summary": "{churches} campuses · {members} members",

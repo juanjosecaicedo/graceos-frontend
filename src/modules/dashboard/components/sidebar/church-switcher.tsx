@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { ChevronsUpDown, Church } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
   Command,
@@ -13,35 +12,29 @@ import {
   CommandSeparator,
 } from "@/components/ui/command"
 import { useTranslation } from "@/context/i18n-context"
-import { useSelectedChurch } from "../../hooks/useSelectedChurch"
+import { useChurchScope } from "@/modules/church-scope/context"
+import { ChurchSwitcherTrigger } from "./church-switcher-trigger"
 
 const ALL_VALUE = "__all__"
 
 export function ChurchSwitcher() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const { church, churches, setChurchId } = useSelectedChurch()
-  const meta = churches?.meta
-  const items = churches?.data ?? []
+  const { church, churches: items, meta, isLocked, isEmpty, setChurchId } = useChurchScope()
 
   const select = (id: number | undefined) => {
     setChurchId(id)
     setOpen(false)
   }
 
+  if (isLocked || isEmpty) {
+    return <ChurchSwitcherTrigger name={church?.name ?? t("dashboard.scope.none")} />
+  }
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        role="combobox"
-        aria-expanded={open}
-        className="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border bg-muted/40 px-2.5 py-1.5 text-left outline-none transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring/50 group-data-[collapsible=icon]:hidden"
-      >
-        <Church className="size-4 shrink-0 text-primary" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[11px] text-muted-foreground">{t("dashboard.scope.label")}</span>
-          <span className="block truncate text-[13px] font-medium">{church?.name ?? t("dashboard.scope.all")}</span>
-        </span>
-        <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+      <PopoverTrigger asChild>
+        <ChurchSwitcherTrigger name={church?.name ?? t("dashboard.scope.all")} expanded={open} />
       </PopoverTrigger>
 
       {/* Fondo sólido (bg-popover): el DropdownMenu usa vidrio translúcido y con scroll dejaba ver el sidebar detrás */}

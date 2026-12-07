@@ -228,6 +228,11 @@
     }
   },
   "scope": {
+    "none": "Sin sede asignada",
+    "no_churches_title": "No tienes sedes asignadas",
+    "no_churches_description": "Pide a un administrador que te asigne una sede para ver esta información.",
+    "pick_title": "Elige una sede",
+    "pick_description": "Este módulo trabaja sobre una sede concreta.",
     "label": "Sede",
     "all": "Todas las sedes",
     "summary": "{churches} sedes · {members} miembros",
