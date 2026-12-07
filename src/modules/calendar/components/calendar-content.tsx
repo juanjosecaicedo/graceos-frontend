@@ -58,6 +58,7 @@ export default function CalendarContent() {
                 type="openField"
                 placeholder={t("calendar.filter_church")}
                 value={churchId}
+                asFilter
                 onChange={setChurchId}
                 enabledClearButton
                 className="w-55"

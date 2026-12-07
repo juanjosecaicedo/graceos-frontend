@@ -41,6 +41,7 @@ export default function FinancesStatsPage() {
           placeholder={t("finances.stats.select_church")}
           emptyMessage={t("finances.stats.select_church")}
           className="w-[250px]"
+          asFilter
           onChange={setChurch}
           enabledClearButton={true}
         />

@@ -39,7 +39,7 @@ export function PlanningControlBar({ state, lockedChurchId }: Props) {
         <div className="flex flex-wrap items-center gap-3">
           {!lockedChurchId && (
             <div className="min-w-[200px]">
-              <ChruchComboboxField type="openField" placeholder={t("planning.filters.church_placeholder")} value={state.churchId} onChange={state.setChurchId} enabledClearButton />
+              <ChruchComboboxField type="openField" placeholder={t("planning.filters.church_placeholder")} asFilter value={state.churchId} onChange={state.setChurchId} enabledClearButton />
             </div>
           )}
 

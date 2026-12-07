@@ -9,6 +9,7 @@ import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQuerie
 import { useTranslation } from "@/context/i18n-context";
 import { toast } from "@/lib/toast";
 import { UploadActiveProgress } from "./upload-active-progress";
+import { useOptionalChurchScope } from "@/modules/church-scope/context";
 import { UploadChurchSelector } from "./upload-church-selector";
 import { UploadDropzone } from "./upload-dropzone";
 import { UploadExistingTable } from "./upload-existing-table";
@@ -38,7 +39,9 @@ export default function TableUpload({
   const searchParams = useSearchParams();
   const effectiveFolderId = folderId ?? (searchParams?.get("id") || undefined);
   const { t } = useTranslation();
-  const [ownerChurchId, setOwnerChurchId] = useState<string | null>(null);
+  const activeChurchId = useOptionalChurchScope()?.churchId;
+  const [selectedChurchId, setOwnerChurchId] = useState<string | null>(null);
+  const ownerChurchId = selectedChurchId ?? (activeChurchId ? String(activeChurchId) : null);
   const { data: dataChurches } = useChurchesFromField();
   const churches = useMemo(() => dataChurches?.data || [], [dataChurches]);
   const { existingFiles } = useFolderExistingFiles(effectiveFolderId);
