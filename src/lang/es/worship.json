@@ -8,8 +8,6 @@
     "settings": "Configuración"
   },
   "common": {
-    "active_church": "Congregación activa",
-    "select_church": "Seleccionar iglesia",
     "clear_filters": "Limpiar filtros",
     "cancel": "Cancelar",
     "save": "Guardar",

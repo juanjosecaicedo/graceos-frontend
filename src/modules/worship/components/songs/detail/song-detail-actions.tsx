@@ -6,7 +6,7 @@ import { Copy, KeyRound, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useTranslation } from "@/context/i18n-context";
-import { useWorshipChurch } from "../../../hooks/useWorshipChurch";
+import { useChurchScope } from "@/modules/church-scope/context";
 import { useWorshipSongMutations } from "../../../hooks/useWorshipSongMutations";
 import { WorshipSongResource } from "../../../types";
 import { sameModeKeys } from "../../../utils/chordpro";
@@ -24,7 +24,7 @@ interface Props {
 
 export function SongDetailActions({ song, isOwn, canManage, viewKey, onViewKeyChange, onTeamKeyChanged }: Props) {
   const { t, locale } = useTranslation();
-  const { activeChurchId } = useWorshipChurch();
+  const { churchId: activeChurchId = 0 } = useChurchScope();
   const { copySong } = useWorshipSongMutations(song.id);
   const [keyOpen, setKeyOpen] = useState(false);
   const a = song.attributes;

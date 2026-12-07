@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
-import { useWorshipChurch } from "../../hooks/useWorshipChurch";
+import { useChurchScope } from "@/modules/church-scope/context";
 import { useActiveSongPart } from "../../hooks/useActiveSongPart";
 import { useWorshipSong } from "../../hooks/useWorshipSongs";
 import { chordProBlocks } from "../../utils/chordpro-blocks";
@@ -21,7 +21,7 @@ export function SongDetailContent({ songId }: { songId: string }) {
   const { t } = useTranslation();
   const { hasPermission } = usePermissions();
   const canManage = hasPermission(PERMISSIONS.WORSHIP.MANAGE);
-  const { churches, isLoadingChurches } = useWorshipChurch();
+  const { churches, isReady } = useChurchScope();
   const [selectedKey, setSelectedKey] = useState<string | undefined>(undefined);
   const { data, isLoading } = useWorshipSong(songId, selectedKey);
   const attrs = data?.data?.attributes;
@@ -44,14 +44,14 @@ export function SongDetailContent({ songId }: { songId: string }) {
   if (!song) return <p className="py-12 text-center text-sm text-muted-foreground">{t("worship.songs.not_found")}</p>;
 
   const a = song.attributes;
-  const isOwn = !isLoadingChurches && churches.some((c) => Number(c.id) === a.church_id);
+  const isOwn = isReady && churches.some((c) => c.id === a.church_id);
 
   return (
     <div className="space-y-5">
       <Card>
         <CardHeader className="flex flex-wrap flex-row items-start justify-between gap-4">
           <SongDetailMeta song={song} />
-          {!isLoadingChurches && (
+          {isReady && (
             <SongDetailActions
               song={song}
               isOwn={isOwn}
@@ -81,7 +81,7 @@ export function SongDetailContent({ songId }: { songId: string }) {
           </div>
         </CardContent>
       </Card>
-      {!isLoadingChurches && isOwn && <SongFilesCard songId={song.id} canManage={canManage} />}
+      {isReady && isOwn && <SongFilesCard songId={song.id} canManage={canManage} />}
     </div>
   );
 }

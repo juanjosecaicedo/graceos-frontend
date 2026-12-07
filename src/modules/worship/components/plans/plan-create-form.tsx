@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
-import { useWorshipChurch } from "../../hooks/useWorshipChurch";
+import { useChurchScope } from "@/modules/church-scope/context";
 import { useWorshipPlanSources } from "../../hooks/useWorshipPlans";
 import { useWorshipPlanMutations } from "../../hooks/useWorshipPlanMutations";
 import { useWorshipTemplates } from "../../hooks/useWorshipTemplates";
@@ -20,13 +20,12 @@ import { useWorshipTemplateMutations } from "../../hooks/useWorshipTemplateMutat
 import { WorshipTemplatePlanResponse } from "../../types";
 import { formatWorshipDateTime } from "../../utils/date";
 import { createPlanSourceSchema } from "../../validations";
-import { WorshipChurchBar } from "../shared/worship-church-bar";
 import { TemplatePlanResultDialog } from "./template-plan-result-dialog";
 
 export function PlanCreateForm() {
   const { t, locale } = useTranslation();
   const router = useRouter();
-  const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
+  const { churchId: activeChurchId = 0 } = useChurchScope();
   const [from, setFrom] = useState(() => format(new Date(), "yyyy-MM-dd"));
   const [to, setTo] = useState(() => format(addDays(new Date(), 60), "yyyy-MM-dd"));
   const { data: sourcesData, isLoading } = useWorshipPlanSources(activeChurchId, from || undefined, to || undefined);
@@ -40,12 +39,6 @@ export function PlanCreateForm() {
     resolver: zodResolver(createPlanSourceSchema(t)),
     defaultValues: { source_key: "", template_id: "none", title: "", notes: "" },
   });
-
-  const handleSelectChurch = (id: number) => {
-    setActiveChurchId(id);
-    form.setValue("source_key", "");
-    form.setValue("template_id", "none");
-  };
 
   const onSubmit = form.handleSubmit(async (v) => {
     const src = sources[Number(v.source_key)];
@@ -67,7 +60,6 @@ export function PlanCreateForm() {
 
   return (
     <div className="space-y-5 max-w-2xl">
-      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={handleSelectChurch} />
       <Card>
         <CardHeader><CardTitle>{t("worship.plans.create.title")}</CardTitle></CardHeader>
         <CardContent>

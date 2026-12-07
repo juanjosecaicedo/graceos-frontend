@@ -7,10 +7,9 @@ import { DataTable } from "@/components/data-table";
 import { usePermissions } from "@/components/auth/permission-guard";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
-import { useWorshipChurch } from "../../hooks/useWorshipChurch";
+import { useChurchScope } from "@/modules/church-scope/context";
 import { useWorshipSongFacets, useWorshipSongFolders, useWorshipSongs } from "../../hooks/useWorshipSongs";
 import { useWorshipSongMutations } from "../../hooks/useWorshipSongMutations";
-import { WorshipChurchBar } from "../shared/worship-church-bar";
 import { WorshipNavTabs } from "../shared/worship-nav-tabs";
 import { SongsToolbar } from "./list/songs-toolbar";
 import { useSongsListFilters } from "./list/use-songs-list-filters";
@@ -22,7 +21,7 @@ export function SongsContent() {
   const router = useRouter();
   const { hasPermission } = usePermissions();
   const canManage = hasPermission(PERMISSIONS.WORSHIP.MANAGE);
-  const { churches, activeChurchId, setActiveChurchId } = useWorshipChurch();
+  const { churchId: activeChurchId = 0 } = useChurchScope();
   const { urlState, scope, isShared, filters } = useSongsListFilters(activeChurchId);
 
   const { data, isLoading, refetch } = useWorshipSongs(filters);
@@ -36,15 +35,9 @@ export function SongsContent() {
     [t, locale, isShared, canManage, copySong, activeChurchId],
   );
 
-  const handleSelectChurch = (id: number) => {
-    setActiveChurchId(id);
-    reset();
-  };
-
   return (
     <div className="flex flex-col gap-5">
       <WorshipNavTabs active="songs" />
-      <WorshipChurchBar churches={churches} activeChurchId={activeChurchId} onSelectChurch={handleSelectChurch} />
       <Tabs value={scope} onValueChange={(v) => urlState.resetFilters({ scope: v })}>
         <TabsList>
           <TabsTrigger value="own">{t("worship.songs.tabs.own")}</TabsTrigger>

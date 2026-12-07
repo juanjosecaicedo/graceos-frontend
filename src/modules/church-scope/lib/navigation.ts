@@ -1,6 +1,7 @@
 import { CHURCH_UNSCOPED_PAGES } from "@/lib/church-scope/constants"
 
-const STALE_PARAMS = ["church_id", "churchId", "church", "page"]
+// Filtros que apuntan a registros de una sede concreta, más la paginación.
+const STALE_PARAMS = ["church_id", "churchId", "church", "page", "folder", "folder_id", "member_id", "service_id", "team_id"]
 
 export const withoutLocale = (pathname: string) => pathname.replace(/^\/(es|en)(?=\/|$)/, "") || "/"
 
