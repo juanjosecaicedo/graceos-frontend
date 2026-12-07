@@ -44,6 +44,7 @@ export function FloatingDocsButton({ docsUrl }: { docsUrl?: string }) {
     } catch { /* ignore storage errors */ }
   };
 
+  if (pathname.endsWith("/dashboard")) return null; // el inicio no lleva botón flotante
   if (hidden) {
     return (
       <div className="fixed right-0 bottom-6 z-40">

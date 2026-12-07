@@ -52,6 +52,7 @@ export interface AreaChartData {
   chart_config: Record<string, AreaChartSeriesConfig>
   summary: AreaChartSummary
   filters: AreaChartFilters
+  meta?: { is_partial: boolean }
 }
 
 export type AreaChartsCollection = Record<string, AreaChartData>
@@ -63,13 +64,15 @@ export interface Events {
   events_of_month: number
   total_events_current_month: number
   total_events_previous_month: number
-  growth_percentage: number
+  growth_percentage: number | null
+  delta?: number
   average_attendance_per_event: number
   attendance_rate: number
   events_by_month_chart: EventsChartData
 }
 
 export interface EventsChartData {
+  year?: number
   chart_data: ChartDataEvent[]
   summary: EventSummary
 }
@@ -102,6 +105,12 @@ export interface Members {
   total_members_previous_month: number
   growth_percentage: number
   total_members: number
+  active_members?: number
+  new_this_month?: number
+  new_previous_month?: number
+  new_visitors_current?: number
+  new_visitors_previous?: number
+  visitors_series?: { month: string; visitors: number }[]
   member_growth_chart_data: MemberGrowthChartData
 }
 
@@ -133,12 +142,15 @@ export interface EventAttendance {
   previous_month_average_attendance: number
   overall_average_attendance: number
   growth_percentage: number
+  delta?: number
+  monthly_average_series?: { month: string; average: number }[]
   weekly_attendance_stats: WeeklyAttendanceStat[]
 }
 
 export interface WeeklyAttendanceStat {
   service: string
   attendees: number
+  average_per_meeting?: number
 }
 
 export interface Financial {

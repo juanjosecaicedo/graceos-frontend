@@ -34,12 +34,12 @@ export function NotificationCenter() {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative size-9 rounded-full">
+        <Button variant="ghost" size="icon" className="relative size-10 rounded-[10px]">
           <Bell className="size-4" />
           {unreadCount > 0 && (
             <span className="absolute top-1.5 right-1.5 flex size-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-primary" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
+              <span className="relative inline-flex size-2.5 rounded-full bg-red-500" />
             </span>
           )}
         </Button>
