@@ -1,5 +1,6 @@
 export type MissionMetric =
-  | "answer" | "correct" | "combo" | "early" | "perfect_day" | "practice" | "days" | "weekly_correct";
+  | "answer" | "correct" | "combo" | "early" | "perfect_day" | "practice" | "days" | "weekly_correct"
+  | "passages" | "perfect_passage";
 
 export interface ChallengeMission {
   id: number;
@@ -54,7 +55,7 @@ export interface LeaguesResponse {
   };
 }
 
-export type BadgeKey = "streak" | "correct" | "perfect" | "books" | "early" | "missions" | "league" | "champion" | "cell";
+export type BadgeKey = "streak" | "correct" | "perfect" | "books" | "early" | "missions" | "league" | "champion" | "cell" | "memorizer";
 
 export interface ChallengeBadge {
   badge: BadgeKey;

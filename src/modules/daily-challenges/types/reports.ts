@@ -46,6 +46,12 @@ export interface OptionStats {
   percentage: number;
 }
 
+export interface BlankStats {
+  word: string;
+  correct: number;
+  percentage: number;
+}
+
 export interface DailyChallengeStats {
   id: number;
   answers_count: number;
@@ -56,6 +62,7 @@ export interface DailyChallengeStats {
   active_members: number;
   participation_rate: number | null;
   options: OptionStats[];
+  blanks: BlankStats[];
 }
 
 export interface LeaderboardRow {

@@ -11,6 +11,7 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { useDailyChallenge, useDailyChallengeStats } from "../../hooks/useDailyChallengesQueries";
 import { ChallengeLeaderboard } from "../leaderboard/challenge-leaderboard";
 import { ChallengeOptionDistribution } from "./challenge-option-distribution";
+import { ChallengePassageCard } from "./challenge-passage-card";
 
 /** One question: its content, how members answered and the church ranking. */
 export function ChallengeDetailContent({ id }: { id: string }) {
@@ -40,6 +41,7 @@ export function ChallengeDetailContent({ id }: { id: string }) {
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap gap-1.5">
             <Badge variant="secondary">{a.is_global ? t("daily_challenges.scope.global") : a.church_name ?? t("daily_challenges.scope.church")}</Badge>
+            <Badge variant="outline">{t(`daily_challenges.type.${a.type ?? "choice"}`)}</Badge>
             <Badge variant="outline">{t(`daily_challenges.difficulty.${a.difficulty}`)}</Badge>
             <Badge variant={a.status === "published" ? "default" : "outline"}>{t(`daily_challenges.status.${a.status}`)}</Badge>
           </div>
@@ -78,7 +80,9 @@ export function ChallengeDetailContent({ id }: { id: string }) {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {stats && <ChallengeOptionDistribution stats={stats} />}
+        {a.type === "passage"
+          ? <ChallengePassageCard challenge={a} stats={stats} />
+          : stats && <ChallengeOptionDistribution stats={stats} />}
         {canSeeStats && <ChallengeLeaderboard churchId={a.church_id ?? undefined} />}
       </div>
     </div>

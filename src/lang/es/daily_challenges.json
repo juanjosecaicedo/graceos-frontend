@@ -29,7 +29,9 @@
     "distribution_description": "{count} respuestas (sin contar práctica)",
     "correct": "Respuesta correcta",
     "ambiguous_warning": "El {percentage}% eligió «{option}». Revisa si la pregunta o la explicación son claras.",
-    "add_same_day": "Agregar otra pregunta a este día"
+    "add_same_day": "Agregar otra pregunta a este día",
+    "passage_title": "Pasaje",
+    "blanks_description": "Aciertos por palabra entre {count} respuestas."
   },
   "tabs": {
     "calendar": "Calendario",
@@ -145,14 +147,41 @@
     "chapter_label": "Capítulo",
     "verses_label": "Versículos",
     "submit_create": "Crear pregunta",
-    "submit_update": "Guardar cambios"
+    "submit_update": "Guardar cambios",
+    "type_label": "Tipo de pregunta",
+    "type_hint_choice": "El miembro elige una de cuatro opciones.",
+    "type_hint_passage": "El miembro completa las palabras que ocultes de un versículo o parábola.",
+    "type_locked": "La pregunta ya tiene respuestas: su tipo quedó bloqueado.",
+    "passage_points_hint": "Por palabra: {points} pts · Pasaje perfecto: +{bonus} · Participar: {participation} pts",
+    "instruction_label": "Instrucción (opcional)",
+    "instruction_placeholder": "Completa el pasaje",
+    "instruction_hint": "Si la dejas vacía, la app muestra «Completa el pasaje».",
+    "passage_text_label": "Texto del pasaje",
+    "passage_text_hint": "Pega el versículo o la parábola. Las palabras se separan por espacios.",
+    "passage_locked": "La pregunta ya tiene respuestas: el pasaje y las palabras ocultas quedaron bloqueados.",
+    "passage_version_label": "Versión",
+    "passage_version_hint": "Usa una versión que tu iglesia pueda reproducir. La Reina-Valera 1909 es de dominio público.",
+    "blanks_label": "Palabras ocultas · toca las que el miembro debe completar",
+    "blanks_suggest": "Sugerir palabras clave",
+    "blanks_clear": "Limpiar",
+    "blanks_empty": "Escribe el pasaje para elegir sus palabras.",
+    "blanks_count": "{count} palabras ocultas · para «{difficulty}» se recomiendan de {min} a {max}.",
+    "distractors_label": "Palabras de distracción",
+    "distractors_remove": "Quitar {word}",
+    "distractors_placeholder": "Escribe y pulsa Enter",
+    "distractors_hint": "Se mezclan con las correctas en el banco de palabras. Elige palabras que encajen en la frase.",
+    "distractors_unused": "Solo se usan en dificultad media: en fácil el banco tiene solo las correctas y en difícil no hay banco."
   },
   "preview": {
     "title": "Vista previa en la app",
     "description": "Así la verá el miembro antes de responder.",
     "question_placeholder": "Escribe la pregunta…",
     "choose_option": "Elige una opción",
-    "hidden_answer": "La respuesta correcta y la explicación nunca se envían a la app antes de responder."
+    "hidden_answer": "La respuesta correcta y la explicación nunca se envían a la app antes de responder.",
+    "up_to": "hasta +{points}",
+    "passage_placeholder": "Escribe el pasaje…",
+    "passage_typing": "Sin banco de palabras: cada espacio muestra la primera letra y se escribe la palabra.",
+    "passage_hidden": "Las palabras ocultas nunca se envían a la app antes de responder. No importan tildes ni mayúsculas."
   },
   "validation": {
     "date_required": "Selecciona una fecha válida.",
@@ -162,7 +191,11 @@
     "verses_format": "Usa solo números, comas y guiones (ej. 9-10).",
     "option_required": "Escribe el texto de la opción.",
     "church_required": "Selecciona la iglesia.",
-    "chapter_required": "Indica el capítulo del libro."
+    "chapter_required": "Indica el capítulo del libro.",
+    "passage_text_required": "Escribe el texto del pasaje.",
+    "passage_text_max": "El pasaje admite máximo 2000 caracteres.",
+    "passage_blanks_range": "Oculta entre 1 y {max} palabras.",
+    "distractors_max": "Máximo 8 palabras de distracción."
   },
   "messages": {
     "create_success": "Pregunta creada",
@@ -510,5 +543,9 @@
       "quorum_range": "Debe estar entre 1 y 100",
       "groups_min": "Elige al menos 2 células"
     }
+  },
+  "type": {
+    "choice": "Opción múltiple",
+    "passage": "Completar pasaje"
   }
 }
