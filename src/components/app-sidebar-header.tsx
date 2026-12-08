@@ -3,6 +3,7 @@
 import { useAuth } from "@/context/auth-context";
 import { NotificationCenter } from "@/modules/notifications/components/notification-center";
 import { ChatDrawer } from "@/modules/chat/components/chat-drawer";
+import { AssistantButton } from "@/modules/ai-assistant/components/assistant-button";
 import { Separator } from "./ui/separator";
 import { SidebarTrigger } from "./ui/sidebar";
 import { RenderBreadcrumb } from "./render-breadcrumb";
@@ -25,6 +26,7 @@ export default function AppSidebarHeader() {
         {user && (
           <>
             <PageSearch />
+            <AssistantButton />
             <ChatDrawer />
             <NotificationCenter />
           </>

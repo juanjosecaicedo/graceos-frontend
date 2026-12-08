@@ -38,5 +38,100 @@
     "api_key_min": "La API key es demasiado corta",
     "api_key_required": "Agrega una API key para activar la IA",
     "instructions_max": "Las indicaciones no pueden superar 2000 caracteres"
+  },
+  "assistant": {
+    "button": "Asistente IA",
+    "title": "Asistente IUMEC",
+    "subtitle": "Responde con los datos de tus sedes",
+    "close": "Cerrar el asistente",
+    "new_chat": "Nueva conversación",
+    "scope": {
+      "label": "Alcance:",
+      "all": "Todas las sedes",
+      "note_all": "toda la red · cambia con el selector de sede",
+      "note_active": "la sede activa del selector"
+    },
+    "welcome": {
+      "title": "¿Qué quieres saber de tus sedes?",
+      "description": "Pregunta en lenguaje natural. Consulto la sede activa, o toda la red si eliges «Todas las sedes», y te digo qué filtros usé."
+    },
+    "starters": {
+      "baptized": {
+        "title": "Miembros bautizados",
+        "description": "Informe por sede con porcentajes",
+        "prompt": "Quiero un informe detallado de cuántos miembros están bautizados, por sede."
+      },
+      "income": {
+        "title": "Ingresos del mes",
+        "description": "Diezmos y ofrendas por sede y categoría",
+        "prompt": "¿Cuánto se recaudó este mes en diezmos y ofrendas? Compáralo con el mes anterior."
+      },
+      "new_members": {
+        "title": "Nuevos miembros este año",
+        "description": "Ingresos por mes",
+        "prompt": "¿Cuántos miembros nuevos ingresaron este año, mes a mes?"
+      },
+      "birthdays": {
+        "title": "Cumpleaños de la semana",
+        "description": "Lista con sede y teléfono",
+        "prompt": "¿Quiénes cumplen años esta semana? Dame su sede y su teléfono."
+      }
+    },
+    "composer": {
+      "placeholder": "Pregunta sobre miembros, asistencia, eventos, cursos o finanzas…",
+      "hint": "Enter para enviar · Shift+Enter nueva línea",
+      "send": "Enviar",
+      "stop": "Detener"
+    },
+    "disclaimer": "La IA puede equivocarse. Revisa las cifras importantes en el módulo correspondiente.",
+    "thinking": "Consultando los datos…",
+    "scroll_bottom": "Ir al final",
+    "actions": {
+      "copy": "Copiar respuesta",
+      "copied": "Copiado",
+      "regenerate": "Volver a generar",
+      "download_csv": "Descargar tabla (CSV)",
+      "csv_filename": "informe-asistente"
+    },
+    "tool": {
+      "params": "Filtros",
+      "result": "Resultado",
+      "error": "Error",
+      "names": {
+        "list_churches": "Sedes",
+        "member_stats": "Estadísticas de miembros",
+        "member_list": "Lista de miembros",
+        "attendance_stats": "Asistencia",
+        "event_summary": "Eventos",
+        "course_stats": "Cursos",
+        "finance_summary": "Finanzas",
+        "daily_challenge_stats": "Reto diario"
+      },
+      "status": {
+        "input-streaming": "Preparando",
+        "input-available": "Consultando",
+        "output-available": "Completado",
+        "output-error": "Error",
+        "output-denied": "Rechazado",
+        "approval-requested": "Esperando aprobación",
+        "approval-responded": "Respondido"
+      }
+    },
+    "error": {
+      "title": "No se pudo responder",
+      "description": "Hubo un problema al consultar al asistente. Intenta de nuevo.",
+      "retry": "Reintentar"
+    },
+    "history": {
+      "title": "Conversaciones recientes",
+      "retention": "Se borran tras 90 días sin actividad.",
+      "empty": "Aún no tienes conversaciones.",
+      "untitled": "Sin título",
+      "delete": "Eliminar «{title}»",
+      "deleted": "Conversación eliminada",
+      "delete_error": "No se pudo eliminar la conversación",
+      "loading": "Cargando la conversación…",
+      "load_error": "No se pudo cargar la conversación."
+    }
   }
 }

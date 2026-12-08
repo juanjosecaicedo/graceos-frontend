@@ -36,7 +36,7 @@ export interface UpdateAiSettingsData {
 
 export interface AiStatus {
   is_ready: boolean;
-  features: { daily_challenges: boolean };
+  features: { daily_challenges: boolean; assistant?: boolean };
 }
 
 export interface AiConnectionTestResult {
