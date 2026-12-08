@@ -5,11 +5,7 @@ import axios from "axios";
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
 
-  const params: Record<string, string> = {};
-  if (searchParams.get("parent_id")) params.parent_id = searchParams.get("parent_id")!;
-  if (searchParams.get("page")) params.page = searchParams.get("page")!;
-  if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
-  if (searchParams.get("search")) params.search = searchParams.get("search")!;
+  const params = Object.fromEntries(searchParams.entries());
 
   try {
     const { data } = await api.get("/folders", { params });

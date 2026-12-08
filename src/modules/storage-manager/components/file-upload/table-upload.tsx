@@ -1,27 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useFileUpload, type FileWithPreview } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/utils";
-import { useQueryClient } from "@tanstack/react-query";
 import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
 import { useTranslation } from "@/context/i18n-context";
 import { toast } from "@/lib/toast";
-import { UploadActiveProgress } from "./upload-active-progress";
 import { useOptionalChurchScope } from "@/modules/church-scope/context";
+import { UploadActiveProgress } from "./upload-active-progress";
 import { UploadChurchSelector } from "./upload-church-selector";
 import { UploadDropzone } from "./upload-dropzone";
-import { UploadExistingTable } from "./upload-existing-table";
 import { UploadQueueTable } from "./upload-queue-table";
-import { UploadDialogs } from "./upload-dialogs";
 import { UploadErrorsAlert } from "./upload-errors-alert";
 import { useTableUploadState } from "../../hooks/useTableUploadState";
-import { useUploadDialogState } from "../../hooks/useUploadDialogState";
-import { useFolderExistingFiles } from "../../hooks/useFolderExistingFiles";
 
 interface TableUploadProps {
-  folderId?: string;
+  /** Target folder; null uploads to the root. */
+  folderId: string | null;
+  /** Files dropped on the listing before the dialog opened. */
+  initialFiles?: File[];
   maxFiles?: number;
   maxSize?: number;
   className?: string;
@@ -30,22 +27,19 @@ interface TableUploadProps {
 
 export default function TableUpload({
   folderId,
+  initialFiles,
   maxFiles = 10,
   maxSize = 50 * 1024 * 1024,
   className,
   onFilesChange,
 }: TableUploadProps) {
-  const queryClient = useQueryClient();
-  const searchParams = useSearchParams();
-  const effectiveFolderId = folderId ?? (searchParams?.get("id") || undefined);
   const { t } = useTranslation();
   const activeChurchId = useOptionalChurchScope()?.churchId;
   const [selectedChurchId, setOwnerChurchId] = useState<string | null>(null);
   const ownerChurchId = selectedChurchId ?? (activeChurchId ? String(activeChurchId) : null);
   const { data: dataChurches } = useChurchesFromField();
   const churches = useMemo(() => dataChurches?.data || [], [dataChurches]);
-  const { existingFiles } = useFolderExistingFiles(effectiveFolderId);
-  const uploadState = useTableUploadState(effectiveFolderId, ownerChurchId);
+  const uploadState = useTableUploadState(folderId, ownerChurchId);
 
   const [{ isDragging, errors }, uploader] = useFileUpload({
     maxFiles,
@@ -57,27 +51,26 @@ export default function TableUpload({
     },
   });
 
-  const dialog = useUploadDialogState();
+  const queuedInitial = useRef(false);
+  useEffect(() => {
+    if (queuedInitial.current || !initialFiles?.length) return;
+    queuedInitial.current = true;
+    uploader.addFiles(initialFiles);
+  }, [initialFiles, uploader]);
+
   const dragHandlers = { onDragEnter: uploader.handleDragEnter, onDragLeave: uploader.handleDragLeave, onDragOver: uploader.handleDragOver, onDrop: uploader.handleDrop };
 
   return (
-    <div className={cn("w-full flex flex-col gap-6", className)}>
-      <UploadActiveProgress activeCount={uploadState.activeCount} averageProgress={uploadState.avgProgress} />
+    <div className={cn("w-full flex flex-col gap-5", className)}>
       <UploadChurchSelector churches={churches} ownerChurchId={ownerChurchId} onSelectChurch={setOwnerChurchId} />
+      <UploadActiveProgress activeCount={uploadState.activeCount} averageProgress={uploadState.avgProgress} />
       <UploadDropzone
         isDragging={isDragging}
-        effectiveFolderId={effectiveFolderId}
         maxSize={maxSize}
         maxFiles={maxFiles}
         openFileDialog={uploader.openFileDialog}
-        inputProps={uploader.getInputProps({ disabled: !effectiveFolderId })}
+        inputProps={uploader.getInputProps()}
         dragHandlers={dragHandlers}
-      />
-      <UploadExistingTable
-        files={existingFiles}
-        onPreview={(f) => { dialog.setPreviewFile(f); dialog.setPreviewOpen(true); }}
-        onPrivacy={(id) => { dialog.setPrivacyFileId(id); dialog.setPrivacyOpen(true); }}
-        onDelete={(id) => { dialog.setDeletingId(id); dialog.setConfirmOpen(true); }}
       />
       <UploadQueueTable
         uploadFiles={uploadState.uploadFiles}
@@ -87,10 +80,6 @@ export default function TableUpload({
         onRemove={(id) => { uploadState.removeUploadFile(id); uploader.removeFile(id); }}
       />
       <UploadErrorsAlert errors={errors} />
-      <UploadDialogs
-        dialog={dialog}
-        onPrivacySaved={() => queryClient.invalidateQueries({ queryKey: ["folder-details"] })}
-      />
     </div>
   );
 }

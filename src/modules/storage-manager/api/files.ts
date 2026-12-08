@@ -1,7 +1,12 @@
 import { CrudApi } from "@/lib/api/CrudApi";
 import type { FileCollection } from "@/modules/storage-manager/types/files";
 
-class FilesApi extends CrudApi<unknown, unknown, Record<string, unknown>, unknown, unknown> {
+export interface FileUpdateData {
+  name?: string;
+  folder_id?: number | null;
+}
+
+class FilesApi extends CrudApi<unknown, unknown, Record<string, unknown>, unknown, FileUpdateData> {
   constructor() {
     super('/api', '/files');
   }

@@ -12,7 +12,7 @@ export interface PreviewFile {
 
 export function ImagePreview({ file }: { file: PreviewFile }) {
   return (
-    <div className="flex items-center justify-center max-w-2xl max-h-[65vh] overflow-auto rounded-md bg-muted/30 p-2 border">
+    <div className="flex items-center justify-center max-w-full max-h-[75vh] overflow-auto rounded-md bg-muted/30 p-2 border">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={file.url} alt={file.name} className="max-h-[65vh] object-contain rounded-md shadow-xs" />
     </div>
@@ -22,7 +22,7 @@ export function ImagePreview({ file }: { file: PreviewFile }) {
 export function VideoPreview({ file }: { file: PreviewFile }) {
   return (
     <div className="flex items-center justify-center rounded-md bg-black overflow-hidden border">
-      <video src={file.url} controls className="max-w-full max-h-[65vh] rounded-md" preload="metadata" />
+      <video src={file.url} controls className="max-w-full max-h-[75vh] rounded-md" preload="metadata" />
     </div>
   );
 }

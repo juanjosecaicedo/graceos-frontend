@@ -6,8 +6,10 @@ export interface FileAttributes {
   size: number;
   path: string;
   url: string;
-  folder_id: number;
+  folder_id: number | null;
   owner_church_id: number;
+  folder_name?: string | null;
+  owner_church_name?: string | null;
   created_at: string;
   updated_at: string;
 }
