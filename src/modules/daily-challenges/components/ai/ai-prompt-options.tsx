@@ -9,16 +9,18 @@ import {
 import { InputGroupButton } from "@/components/ui/input-group";
 import { useTranslation } from "@/context/i18n-context";
 import { AI_MAX_COUNT, ChallengeAiFormValues } from "../../validations/ai";
+import { AiPromptType } from "./ai-prompt-type";
 
 const DIFFICULTIES = ["mixed", "easy", "medium", "hard"] as const;
 const COUNTS = Array.from({ length: AI_MAX_COUNT }, (_, i) => i + 1);
 
-/** Footer of the prompt input: how many questions, which difficulty and from which day. */
+/** Footer of the prompt input: what kind, how many, which difficulty and from which day. */
 export function AiPromptOptions({ form }: { form: UseFormReturn<ChallengeAiFormValues> }) {
   const { t } = useTranslation();
 
   return (
     <>
+      <AiPromptType form={form} />
       <Controller control={form.control} name="count" render={({ field }) => (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

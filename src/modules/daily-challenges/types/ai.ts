@@ -1,5 +1,5 @@
 import { AiGenerationResource } from "@/modules/ai/types";
-import { DailyChallengeDifficulty } from "./models";
+import { DailyChallengeDifficulty, DailyChallengeType } from "./models";
 import { DailyChallengeOptionPayload } from "./payloads";
 
 export type ChallengeAiDifficulty = DailyChallengeDifficulty | "mixed";
@@ -9,6 +9,8 @@ export interface ChallengeAiInput {
   topic: string;
   count: number;
   difficulty: ChallengeAiDifficulty;
+  /** Multiple-choice questions or passages to complete. */
+  type: DailyChallengeType;
   start_date: string;
 }
 
@@ -17,13 +19,19 @@ export interface ChallengeProposal {
   church_id: number | null;
   challenge_date: string;
   position: number;
+  /** Missing on proposals made before passages existed: multiple choice. */
+  type?: DailyChallengeType;
   question: string;
   explanation: string | null;
   reference_book: string | null;
   reference_chapter: number | null;
   reference_verses: string | null;
   difficulty: DailyChallengeDifficulty;
-  options: DailyChallengeOptionPayload[];
+  options?: DailyChallengeOptionPayload[];
+  passage_text?: string;
+  passage_version?: string | null;
+  passage_blanks?: number[];
+  passage_distractors?: string[];
 }
 
 export interface ChallengeAiOutput {

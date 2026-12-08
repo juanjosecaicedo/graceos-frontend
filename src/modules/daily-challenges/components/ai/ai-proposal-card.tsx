@@ -10,6 +10,7 @@ import { OPTION_LETTERS } from "../../validations";
 import { ChallengeProposal } from "../../types";
 import { ProposalState } from "../../hooks/useAcceptProposals";
 import { AiProposalMeta } from "./ai-proposal-meta";
+import { AiProposalPassage } from "./ai-proposal-passage";
 
 interface Props {
   number: number;
@@ -32,8 +33,9 @@ export function AiProposalCard({ number, total, proposal, state, onAccept, onDis
         <CardTitle className="text-base leading-relaxed text-pretty sm:text-lg">{proposal.question}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
+        {proposal.type === "passage" ? <AiProposalPassage proposal={proposal} /> : (
         <ol className="grid gap-1.5 sm:grid-cols-2">
-          {proposal.options.map((option, index) => (
+          {(proposal.options ?? []).map((option, index) => (
             <li
               key={OPTION_LETTERS[index]}
               data-correct={option.is_correct}
@@ -45,6 +47,7 @@ export function AiProposalCard({ number, total, proposal, state, onAccept, onDis
             </li>
           ))}
         </ol>
+        )}
         {proposal.explanation && (
           <p className="flex gap-2 rounded-md bg-muted/50 p-3 text-sm leading-relaxed text-muted-foreground">
             <BookOpenIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
