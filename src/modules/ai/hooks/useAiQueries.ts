@@ -13,12 +13,13 @@ export function useAiSettings() {
 }
 
 /** Whether AI can be used, so screens can show or hide their AI actions. */
-export function useAiStatus() {
+export function useAiStatus(enabled = true) {
   return useQuery({
     queryKey: aiKeys.status(),
     queryFn: () => aiApi.getStatus(),
     select: (res) => res.data,
     staleTime: 60_000,
+    enabled,
   });
 }
 

@@ -38,5 +38,100 @@
     "api_key_min": "The API key is too short",
     "api_key_required": "Add an API key to turn AI on",
     "instructions_max": "The guidance cannot exceed 2000 characters"
+  },
+  "assistant": {
+    "button": "AI assistant",
+    "title": "IUMEC assistant",
+    "subtitle": "Answers with your churches' data",
+    "close": "Close the assistant",
+    "new_chat": "New conversation",
+    "scope": {
+      "label": "Scope:",
+      "all": "All churches",
+      "note_all": "the whole network · change it with the church selector",
+      "note_active": "the active church of the selector"
+    },
+    "welcome": {
+      "title": "What would you like to know about your churches?",
+      "description": "Ask in plain language. I query the active church, or the whole network if you choose “All churches”, and tell you which filters I used."
+    },
+    "starters": {
+      "baptized": {
+        "title": "Baptized members",
+        "description": "Report by church with percentages",
+        "prompt": "I want a detailed report of how many members are baptized, by church."
+      },
+      "income": {
+        "title": "This month's income",
+        "description": "Tithes and offerings by church and category",
+        "prompt": "How much was collected this month in tithes and offerings? Compare it with last month."
+      },
+      "new_members": {
+        "title": "New members this year",
+        "description": "New members by month",
+        "prompt": "How many new members joined this year, month by month?"
+      },
+      "birthdays": {
+        "title": "Birthdays this week",
+        "description": "List with church and phone",
+        "prompt": "Who has a birthday this week? Give me their church and phone number."
+      }
+    },
+    "composer": {
+      "placeholder": "Ask about members, attendance, events, courses or finances…",
+      "hint": "Enter to send · Shift+Enter for a new line",
+      "send": "Send",
+      "stop": "Stop"
+    },
+    "disclaimer": "AI can make mistakes. Check important figures in the corresponding module.",
+    "thinking": "Querying the data…",
+    "scroll_bottom": "Scroll to the end",
+    "actions": {
+      "copy": "Copy answer",
+      "copied": "Copied",
+      "regenerate": "Regenerate",
+      "download_csv": "Download table (CSV)",
+      "csv_filename": "assistant-report"
+    },
+    "tool": {
+      "params": "Filters",
+      "result": "Result",
+      "error": "Error",
+      "names": {
+        "list_churches": "Churches",
+        "member_stats": "Member statistics",
+        "member_list": "Member list",
+        "attendance_stats": "Attendance",
+        "event_summary": "Events",
+        "course_stats": "Courses",
+        "finance_summary": "Finances",
+        "daily_challenge_stats": "Daily challenge"
+      },
+      "status": {
+        "input-streaming": "Preparing",
+        "input-available": "Querying",
+        "output-available": "Completed",
+        "output-error": "Error",
+        "output-denied": "Denied",
+        "approval-requested": "Awaiting approval",
+        "approval-responded": "Answered"
+      }
+    },
+    "error": {
+      "title": "Could not answer",
+      "description": "Something went wrong while asking the assistant. Try again.",
+      "retry": "Retry"
+    },
+    "history": {
+      "title": "Recent conversations",
+      "retention": "Deleted after 90 days without activity.",
+      "empty": "You have no conversations yet.",
+      "untitled": "Untitled",
+      "delete": "Delete “{title}”",
+      "deleted": "Conversation deleted",
+      "delete_error": "The conversation could not be deleted",
+      "loading": "Loading the conversation…",
+      "load_error": "The conversation could not be loaded."
+    }
   }
 }
