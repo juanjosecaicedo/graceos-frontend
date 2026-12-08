@@ -360,7 +360,9 @@
       "discard": "Descartar",
       "accepted": "Guardada como borrador",
       "discarded": "Descartada",
-      "number": "Pregunta {number} de {total}"
+      "number": "Pregunta {number} de {total}",
+      "distractors": "Palabras de distracción: {words}",
+      "check_passage": "Compara el texto con tu Biblia antes de aceptarlo: la IA puede cambiar alguna palabra."
     },
     "messages": {
       "start_error": "No se pudo iniciar la generación",

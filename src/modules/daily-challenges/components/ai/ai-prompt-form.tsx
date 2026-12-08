@@ -31,6 +31,7 @@ export function AiPromptForm({ isSystem, isBusy, onSubmit }: Props) {
       topic: "",
       count: 5,
       difficulty: "mixed",
+      type: "choice",
       start_date: format(addDays(new Date(), 1), "yyyy-MM-dd"),
       is_global: isSystem,
       church_id: null,

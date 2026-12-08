@@ -360,7 +360,9 @@
       "discard": "Discard",
       "accepted": "Saved as draft",
       "discarded": "Discarded",
-      "number": "Question {number} of {total}"
+      "number": "Question {number} of {total}",
+      "distractors": "Decoy words: {words}",
+      "check_passage": "Check the text against your Bible before accepting it: the AI may change a word."
     },
     "messages": {
       "start_error": "The generation could not start",

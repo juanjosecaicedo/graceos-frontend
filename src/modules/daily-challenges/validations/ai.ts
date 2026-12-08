@@ -14,6 +14,7 @@ export const createChallengeAiSchema = (t: TFn) =>
         .max(500, t("daily_challenges.ai.validation.topic_max")),
       count: z.number().int().min(1).max(AI_MAX_COUNT),
       difficulty: z.enum(["mixed", "easy", "medium", "hard"]),
+      type: z.enum(["choice", "passage"]),
       start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, t("daily_challenges.validation.date_required")),
       is_global: z.boolean(),
       church_id: z.number().int().positive().nullable().optional(),
