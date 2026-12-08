@@ -1,33 +1,21 @@
 'use client';
 
-import { Suspense, useMemo } from "react";
+import { Suspense } from "react";
 import { PERMISSIONS } from "@/lib/permissions";
 import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
-import { useFolderBreadcrumbs } from "@/modules/storage-manager/hooks/useFolderQueries";
-import { useSearchParams } from "next/navigation";
-import { CreateFolderDialog } from "@/modules/storage-manager/components/create-folder-dialog";
-import { FileList } from "@/modules/storage-manager/components/file-list";
 import { useTranslation } from "@/context/i18n-context";
+import { StorageProvider, useStorage } from "@/modules/storage-manager/context/storage-context";
+import { StorageManagerLayout } from "@/modules/storage-manager/components/manager/storage-manager";
+import { StorageActions } from "@/modules/storage-manager/components/manager/storage-actions";
 
 function StorageManagerContent() {
-  const searchParams = useSearchParams();
-  const folderId = searchParams.get('id') || undefined;
   const { t, locale } = useTranslation();
-
-  const { data: folderPath } = useFolderBreadcrumbs(folderId);
-
-  const breadcrumbs = useMemo(() => {
-    const base = [{ label: t("storage_manager.home"), href: `/${locale}/storage-manager` }];
-    if (folderPath) {
-      base.push(
-        ...folderPath.map((item) => ({
-          ...item,
-          href: item.href.startsWith(`/${locale}`) ? item.href : `/${locale}${item.href}`,
-        }))
-      );
-    }
-    return base;
-  }, [folderPath, t, locale]);
+  const { path } = useStorage();
+  const base = `/${locale}/storage-manager`;
+  const breadcrumbs = [
+    { label: t("storage_manager.title"), href: base },
+    ...path.segments.map((s) => ({ label: s.name, href: `${base}?id=${s.id}` })),
+  ];
 
   return (
     <LayoutPage
@@ -35,13 +23,9 @@ function StorageManagerContent() {
       breadcrumbs={breadcrumbs}
       title={t("storage_manager.title")}
       description={t("storage_manager.description")}
+      toolbar={<StorageActions />}
     >
-      <div className="flex justify-end">
-        <div className="flex justify-end gap-2">
-          <CreateFolderDialog />
-        </div>
-      </div>
-      <FileList folderId={folderId} />
+      <StorageManagerLayout />
     </LayoutPage>
   );
 }
@@ -49,7 +33,9 @@ function StorageManagerContent() {
 export default function StorageManagerPage() {
   return (
     <Suspense fallback={null}>
-      <StorageManagerContent />
+      <StorageProvider>
+        <StorageManagerContent />
+      </StorageProvider>
     </Suspense>
   );
 }

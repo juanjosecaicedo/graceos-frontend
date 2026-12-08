@@ -24,6 +24,7 @@ function flattenTree(items: LaravelFolderItem[], level = 0): FolderTreFlat[] {
       label: item.attributes.name,
       level,
       parent_id: item.attributes.parent_id,
+      color: item.attributes.color,
     });
     if (item.attributes.children?.length) {
       result.push(...flattenTree(item.attributes.children, level + 1));

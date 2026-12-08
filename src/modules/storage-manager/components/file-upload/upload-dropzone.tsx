@@ -7,7 +7,6 @@ import { useTranslation } from "@/context/i18n-context";
 
 interface Props {
   isDragging: boolean;
-  effectiveFolderId?: string;
   maxSize: number;
   maxFiles: number;
   openFileDialog: () => void;
@@ -22,7 +21,6 @@ interface Props {
 
 export function UploadDropzone({
   isDragging,
-  effectiveFolderId,
   maxSize,
   maxFiles,
   openFileDialog,
@@ -35,13 +33,12 @@ export function UploadDropzone({
     <div
       className={cn(
         "relative rounded-xl border-2 border-dashed p-8 text-center transition-all bg-card/40",
-        isDragging ? "border-primary bg-primary/5 scale-[1.01]" : "border-muted-foreground/25 hover:border-primary/50",
-        !effectiveFolderId && "opacity-60 pointer-events-none"
+        isDragging ? "border-primary bg-primary/5 scale-[1.01]" : "border-muted-foreground/25 hover:border-primary/50"
       )}
-      onDragEnter={effectiveFolderId ? dragHandlers.onDragEnter : undefined}
-      onDragLeave={effectiveFolderId ? dragHandlers.onDragLeave : undefined}
-      onDragOver={effectiveFolderId ? dragHandlers.onDragOver : undefined}
-      onDrop={effectiveFolderId ? dragHandlers.onDrop : undefined}
+      onDragEnter={dragHandlers.onDragEnter}
+      onDragLeave={dragHandlers.onDragLeave}
+      onDragOver={dragHandlers.onDragOver}
+      onDrop={dragHandlers.onDrop}
     >
       <input {...inputProps} className="sr-only" />
       <div className="flex flex-col items-center gap-3">
@@ -58,18 +55,14 @@ export function UploadDropzone({
             {t("storage_manager.drag_drop_title")}{" "}
             <button
               type="button"
-              onClick={effectiveFolderId ? openFileDialog : undefined}
-              disabled={!effectiveFolderId}
-              className={cn(
-                "font-semibold cursor-pointer underline-offset-4",
-                effectiveFolderId ? "text-primary hover:underline" : "text-muted-foreground cursor-not-allowed"
-              )}
+              onClick={openFileDialog}
+              className="font-semibold cursor-pointer underline-offset-4 text-primary hover:underline"
             >
               {t("storage_manager.drag_drop_desc")}
             </button>
           </p>
           <p className="text-xs text-muted-foreground">
-            Max: {formatBytes(maxSize)} • Max: {maxFiles} {t("storage_manager.files").toLowerCase()}
+            {t("storage_manager.upload_limits", { size: formatBytes(maxSize, 0), count: maxFiles })}
           </p>
         </div>
       </div>

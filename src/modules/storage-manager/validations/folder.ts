@@ -1,25 +1,20 @@
 import { z } from "zod";
 import { COLOR } from "@/lib/validations";
+import type { TFunction } from "@/context/i18n-context";
 
-const validationMessages = {
-  es: {
-    name: "El nombre es obligatorio",
-  },
-  en: {
-    name: "Name is required",
-  },
-} as const;
+type Translate = TFunction;
 
-export const buildFolderSchema = (locale: keyof typeof validationMessages = "es") => {
-  const messages = validationMessages[locale] ?? validationMessages.es;
-
-  return z.object({
-    name: z.string().min(1, messages.name),
-    parent_id: z.number().optional(),
+export const buildFolderSchema = (t: Translate) =>
+  z.object({
+    name: z.string().trim().min(1, t("storage_manager.name_required")).max(50, t("storage_manager.name_max_folder")),
+    parent_id: z.number().nullable().optional(),
     color: COLOR.optional(),
   });
-};
 
-export const folderSchema = buildFolderSchema();
+export const buildRenameSchema = (t: Translate, max: number) =>
+  z.object({
+    name: z.string().trim().min(1, t("storage_manager.name_required")).max(max, t("storage_manager.name_max", { max })),
+  });
 
-export type FolderFormData = z.infer<typeof folderSchema>;
+export type FolderFormData = z.infer<ReturnType<typeof buildFolderSchema>>;
+export type RenameFormData = z.infer<ReturnType<typeof buildRenameSchema>>;

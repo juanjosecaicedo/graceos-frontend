@@ -3,12 +3,15 @@ import { toast } from "@/lib/toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "@/context/i18n-context";
 import { FileUploadItem } from "../types/upload";
+import { storageKeys } from "../types/storage-keys";
 
-function uploadFileXhr(file: File, folderId: string, ownerChurchId: string, onProgress?: (p: number) => void) {
+/** folderId null uploads to the root (the API otherwise falls back to the media gallery). */
+function uploadFileXhr(file: File, folderId: string | null, ownerChurchId: string, onProgress?: (p: number) => void) {
   return new Promise<void>((resolve, reject) => {
     const form = new FormData();
     form.append("file", file);
-    form.append("folder_id", folderId);
+    if (folderId) form.append("folder_id", folderId);
+    else form.append("root", "1");
     form.append("owner_church_id", ownerChurchId);
     const xhr = new XMLHttpRequest();
     xhr.open("POST", "/api/files");
@@ -20,7 +23,7 @@ function uploadFileXhr(file: File, folderId: string, ownerChurchId: string, onPr
   });
 }
 
-export function useTableUploadState(effectiveFolderId?: string, ownerChurchId?: string | null) {
+export function useTableUploadState(folderId: string | null, ownerChurchId?: string | null) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [uploadFiles, setUploadFiles] = useState<FileUploadItem[]>([]);
@@ -29,22 +32,18 @@ export function useTableUploadState(effectiveFolderId?: string, ownerChurchId?: 
   useEffect(() => {
     uploadFiles.forEach(async (item) => {
       if (item.status !== "queued" || !(item.file instanceof File) || inFlightRef.current.has(item.id)) return;
-      if (!effectiveFolderId || !ownerChurchId) return;
+      if (!ownerChurchId) return;
       inFlightRef.current.add(item.id);
       setUploadFiles((prev) => prev.map((f) => (f.id === item.id ? { ...f, status: "uploading", progress: 0 } : f)));
       const toastId = `upload-${item.id}`;
       toast.loading(t("storage_manager.uploading_file", { name: item.file.name }), { id: toastId });
       try {
-        await uploadFileXhr(item.file, effectiveFolderId, ownerChurchId, (p) => {
+        await uploadFileXhr(item.file, folderId, ownerChurchId, (p) => {
           setUploadFiles((prev) => prev.map((f) => (f.id === item.id ? { ...f, progress: p } : f)));
         });
         setUploadFiles((prev) => prev.map((f) => (f.id === item.id ? { ...f, progress: 100, status: "completed" } : f)));
         toast.success(t("storage_manager.upload_success", { name: item.file.name }), { id: toastId });
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["folder-files"] }),
-          queryClient.invalidateQueries({ queryKey: ["folder-contents"] }),
-          queryClient.invalidateQueries({ queryKey: ["folder-details"] }),
-        ]);
+        await queryClient.invalidateQueries({ queryKey: storageKeys.all });
       } catch (err) {
         console.error(err);
         setUploadFiles((prev) => prev.map((f) => (f.id === item.id ? { ...f, status: "error", error: "Error" } : f)));
@@ -53,7 +52,7 @@ export function useTableUploadState(effectiveFolderId?: string, ownerChurchId?: 
         inFlightRef.current.delete(item.id);
       }
     });
-  }, [uploadFiles, effectiveFolderId, ownerChurchId, queryClient, t]);
+  }, [uploadFiles, folderId, ownerChurchId, queryClient, t]);
 
   const removeUploadFile = useCallback((id: string) => setUploadFiles((prev) => prev.filter((f) => f.id !== id)), []);
   const retryUpload = useCallback((id: string) => {

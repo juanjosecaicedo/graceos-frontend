@@ -1,24 +1,30 @@
-export type FolderItem = {
-  type: "folder";
-  id: string;
-  name: string;
-  updated_at: string;
-  size: number;
-  color: string | null;
-  file_type?: undefined;
-  url?: undefined;
-};
+export type FileKind = "image" | "video" | "audio" | "document" | "other";
 
-export type FileItem = {
-  type: "file";
+export interface FolderItem {
+  type: "folder";
+  key: string;
   id: string;
   name: string;
-  updated_at: string;
+  color: string | null;
+  parent_id: number | null;
   size: number;
-  color: null;
+  items_count: number | null;
+  updated_at: string;
+}
+
+export interface FileItem {
+  type: "file";
+  key: string;
+  id: string;
+  name: string;
+  size: number;
+  updated_at: string;
   file_type: string;
   url: string;
-};
+  folder_id: number | null;
+  folder_name: string | null;
+  owner_church_id: number;
+  owner_church_name: string | null;
+}
 
-export type Item = FolderItem | FileItem;
-
+export type StorageItem = FolderItem | FileItem;

@@ -5,8 +5,9 @@ export interface FolderAttributes {
   color: string | null;
   parent_id: number | null;
   size: number;
-  files: FileResource[];
-  children: FolderResource[];
+  items_count: number | null;
+  files?: FileResource[];
+  children?: FolderResource[];
   created_at: string;
   updated_at: string;
 }
@@ -45,9 +46,9 @@ export interface FolderTreFlat {
   label: string;
   level: number;
   parent_id: number | null;
+  color?: string | null;
 }
 
-export interface BreadcrumbItem {
-  label: string;
-  href: string;
+export interface FolderPathCollection {
+  data: FolderResource[];
 }

@@ -1,34 +1,23 @@
 export function formatFileSize(bytes: number): string {
-  if (bytes === 0) return "0 Bytes";
+  if (!bytes) return "0 KB";
   const k = 1024;
-  const sizes = ["Bytes", "KB", "MB", "GB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
+  const sizes = ["B", "KB", "MB", "GB", "TB"];
+  const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+  return `${Math.round((bytes / Math.pow(k, i)) * 10) / 10} ${sizes[i]}`;
 }
 
-export function formatDateStr(
-  dateStr: string,
-  locale: string,
-  t: (key: string, opts?: Record<string, string | number>) => string
-): string {
-  try {
-    const date = new Date(dateStr);
-    if (isNaN(date.getTime())) return dateStr;
-    const diff = Date.now() - date.getTime();
-    const seconds = Math.floor(diff / 1000);
-    if (seconds < 60) return t("storage_manager.time_ago.just_now");
-    const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return t("storage_manager.time_ago.min", { count: minutes });
-    const hours = Math.floor(minutes / 60);
-    if (hours < 24) return t("storage_manager.time_ago.hours", { count: hours });
-    const days = Math.floor(hours / 24);
-    if (days < 30) return t("storage_manager.time_ago.days", { count: days });
-    return date.toLocaleDateString(locale === "es" ? "es" : "en", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  } catch {
-    return dateStr;
-  }
+/** Laravel sends "YYYY-MM-DD HH:mm:ss"; the T keeps Safari from rejecting it. */
+const toDate = (value: string) => new Date(value.includes("T") ? value : value.replace(" ", "T"));
+
+/** Always an absolute short date, so the column reads and sorts the same everywhere. */
+export function formatDate(value: string, locale: string): string {
+  const date = toDate(value);
+  if (isNaN(date.getTime())) return value;
+  return date.toLocaleDateString(locale === "en" ? "en" : "es", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+export function formatDateTime(value: string, locale: string): string {
+  const date = toDate(value);
+  if (isNaN(date.getTime())) return value;
+  return date.toLocaleString(locale === "en" ? "en" : "es", { dateStyle: "long", timeStyle: "short" });
 }

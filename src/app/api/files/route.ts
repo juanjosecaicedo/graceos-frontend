@@ -12,11 +12,13 @@ export async function POST(request: NextRequest) {
     const file = form.get('file') as File | null;
     const folder_id = form.get('folder_id');
     const owner_church_id = form.get('owner_church_id');
+    const root = form.get('root');
 
     const forwardForm = new FormData();
     if (file) forwardForm.append('file', file, file.name);
     if (folder_id !== null) forwardForm.append('folder_id', String(folder_id));
     if (owner_church_id !== null) forwardForm.append('owner_church_id', String(owner_church_id));
+    if (root !== null) forwardForm.append('root', String(root));
 
     const session = await auth();
     const token = session?.user?.access_token;
@@ -47,12 +49,7 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
 
-  const params: Record<string, string> = {};
-  if (searchParams.get('folder_id')) params.folder_id = searchParams.get('folder_id')!;
-  if (searchParams.get('page')) params.page = searchParams.get('page')!;
-  if (searchParams.get('per_page')) params.per_page = searchParams.get('per_page')!;
-  if (searchParams.get('search')) params.search = searchParams.get('search')!;
-  if (searchParams.get('extensions')) params.extensions = searchParams.get('extensions')!;
+  const params = Object.fromEntries(searchParams.entries());
 
   try {
     const { data } = await api.get('/files', { params });
