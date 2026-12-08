@@ -39,7 +39,7 @@ export function MissionRow({ mission, canEdit, onChange }: Props) {
         <Badge variant="outline">{t(`daily_challenges.game.frequency.${mission.frequency}`)}</Badge>
       </TableCell>
       <TableCell>
-        {mission.metric === "perfect_day" ? "—" : canEdit ? (
+        {mission.metric === "perfect_day" || mission.metric === "perfect_passage" ? "—" : canEdit ? (
           <MissionNumberInput
             value={mission.target}
             label={t(isHour ? "daily_challenges.game.missions.hour" : "daily_challenges.game.missions.target")}

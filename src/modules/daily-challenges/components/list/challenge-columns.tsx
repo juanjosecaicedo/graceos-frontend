@@ -29,11 +29,16 @@ export function getChallengeColumns({ t, locale }: Options): ColumnDef<DailyChal
     {
       accessorKey: "attributes.question",
       header: t("daily_challenges.columns.question"),
-      cell: ({ row }) => (
-        <Link href={`/${locale}/daily-challenges/${row.original.id}`} className="line-clamp-2 max-w-md hover:underline">
-          {row.original.attributes.question}
-        </Link>
-      ),
+      cell: ({ row }) => {
+        const a = row.original.attributes;
+        const text = a.type === "passage" ? [a.formatted_reference ?? a.question, a.passage_text].filter(Boolean).join(" · ") : a.question;
+        return (
+          <div className="flex max-w-md flex-col items-start gap-1">
+            {a.type === "passage" && <Badge variant="outline">{t("daily_challenges.type.passage")}</Badge>}
+            <Link href={`/${locale}/daily-challenges/${row.original.id}`} className="line-clamp-2 hover:underline">{text}</Link>
+          </div>
+        );
+      },
     },
     {
       id: "scope",

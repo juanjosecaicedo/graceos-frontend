@@ -1,4 +1,4 @@
-import { DailyChallengeDifficulty, DailyChallengeStatus, LeaderboardPeriod } from "./models";
+import { DailyChallengeDifficulty, DailyChallengeStatus, DailyChallengeType, LeaderboardPeriod } from "./models";
 
 export interface DailyChallengeOptionPayload {
   text: string;
@@ -9,6 +9,7 @@ export interface CreateDailyChallengeData {
   church_id: number | null;
   challenge_date: string;
   position?: number | null;
+  type: DailyChallengeType;
   question: string;
   explanation?: string | null;
   reference_book?: string | null;
@@ -16,7 +17,11 @@ export interface CreateDailyChallengeData {
   reference_verses?: string | null;
   difficulty: DailyChallengeDifficulty;
   status: DailyChallengeStatus;
-  options: DailyChallengeOptionPayload[];
+  options?: DailyChallengeOptionPayload[];
+  passage_text?: string;
+  passage_version?: string | null;
+  passage_blanks?: number[];
+  passage_distractors?: string[];
 }
 
 export type UpdateDailyChallengeData = Partial<Omit<CreateDailyChallengeData, "church_id">>;

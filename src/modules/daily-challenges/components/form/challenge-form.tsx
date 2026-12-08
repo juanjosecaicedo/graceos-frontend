@@ -13,9 +13,12 @@ import { CreateDailyChallengeData, DailyChallengeResource } from "../../types";
 import { DailyChallengeFormValues, createDailyChallengeSchema } from "../../validations";
 import { ChallengeContentFields } from "./challenge-content-fields";
 import { toFormValues, toPayload } from "./challenge-form-mapper";
-import { ChallengeOptionsField } from "./challenge-options-field";
+import { ChallengeAnswerFields } from "./challenge-answer-fields";
 import { ChallengePreview } from "./challenge-preview";
 import { ChallengeScheduleFields } from "./challenge-schedule-fields";
+import { ChallengeTypeField } from "./challenge-type-field";
+import { PassagePreview } from "./passage/passage-preview";
+import { PASSAGE_POINTS } from "./passage/passage-words";
 
 interface Props {
   initialData?: DailyChallengeResource;
@@ -54,13 +57,17 @@ export function ChallengeForm({ initialData, defaultDate, isPending, onCancel, o
     resolver: zodResolver(createDailyChallengeSchema(t)),
     defaultValues,
   });
-  const difficulty = useWatch({ control: form.control, name: "difficulty" });
-  const pointsFor = (d: DailyChallengeFormValues["difficulty"]) => settings[`daily_challenge_points_${d}`];
+  const [difficulty, type] = useWatch({ control: form.control, name: ["difficulty", "type"] });
+  const isPassage = type === "passage";
+  const hasAnswers = Boolean(initialData?.attributes.has_answers);
+  const pointsFor = (d: DailyChallengeFormValues["difficulty"]) =>
+    isPassage ? PASSAGE_POINTS[d] : settings[`daily_challenge_points_${d}`];
 
   return (
     <form onSubmit={form.handleSubmit((v) => onSubmit(toPayload(v)))} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <Card>
         <CardContent className="flex flex-col gap-6">
+          <ChallengeTypeField form={form} locked={hasAnswers} />
           <ChallengeScheduleFields
             form={form} isSystem={isSystem} isEdit={Boolean(initialData)}
             maxPerDay={settings.daily_challenge_max_per_day}
@@ -69,7 +76,7 @@ export function ChallengeForm({ initialData, defaultDate, isPending, onCancel, o
           <FieldSeparator />
           <ChallengeContentFields form={form} />
           <FieldSeparator />
-          <ChallengeOptionsField form={form} correctLocked={Boolean(initialData?.attributes.has_answers)} />
+          <ChallengeAnswerFields form={form} isPassage={isPassage} locked={hasAnswers} />
           <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
             <Button type="button" variant="outline" onClick={onCancel}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={isPending}>
@@ -78,7 +85,9 @@ export function ChallengeForm({ initialData, defaultDate, isPending, onCancel, o
           </div>
         </CardContent>
       </Card>
-      <ChallengePreview control={form.control} points={pointsFor(difficulty)} />
+      {isPassage
+        ? <PassagePreview control={form.control} />
+        : <ChallengePreview control={form.control} points={pointsFor(difficulty)} />}
     </form>
   );
 }

@@ -8,6 +8,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import ChurchField from "@/components/forms/ChurchField";
 import { useTranslation } from "@/context/i18n-context";
 import { DailyChallengeFormValues } from "../../validations";
+import { PASSAGE_PERFECT_BONUS } from "./passage/passage-words";
 
 interface Props {
   form: UseFormReturn<DailyChallengeFormValues>;
@@ -22,6 +23,8 @@ export function ChallengeScheduleFields({ form, isSystem, isEdit, maxPerDay, poi
   const { t } = useTranslation();
   const isGlobal = useWatch({ control: form.control, name: "is_global" });
   const difficulty = useWatch({ control: form.control, name: "difficulty" });
+  const type = useWatch({ control: form.control, name: "type" });
+  const hintKey = type === "passage" ? "daily_challenges.form.passage_points_hint" : "daily_challenges.form.points_hint";
 
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -76,7 +79,7 @@ export function ChallengeScheduleFields({ form, isSystem, isEdit, maxPerDay, poi
             ))}
           </ToggleGroup>
           <FieldDescription>
-            {t("daily_challenges.form.points_hint", { points: pointsFor(difficulty), participation: participationPoints })}
+            {t(hintKey, { points: pointsFor(difficulty), participation: participationPoints, bonus: PASSAGE_PERFECT_BONUS })}
           </FieldDescription>
         </Field>
       )} />

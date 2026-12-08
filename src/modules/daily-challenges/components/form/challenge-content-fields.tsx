@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller, UseFormReturn } from "react-hook-form";
+import { Controller, UseFormReturn, useWatch } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,6 +14,7 @@ const NO_BOOK = "__none__";
 /** Question, explanation shown after answering, and the Bible reference. */
 export function ChallengeContentFields({ form }: { form: UseFormReturn<DailyChallengeFormValues> }) {
   const { t } = useTranslation();
+  const isPassage = useWatch({ control: form.control, name: "type" }) === "passage";
   const { data: booksData } = useBibleBooks();
   const books = booksData?.data ?? [];
 
@@ -21,9 +22,14 @@ export function ChallengeContentFields({ form }: { form: UseFormReturn<DailyChal
     <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
       <Controller control={form.control} name="question" render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid} className="md:col-span-4">
-          <FieldLabel htmlFor="question">{t("daily_challenges.form.question_label")} *</FieldLabel>
-          <Textarea id="question" rows={2} {...field} aria-invalid={fieldState.invalid} />
-          <FieldDescription>{t("daily_challenges.form.question_hint")}</FieldDescription>
+          <FieldLabel htmlFor="question">
+            {isPassage ? t("daily_challenges.form.instruction_label") : `${t("daily_challenges.form.question_label")} *`}
+          </FieldLabel>
+          <Textarea
+            id="question" rows={2} {...field} aria-invalid={fieldState.invalid}
+            placeholder={isPassage ? t("daily_challenges.form.instruction_placeholder") : undefined}
+          />
+          <FieldDescription>{t(isPassage ? "daily_challenges.form.instruction_hint" : "daily_challenges.form.question_hint")}</FieldDescription>
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
       )} />

@@ -23,7 +23,7 @@ export function useAcceptProposals(proposals: ChallengeProposal[], generationId:
   const save = async (index: number): Promise<boolean> => {
     mark(index, "saving");
     try {
-      await dailyChallengesApi.create({ ...proposals[index], status: "draft" });
+      await dailyChallengesApi.create({ ...proposals[index], type: "choice", status: "draft" });
       mark(index, "accepted");
       return true;
     } catch (e) {

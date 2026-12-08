@@ -29,7 +29,9 @@
     "distribution_description": "{count} answers (practice excluded)",
     "correct": "Correct answer",
     "ambiguous_warning": "{percentage}% chose “{option}”. Check that the question and explanation are clear.",
-    "add_same_day": "Add another question to this day"
+    "add_same_day": "Add another question to this day",
+    "passage_title": "Passage",
+    "blanks_description": "Right answers per word among {count} answers."
   },
   "tabs": {
     "calendar": "Calendar",
@@ -145,14 +147,41 @@
     "chapter_label": "Chapter",
     "verses_label": "Verses",
     "submit_create": "Create question",
-    "submit_update": "Save changes"
+    "submit_update": "Save changes",
+    "type_label": "Question type",
+    "type_hint_choice": "The member picks one of four options.",
+    "type_hint_passage": "The member fills in the words you hide from a verse or parable.",
+    "type_locked": "The question already has answers: its type is locked.",
+    "passage_points_hint": "Per word: {points} pts · Perfect passage: +{bonus} · Taking part: {participation} pts",
+    "instruction_label": "Instruction (optional)",
+    "instruction_placeholder": "Complete the passage",
+    "instruction_hint": "Left empty, the app shows “Complete the passage”.",
+    "passage_text_label": "Passage text",
+    "passage_text_hint": "Paste the verse or parable. Words are separated by spaces.",
+    "passage_locked": "The question already has answers: the passage and its hidden words are locked.",
+    "passage_version_label": "Version",
+    "passage_version_hint": "Use a version your church may reproduce. The Reina-Valera 1909 is in the public domain.",
+    "blanks_label": "Hidden words · tap the ones the member must fill in",
+    "blanks_suggest": "Suggest key words",
+    "blanks_clear": "Clear",
+    "blanks_empty": "Write the passage to pick its words.",
+    "blanks_count": "{count} hidden words · for “{difficulty}”, {min} to {max} are recommended.",
+    "distractors_label": "Decoy words",
+    "distractors_remove": "Remove {word}",
+    "distractors_placeholder": "Type and press Enter",
+    "distractors_hint": "They mix with the right words in the word bank. Pick words that fit the sentence.",
+    "distractors_unused": "Only used on medium: on easy the bank holds just the right words, and hard has no bank."
   },
   "preview": {
     "title": "App preview",
     "description": "How members see it before answering.",
     "question_placeholder": "Type the question…",
     "choose_option": "Choose an option",
-    "hidden_answer": "The correct answer and explanation are never sent to the app before answering."
+    "hidden_answer": "The correct answer and explanation are never sent to the app before answering.",
+    "up_to": "up to +{points}",
+    "passage_placeholder": "Write the passage…",
+    "passage_typing": "No word bank: each blank shows the first letter and the word is typed.",
+    "passage_hidden": "Hidden words are never sent to the app before answering. Accents and capitals don't matter."
   },
   "validation": {
     "date_required": "Select a valid date.",
@@ -162,7 +191,11 @@
     "verses_format": "Use only numbers, commas and hyphens (e.g. 9-10).",
     "option_required": "Type the option text.",
     "church_required": "Select the church.",
-    "chapter_required": "Enter the book's chapter."
+    "chapter_required": "Enter the book's chapter.",
+    "passage_text_required": "Write the passage text.",
+    "passage_text_max": "The passage allows at most 2000 characters.",
+    "passage_blanks_range": "Hide between 1 and {max} words.",
+    "distractors_max": "At most 8 decoy words."
   },
   "messages": {
     "create_success": "Question created",
@@ -510,5 +543,9 @@
       "quorum_range": "Must be between 1 and 100",
       "groups_min": "Pick at least 2 cells"
     }
+  },
+  "type": {
+    "choice": "Multiple choice",
+    "passage": "Complete the passage"
   }
 }
