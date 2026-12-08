@@ -109,7 +109,7 @@
   "items_count_one": "1 item",
   "items_count_other": "{count} items",
   "owner_col": "Owner church",
-  "owner_hint": "Taken from the active church. Other churches won't see these files until you give them access.",
+  "owner_hint": "Defaults to the active church. Other churches won't see these files until you give them access.",
   "select_all": "Select all",
   "load_more": "Load more",
   "loading_more": "Loading…",

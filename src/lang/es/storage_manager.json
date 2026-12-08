@@ -109,7 +109,7 @@
   "items_count_one": "1 elemento",
   "items_count_other": "{count} elementos",
   "owner_col": "Sede propietaria",
-  "owner_hint": "Viene de la sede activa. Las demás sedes no verán estos archivos hasta que les des acceso.",
+  "owner_hint": "Por defecto es la sede activa. Las demás sedes no verán estos archivos hasta que les des acceso.",
   "select_all": "Seleccionar todo",
   "load_more": "Cargar más",
   "loading_more": "Cargando…",

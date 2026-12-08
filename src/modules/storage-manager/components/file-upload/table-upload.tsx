@@ -1,12 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFileUpload, type FileWithPreview } from "@/hooks/use-file-upload";
 import { cn } from "@/lib/utils";
-import { useChurchesFromField } from "@/modules/churches/hooks/useChurchesQueries";
 import { useTranslation } from "@/context/i18n-context";
 import { toast } from "@/lib/toast";
-import { useOptionalChurchScope } from "@/modules/church-scope/context";
 import { UploadActiveProgress } from "./upload-active-progress";
 import { UploadChurchSelector } from "./upload-church-selector";
 import { UploadDropzone } from "./upload-dropzone";
@@ -34,12 +32,9 @@ export default function TableUpload({
   onFilesChange,
 }: TableUploadProps) {
   const { t } = useTranslation();
-  const activeChurchId = useOptionalChurchScope()?.churchId;
-  const [selectedChurchId, setOwnerChurchId] = useState<string | null>(null);
-  const ownerChurchId = selectedChurchId ?? (activeChurchId ? String(activeChurchId) : null);
-  const { data: dataChurches } = useChurchesFromField();
-  const churches = useMemo(() => dataChurches?.data || [], [dataChurches]);
-  const uploadState = useTableUploadState(folderId, ownerChurchId);
+  // The church combobox fills this with the active church on mount
+  const [ownerChurchId, setOwnerChurchId] = useState<number | null>(null);
+  const uploadState = useTableUploadState(folderId, ownerChurchId ? String(ownerChurchId) : null);
 
   const [{ isDragging, errors }, uploader] = useFileUpload({
     maxFiles,
@@ -62,7 +57,7 @@ export default function TableUpload({
 
   return (
     <div className={cn("w-full flex flex-col gap-5", className)}>
-      <UploadChurchSelector churches={churches} ownerChurchId={ownerChurchId} onSelectChurch={setOwnerChurchId} />
+      <UploadChurchSelector ownerChurchId={ownerChurchId} onSelectChurch={setOwnerChurchId} />
       <UploadActiveProgress activeCount={uploadState.activeCount} averageProgress={uploadState.avgProgress} />
       <UploadDropzone
         isDragging={isDragging}
