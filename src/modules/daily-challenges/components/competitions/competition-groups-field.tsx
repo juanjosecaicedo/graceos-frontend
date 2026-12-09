@@ -13,7 +13,7 @@ import { CompetitionFormValues } from "../../validations/competition";
 export function CompetitionGroupsField({ form }: { form: UseFormReturn<CompetitionFormValues> }) {
   const { t } = useTranslation();
   const [churchId, allGroups] = useWatch({ control: form.control, name: ["church_id", "all_groups"] });
-  const { data, isLoading } = useSmallGroups({ church_id: churchId, status: "active", per_page: 100 });
+  const { data, isLoading } = useSmallGroups({ church_id: churchId ?? undefined, status: "active", per_page: 100 });
   const groups = churchId ? data?.data ?? [] : [];
 
   return (

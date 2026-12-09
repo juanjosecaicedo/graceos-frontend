@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/context/i18n-context";
 import { useGroupCompetitionMutations } from "../../hooks/useGroupCompetitionMutations";
 
-export function CompetitionDeleteButton({ id, name }: { id: string; name: string }) {
+/** Deletes a competition after confirming; `onDeleted` runs once it is gone. */
+export function CompetitionDeleteButton({ id, name, onDeleted }: { id: string; name: string; onDeleted?: () => void }) {
   const { t } = useTranslation();
   const { destroy } = useGroupCompetitionMutations();
 
@@ -34,7 +35,7 @@ export function CompetitionDeleteButton({ id, name }: { id: string; name: string
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={() => destroy.mutate(id)}>
+          <AlertDialogAction variant="destructive" onClick={() => destroy.mutate(id, { onSuccess: onDeleted })}>
             {t("daily_challenges.competitions.delete_confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>

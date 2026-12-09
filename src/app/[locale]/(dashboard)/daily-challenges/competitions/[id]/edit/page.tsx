@@ -8,6 +8,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import { CompetitionForm } from "@/modules/daily-challenges/components/competitions/competition-form";
 import { useGroupCompetition } from "@/modules/daily-challenges/hooks/useChallengeGameQueries";
+import { useCompetitionActions } from "@/modules/daily-challenges/hooks/useCompetitionActions";
 import { useGroupCompetitionMutations } from "@/modules/daily-challenges/hooks/useGroupCompetitionMutations";
 
 export default function EditCompetitionPage({ params }: { params: Promise<{ id: string }> }) {
@@ -16,17 +17,19 @@ export default function EditCompetitionPage({ params }: { params: Promise<{ id: 
   const { t, locale } = useTranslation();
   const { data, isLoading } = useGroupCompetition(id);
   const { update } = useGroupCompetitionMutations();
-  const back = () => router.push(`/${locale}/daily-challenges?tab=groups`);
+  const { uploadImage } = useCompetitionActions(id);
+  const back = () => router.push(`/${locale}/daily-challenges/competitions/${id}`);
 
   return (
     <LayoutPage
       title={t("daily_challenges.competitions.edit.title")}
       description={t("daily_challenges.competitions.edit.description")}
       permission_view={PERMISSIONS.DAILY_CHALLENGES.EDIT}
-      backUrl="/daily-challenges?tab=groups"
+      backUrl={`/daily-challenges/competitions/${id}`}
       breadcrumbs={[
         { label: t("daily_challenges.list.breadcrumb"), href: "/daily-challenges" },
         { label: t("daily_challenges.competitions.breadcrumb"), href: "/daily-challenges?tab=groups" },
+        { label: data?.data.attributes.name ?? "…", href: `/daily-challenges/competitions/${id}` },
         { label: t("daily_challenges.competitions.edit.breadcrumb") },
       ]}
     >
@@ -39,10 +42,11 @@ export default function EditCompetitionPage({ params }: { params: Promise<{ id: 
           // Remount per competition: this page stays mounted between visits.
           key={data.data.id}
           initialData={data.data}
-          isPending={update.isPending}
           onCancel={back}
-          onSubmit={async (payload) => {
+          isPending={update.isPending || uploadImage.isPending}
+          onSubmit={async (payload, image) => {
             await update.mutateAsync({ id, ...payload });
+            if (image) await uploadImage.mutateAsync(image);
             back();
           }}
         />

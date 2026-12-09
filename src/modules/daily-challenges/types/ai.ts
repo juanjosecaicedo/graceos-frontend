@@ -12,6 +12,8 @@ export interface ChallengeAiInput {
   /** Multiple-choice questions or passages to complete. */
   type: DailyChallengeType;
   start_date: string;
+  /** Fill the rounds of this competition instead of the daily challenge. */
+  competition_id?: number;
 }
 
 /** A question written by the AI, already placed on a free day and position. Not saved yet. */
@@ -19,6 +21,9 @@ export interface ChallengeProposal {
   church_id: number | null;
   challenge_date: string;
   position: number;
+  /** Set when the proposal fills a competition round. */
+  competition_id?: number;
+  round_date?: string;
   /** Missing on proposals made before passages existed: multiple choice. */
   type?: DailyChallengeType;
   question: string;

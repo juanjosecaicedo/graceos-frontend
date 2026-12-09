@@ -18,11 +18,13 @@ import { AiTopicSuggestions } from "./ai-topic-suggestions";
 interface Props {
   isSystem: boolean;
   isBusy: boolean;
+  /** Competition questions have no church scope: the competition decides it. */
+  hideScope?: boolean;
   onSubmit: (input: ChallengeAiInput) => void;
 }
 
 /** AI Elements "Prompt Input" + "Suggestion": the admin describes the topic and the batch. */
-export function AiPromptForm({ isSystem, isBusy, onSubmit }: Props) {
+export function AiPromptForm({ isSystem, isBusy, hideScope = false, onSubmit }: Props) {
   const { t } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
   const form = useForm<ChallengeAiFormValues>({
@@ -33,7 +35,7 @@ export function AiPromptForm({ isSystem, isBusy, onSubmit }: Props) {
       difficulty: "mixed",
       type: "choice",
       start_date: format(addDays(new Date(), 1), "yyyy-MM-dd"),
-      is_global: isSystem,
+      is_global: isSystem || hideScope,
       church_id: null,
     },
   });
@@ -44,7 +46,7 @@ export function AiPromptForm({ isSystem, isBusy, onSubmit }: Props) {
 
   return (
     <form ref={formRef} onSubmit={submit} className="flex flex-col gap-3">
-      <AiPromptScope form={form} isSystem={isSystem} />
+      {!hideScope && <AiPromptScope form={form} isSystem={isSystem} />}
       <AiTopicSuggestions
         disabled={isBusy}
         onPick={(topic) => form.setValue("topic", topic, { shouldValidate: true })}

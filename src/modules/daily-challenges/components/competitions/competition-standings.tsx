@@ -1,51 +1,57 @@
 "use client";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useTranslation } from "@/context/i18n-context";
-import { useGroupCompetition } from "../../hooks/useChallengeGameQueries";
+import { GroupCompetitionAttributes } from "../../types";
+import { formatDay } from "./competition-dates";
 
-const COLUMNS = ["rank", "group", "leader", "members", "today", "streak", "score"] as const;
-
-/** The table of cells of one competition. */
-export function CompetitionStandings({ id }: { id: string }) {
-  const { t } = useTranslation();
-  const { data, isLoading } = useGroupCompetition(id);
-  const c = data?.data.attributes;
-
-  if (isLoading || !c) return <Skeleton className="h-64 w-full rounded-xl" />;
+/** Table of the churches or cells of a competition; with representatives, their names and points. */
+export function CompetitionStandings({ competition: c }: { competition: GroupCompetitionAttributes }) {
+  const { t, locale } = useTranslation();
+  const k = (key: string, params?: Record<string, string | number>) => t(`daily_challenges.competitions.standings.${key}`, params);
+  const rows = c.standings ?? [];
+  const streak = c.scope === "cells" && !c.has_representatives;
+  const columns = ["rank", `unit_${c.scope}`, c.has_representatives ? "representatives" : "members", "today", ...(streak ? ["streak"] : []), "score"];
+  const scoring = c.has_representatives ? k("scoring_reps", { unit: t(`daily_challenges.competitions.unit.${c.scope}`) }) : t(`daily_challenges.competitions.scoring_hint.${c.scoring}`);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">{`${c.name} · ${c.church_name ?? ""}`}</CardTitle>
+        <CardTitle className="text-base">{k("heading")}</CardTitle>
         <CardDescription>
-          {t(`daily_challenges.competitions.scoring_hint.${c.scoring}`)}
+          {c.stage === "active" || c.stage === "finished" ? scoring : `${k("starts", { date: formatDay(c.starts_on, locale, { day: "numeric", month: "long" }) })} ${scoring}`}
           {c.prize ? ` · ${t("daily_challenges.competitions.prize", { prize: c.prize })}` : ""}
         </CardDescription>
       </CardHeader>
       <CardContent className="overflow-x-auto">
-        <Table className="min-w-[720px]">
-          <TableHeader>
-            <TableRow>
-              {COLUMNS.map((col) => <TableHead key={col}>{t(`daily_challenges.competitions.standings.${col}`)}</TableHead>)}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {(c.standings ?? []).map((row) => (
-              <TableRow key={row.small_group_id}>
-                <TableCell className="font-semibold tabular-nums">{row.rank}</TableCell>
-                <TableCell className="font-medium">{row.name}</TableCell>
-                <TableCell>{row.leader_name ?? "—"}</TableCell>
-                <TableCell className="tabular-nums">{row.members_count}</TableCell>
-                <TableCell className="tabular-nums">{`${row.answered_today} / ${row.members_count}`}</TableCell>
-                <TableCell>{t("daily_challenges.competitions.standings.days", { count: row.group_streak })}</TableCell>
-                <TableCell className="font-semibold tabular-nums">{row.score}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        {rows.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">{k("empty")}</p>
+        ) : (
+          <Table className="min-w-[720px]">
+            <TableHeader>
+              <TableRow>{columns.map((col) => <TableHead key={col}>{k(col)}</TableHead>)}</TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row) => (
+                <TableRow key={row.unit_id}>
+                  <TableCell className="font-semibold tabular-nums">{row.rank}</TableCell>
+                  <TableCell className="font-medium">{row.name}</TableCell>
+                  <TableCell className={c.has_representatives ? "text-sm" : "tabular-nums"}>
+                    {c.has_representatives
+                      ? (row.representatives ?? []).map((r) => k("rep_points", { name: r.name, count: r.points })).join(", ") || "—"
+                      : row.members_count}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {`${row.answered_today} / ${c.has_representatives ? row.representatives?.length ?? 0 : row.members_count}`}
+                  </TableCell>
+                  {streak && <TableCell>{k("days", { count: row.group_streak ?? 0 })}</TableCell>}
+                  <TableCell className="font-semibold tabular-nums">{row.score}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
       </CardContent>
     </Card>
   );
