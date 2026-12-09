@@ -40,7 +40,8 @@
     "missions": "Missions",
     "leagues": "Leagues",
     "badges": "Badges",
-    "groups": "Competitions"
+    "groups": "Competitions",
+    "friends": "Friends"
   },
   "scope": {
     "global": "Global",
@@ -762,5 +763,110 @@
   "type": {
     "choice": "Multiple choice",
     "passage": "Complete the passage"
+  },
+  "friends": {
+    "title": "Friend challenges",
+    "description": "Competitions members create themselves with the daily challenge questions. Here you set the rules and can step in when something is wrong.",
+    "list_title": "Challenges",
+    "filter_label": "Filter by status",
+    "empty": "No challenges in this status.",
+    "filter": {
+      "all": "All",
+      "active": "Running",
+      "lobby": "Forming teams",
+      "pending": "To approve",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "stage": {
+      "pending": "To approve",
+      "lobby": "Forming teams",
+      "active": "Running",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "format": {
+      "teams": "Teams",
+      "solo": "Everyone on their own"
+    },
+    "scope": {
+      "church": "Their church",
+      "network": "Whole network"
+    },
+    "columns": {
+      "name": "Challenge",
+      "format": "Format",
+      "scope": "Scope",
+      "players": "Players",
+      "dates": "Dates",
+      "stage": "Status",
+      "actions": "Actions"
+    },
+    "created_by": "Created by {name} · {church}",
+    "players_teams": "{teams} teams · {count} people",
+    "players_solo": "{count} people",
+    "invited": "{count} invitations unanswered",
+    "winner": "{name} won",
+    "approve": "Approve",
+    "cancel": "Cancel",
+    "cancel_title": "Cancel \"{name}\"?",
+    "cancel_description": "The challenge will not be played and its players will be told. This cannot be undone.",
+    "kpis": {
+      "running": "Challenges running",
+      "running_hint": "{teams} with teams · {solo} everyone on their own",
+      "players": "Members playing",
+      "players_hint": "{percent}% of active members",
+      "forming": "Forming teams",
+      "forming_hint": "{count} invitations unanswered",
+      "approval_hint": "{count} to approve",
+      "nudges": "Nudges this week",
+      "nudges_hint": "{percent}% ended in an answer"
+    },
+    "rules": {
+      "title": "Rules",
+      "enabled": "Allow friend challenges",
+      "enabled_hint": "If you turn it off, running challenges end normally; new ones cannot be created.",
+      "network": "Allow challenges across the network",
+      "network_hint": "Members can search and invite people from other churches.",
+      "approval": "Approve before invitations go out",
+      "approval_hint": "Off: challenges start on their own.",
+      "max_created": "Ongoing challenges each member creates",
+      "max_joined": "Challenges a member plays at once",
+      "min_days": "Shortest length (days)",
+      "max_days": "Longest length (days)",
+      "team_max": "People per team (max.)",
+      "bonus": "Bonus for a full team",
+      "save": "Save rules"
+    },
+    "reports": {
+      "title": "Reports",
+      "pending": "{count} to review",
+      "empty": "No reported names.",
+      "target_challenge": "Reported challenge name",
+      "target_team": "Reported team name",
+      "in_challenge": "\"{name}\" in {challenge}",
+      "by": "Reported by {name}",
+      "rename": "Rename",
+      "rename_title": "Change the name",
+      "rename_description": "The current name is \"{name}\". Write a new one; players will see it right away.",
+      "new_name": "New name",
+      "cancel": "Cancel challenge",
+      "cancel_title": "Cancel the reported challenge?",
+      "cancel_description": "The challenge will not be played and its players will be told.",
+      "dismiss": "Dismiss"
+    },
+    "messages": {
+      "approved": "Challenge approved: invitations sent",
+      "cancelled": "Challenge cancelled",
+      "resolved": "Report resolved",
+      "error": "The action could not be completed"
+    },
+    "validation": {
+      "number": "Enter a whole number",
+      "range": "Must be between {min} and {max}",
+      "days_order": "The longest length cannot be shorter than the shortest",
+      "name_min": "Write at least 2 characters",
+      "name_max": "At most {max} characters"
+    }
   }
 }

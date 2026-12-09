@@ -8,6 +8,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import { ChallengeBadges } from "./badges/challenge-badges";
 import { ChallengeCalendarTab } from "./calendar/challenge-calendar-tab";
+import { ChallengeFriends } from "./friends/challenge-friends";
 import { ChallengeCompetitions } from "./competitions/challenge-competitions";
 import { ChallengeLeaderboard } from "./leaderboard/challenge-leaderboard";
 import { ChallengeLeagues } from "./leagues/challenge-leagues";
@@ -38,6 +39,7 @@ export default function DailyChallengesContent() {
     { value: "leagues", label: t("daily_challenges.tabs.leagues"), content: <ChallengeLeagues />, visible: canSeeStats },
     { value: "badges", label: t("daily_challenges.tabs.badges"), content: <ChallengeBadges />, visible: true },
     { value: "groups", label: t("daily_challenges.tabs.groups"), content: <ChallengeCompetitions />, visible: true },
+    { value: "friends", label: t("daily_challenges.tabs.friends"), content: <ChallengeFriends />, visible: true },
   ].filter((tab) => tab.visible);
 
   const requested = searchParams.get("tab");

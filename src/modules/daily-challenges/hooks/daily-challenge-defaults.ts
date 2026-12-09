@@ -34,4 +34,13 @@ export const DAILY_CHALLENGE_DEFAULTS: DailyChallengeConfiguration = {
   daily_challenge_groups_enabled: true,
   daily_challenge_group_quorum: 50,
   daily_challenge_group_scoring: "average",
+  daily_challenge_friends_enabled: true,
+  daily_challenge_friends_network: true,
+  daily_challenge_friends_approval: false,
+  daily_challenge_friends_max_created: 2,
+  daily_challenge_friends_max_joined: 5,
+  daily_challenge_friends_min_days: 3,
+  daily_challenge_friends_max_days: 30,
+  daily_challenge_friends_team_max: 8,
+  daily_challenge_friends_bonus: 3,
 };
