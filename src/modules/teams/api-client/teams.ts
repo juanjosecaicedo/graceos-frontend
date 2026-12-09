@@ -1,20 +1,40 @@
 import { CrudApi } from "@/lib/api/CrudApi"
-import type { TeamResource, TeamsCollection, Filters, CreateTeamData, UpdateTeamData } from "@/modules/teams/types"
+import type {
+  TeamResponse, TeamsCollection, Filters, CreateTeamData, UpdateTeamData,
+  TeamStatistics, TeamMembersCollection, TeamRosterFilters,
+} from "@/modules/teams/types"
 
-class TeamsApi extends CrudApi<TeamResource, TeamsCollection, Filters, CreateTeamData, UpdateTeamData> {
+const toQuery = (values: Record<string, unknown>) => {
+  const params = new URLSearchParams()
+  Object.entries(values).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '' || value === false) return
+    params.set(key, value === true ? '1' : String(value))
+  })
+  const qs = params.toString()
+  return qs ? `?${qs}` : ''
+}
+
+class TeamsApi extends CrudApi<TeamResponse, TeamsCollection, Filters, CreateTeamData, UpdateTeamData> {
   constructor() {
     super('/api', '/teams')
   }
 
   override async index(filters?: Filters): Promise<TeamsCollection> {
-    const params = new URLSearchParams()
-    if (filters?.page) params.set('page', String(filters.page))
-    if (filters?.per_page) params.set('per_page', String(filters.per_page))
-    if (filters?.search) params.set('search', filters.search)
-    if (filters?.church_id) params.set('church_id', String(filters.church_id))
+    return this.request<TeamsCollection>(`${this.resourcePath}${toQuery({ ...filters })}`)
+  }
 
-    const qs = params.toString()
-    return this.request<TeamsCollection>(`${this.resourcePath}${qs ? `?${qs}` : ''}`)
+  async statistics(churchId?: number) {
+    return this.request<{ data: TeamStatistics }>(`${this.resourcePath}/statistics${toQuery({ church_id: churchId })}`)
+  }
+
+  async roster(id: string | number, filters: TeamRosterFilters & { page?: number }) {
+    const { is_leader, ...rest } = filters
+    const leader = is_leader === undefined ? undefined : is_leader ? '1' : '0'
+    return this.request<TeamMembersCollection>(`${this.resourcePath}/${id}/members${toQuery({ ...rest, is_leader: leader })}`)
+  }
+
+  async memberIds(id: string | number) {
+    return this.request<{ data: number[] }>(`${this.resourcePath}/${id}/member-ids`)
   }
 }
 
