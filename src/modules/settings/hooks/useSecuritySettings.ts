@@ -1,50 +1,49 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { SettingApi } from "@/lib/setting-api"
-import { RawSecuritySettings, SECURITY_DEFAULT_VALUES, SECURITY_SETTINGS_KEYS, SecuritySettings } from "../types"
+import { useTranslation } from "@/context/i18n-context"
+import { SECURITY_DEFAULT_VALUES, SECURITY_SETTINGS_KEYS, SecurityFormData, securitySchema } from "../validations"
 import { settingsKeys } from "../types/settings-keys"
 import { useSaveSettings } from "./useSaveSettings"
 
 export function useSecuritySettings() {
-  const [settings, setSettings] = useState<SecuritySettings>(SECURITY_DEFAULT_VALUES)
+  const { t } = useTranslation()
+
+  const form = useForm<SecurityFormData>({
+    resolver: zodResolver(securitySchema(t)),
+    defaultValues: SECURITY_DEFAULT_VALUES,
+  })
 
   const { data, isLoading } = useQuery({
     queryKey: settingsKeys.security(),
     queryFn: async () => {
       const { data } = await SettingApi.getMultiple(SECURITY_SETTINGS_KEYS)
-      return data as RawSecuritySettings
+      return data as Partial<SecurityFormData>
     },
   })
 
-  const [prevData, setPrevData] = useState(data)
-  if (data && data !== prevData) {
-    setPrevData(data)
-    setSettings({
-      twoFactorAuth: data.security_two_factor_auth ?? false,
-      sessionTimeout: data.security_session_timeout ?? 30,
-      passwordExpiry: data.security_password_expiry ?? 90,
-      loginAttempts: data.security_login_attempts ?? 5,
-      auditLog: data.security_audit_log ?? true,
-      auditLogPurgeEnabled: data.security_audit_log_purge_enabled ?? false,
-      auditLogRetentionDays: data.security_audit_log_retention_days ?? 365,
-    })
+  useEffect(() => {
+    if (!data) return
+    // Laravel devuelve null para claves sin valor (ganan los valores por defecto)
+    // y los números como texto («30»), así que se convierten.
+    const loaded = Object.fromEntries(
+      Object.entries(data as Record<string, unknown>)
+        .filter(([, value]) => value !== null)
+        .map(([key, value]) => [key, typeof value === "string" && value.trim() !== "" && !Number.isNaN(Number(value)) ? Number(value) : value]),
+    )
+    form.reset({ ...SECURITY_DEFAULT_VALUES, ...loaded })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
+
+  const saveMutation = useSaveSettings<SecurityFormData>(settingsKeys.security(), "settings.messages.security_updated")
+
+  const onSubmit = async (formData: SecurityFormData) => {
+    await saveMutation.mutateAsync(formData)
   }
 
-  const saveMutation = useSaveSettings<Record<string, unknown>>(settingsKeys.security(), "settings.messages.security_updated")
-
-  const onSave = async () => {
-    await saveMutation.mutateAsync({
-      security_two_factor_auth: settings.twoFactorAuth,
-      security_session_timeout: settings.sessionTimeout,
-      security_password_expiry: settings.passwordExpiry,
-      security_login_attempts: settings.loginAttempts,
-      security_audit_log: settings.auditLog,
-      security_audit_log_purge_enabled: settings.auditLogPurgeEnabled,
-      security_audit_log_retention_days: settings.auditLogRetentionDays,
-    })
-  }
-
-  return { settings, onChange: setSettings, onSave, isLoading }
+  return { form, isLoading, onSubmit }
 }

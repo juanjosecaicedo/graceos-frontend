@@ -7,32 +7,9 @@
     "finances": "Finances",
     "communication": "Communication",
     "security_data": "Security and Data",
-    "modules": "Modules"
-  },
-  "tabs": {
-    "church": "Church",
-    "membership": "Membership",
-    "dashboard": "Dashboard",
-    "billing": "Billing",
-    "notifications": "Notifications",
-    "smtp": "Email (SMTP)",
-    "security": "Security",
-    "backups": "Backups",
-    "appointments": "Appointments",
-    "volunteering": "Volunteering",
-    "events": "Events",
-    "absences": "Absences",
-    "daily_challenge": "Daily challenge",
-    "ai": "Artificial intelligence"
-  },
-  "stats": {
-    "church": "Church",
-    "plan": "Plan",
-    "language": "Language",
-    "timezone": "Timezone",
-    "loading": "Loading...",
-    "spanish": "Spanish",
-    "english": "English"
+    "modules": "Modules",
+    "finance_communication": "Finance and communication",
+    "modules_security": "Modules and security"
   },
   "church": {
     "title": "Church Settings",
@@ -64,7 +41,19 @@
     "banner_placeholder": "Select a banner",
     "media_folder_label": "Media Folders *",
     "primary_color_label": "Application Primary Color",
-    "primary_color_description": "This color is applied to buttons, links, and system action elements"
+    "primary_color_description": "This color is applied to buttons, links, and system action elements",
+    "identity_title": "Identity",
+    "identity_description": "Shown in the sidebar, reports and the mobile app.",
+    "contact_title": "Contact",
+    "contact_description": "Details members see in the app and in emails.",
+    "social_description": "Shown in the app. Leave blank the ones you don't use.",
+    "region_title": "Language and region",
+    "region_description": "Affects dates, reminder times and the language of emails.",
+    "media_title": "Media",
+    "media_description": "Gallery folder and banner shown in the app.",
+    "change_logo": "Change logo",
+    "remove_logo": "Remove",
+    "logo_hint": "PNG, JPG or WebP. The logo is saved when you upload it."
   },
   "membership": {
     "title": "Membership Settings",
@@ -146,7 +135,9 @@
     "siigo_identification_label": "Identification / NIT *",
     "siigo_identification_required": "Identification is required",
     "siigo_cancel": "Cancel",
-    "siigo_confirm_send": "Send to Siigo"
+    "siigo_confirm_send": "Send to Siigo",
+    "currency_title": "Currency",
+    "currency_description": "Currency used to record income, expenses and donations."
   },
   "notifications": {
     "title": "Notification Settings",
@@ -198,7 +189,13 @@
     "audit_log_purge_enabled_label": "Enable Audit Log Purge",
     "audit_log_purge_enabled_description": "Enable automatic purge of old audit logs",
     "audit_log_retention_days_label": "Audit Log Retention Days",
-    "audit_log_retention_days_description": "Number of days to keep audit logs"
+    "audit_log_retention_days_description": "Number of days to keep audit logs",
+    "access_title": "Access",
+    "access_description": "How long a session lasts and when a password locks or expires.",
+    "audit_title": "Audit log",
+    "audit_description": "How long activity records are kept.",
+    "session_timeout_description": "0 = the session never expires.",
+    "password_expiry_description": "0 = passwords never expire."
   },
   "backups": {
     "title": "Backup and Recovery",
@@ -249,7 +246,9 @@
     "min_age": "Minimum age must be greater than or equal to 0",
     "max_age": "Maximum age must be less than or equal to 100",
     "subject_required": "Subject is required",
-    "message_required": "Message is required"
+    "message_required": "Message is required",
+    "number_required": "Enter a number",
+    "min_value": "The value is too low"
   },
   "color_picker": {
     "aria_label": "Primary Color",
@@ -277,5 +276,104 @@
     "cache_success": "The cache has been successfully cleared.",
     "smtp_save_success": "SMTP configuration has been saved correctly."
   },
-  "saved_success": "Settings saved successfully"
+  "saved_success": "Settings saved successfully",
+  "sections": {
+    "church": {
+      "title": "Church",
+      "description": "How your church appears in the system, the app and emails.",
+      "keywords": "name, logo, color, email, phone, address, website, facebook, instagram, tiktok, youtube, language, time zone, gallery, banner"
+    },
+    "membership": {
+      "title": "Membership",
+      "description": "Rules for accepting new members from the app.",
+      "keywords": "auto approval, baptism, minimum age"
+    },
+    "dashboard": {
+      "title": "Main dashboard",
+      "description": "Which summaries the team sees when signing in.",
+      "keywords": "widgets, income, expenses, donations"
+    },
+    "ai": {
+      "title": "Artificial intelligence",
+      "description": "Provider, model and features that use AI.",
+      "keywords": "provider, model, key, assistant, challenges"
+    },
+    "billing": {
+      "title": "Billing",
+      "description": "Currency and connection to the invoicing software.",
+      "keywords": "currency, siigo, dataico, cost center, tax, cash receipts"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Channels the system uses to send notices.",
+      "keywords": "email, whatsapp, channels"
+    },
+    "smtp": {
+      "title": "Email (SMTP)",
+      "description": "Outgoing server, sender and test email.",
+      "keywords": "smtp, server, port, sender, test"
+    },
+    "events": {
+      "title": "Events",
+      "description": "Reminders, automatic attendance and visibility in the app.",
+      "keywords": "reminders, attendance, app"
+    },
+    "appointments": {
+      "title": "Appointments",
+      "description": "Days, hours and notice required to book.",
+      "keywords": "hours, days, notice, schedule"
+    },
+    "volunteering": {
+      "title": "Volunteering",
+      "description": "Rules for applying to opportunities.",
+      "keywords": "opportunities, applications"
+    },
+    "absences": {
+      "title": "Absences",
+      "description": "Staff absence limits and notices.",
+      "keywords": "absences, limits, days"
+    },
+    "daily_challenge": {
+      "title": "Daily challenge",
+      "description": "Points, streaks, leagues and participating campuses.",
+      "keywords": "points, streaks, leagues, missions"
+    },
+    "security": {
+      "title": "Security and sessions",
+      "description": "Session length, sign-in attempts, passwords and audit log.",
+      "keywords": "session, attempts, password, audit, retention"
+    }
+  },
+  "nav": {
+    "label": "Settings sections",
+    "search_placeholder": "Search: time zone, SMTP, logo…",
+    "search_label": "Search a setting",
+    "no_results": "No setting matches “{search}”.",
+    "section_label": "Section",
+    "unsaved": "Unsaved changes"
+  },
+  "save_bar": {
+    "label": "Unsaved changes",
+    "changes_one": "{count} unsaved change",
+    "changes_other": "{count} unsaved changes",
+    "more": "and {count} more",
+    "discard": "Discard",
+    "save": "Save changes",
+    "saving": "Saving…"
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "description": "This section has unsaved changes. If you leave, they will be lost.",
+    "stay": "Keep editing",
+    "leave": "Leave without saving"
+  },
+  "stats": {
+    "church": "Church",
+    "plan": "Plan",
+    "language": "Language",
+    "timezone": "Timezone",
+    "loading": "Loading...",
+    "spanish": "Spanish",
+    "english": "English"
+  }
 }

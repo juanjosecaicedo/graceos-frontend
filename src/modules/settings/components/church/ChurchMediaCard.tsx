@@ -2,17 +2,17 @@
 
 import { Controller, type Control } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
-import { Separator } from "@/components/ui/separator";
+import { type Base64File, FileDropzone } from "@/components/form/file-dropzone";
 import { FolderSelector } from "@/modules/storage-manager/components/folder-selector";
-import { ColorPicker } from "../color-picker";
 import { useTranslation } from "@/context/i18n-context";
 import type { ChurchSettingsFormData } from "../../validations";
+import { SettingsCard } from "../layout/settings-card";
 
-export function ChurchSettingsMediaConfigSection({ control }: { control: Control<ChurchSettingsFormData> }) {
+export function ChurchMediaCard({ control }: { control: Control<ChurchSettingsFormData> }) {
   const { t } = useTranslation();
 
   return (
-    <>
+    <SettingsCard title={t("settings.church.media_title")} description={t("settings.church.media_description")}>
       <Controller
         control={control}
         name="media_gallery_folder"
@@ -27,21 +27,23 @@ export function ChurchSettingsMediaConfigSection({ control }: { control: Control
           </Field>
         )}
       />
-
-      <Separator />
-
       <Controller
         control={control}
-        name="app_primary_color"
+        name="app_banner"
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={field.name}>{t("settings.church.primary_color_label")}</FieldLabel>
-            <p className="text-sm text-muted-foreground mb-3">{t("settings.church.primary_color_description")}</p>
-            <ColorPicker value={field.value ?? "#008236"} onChange={field.onChange} />
+            <FieldLabel htmlFor={field.name}>{t("settings.church.banner_label")}</FieldLabel>
+            <FileDropzone
+              label={t("settings.church.banner_placeholder")}
+              accept="image/png,image/jpeg"
+              maxSizeMB={100}
+              value={field.value ?? ""}
+              onFileSelect={(file: Base64File | null) => field.onChange(file ? file.base64 : "")}
+            />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
-    </>
+    </SettingsCard>
   );
 }

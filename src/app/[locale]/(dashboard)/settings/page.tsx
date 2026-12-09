@@ -1,21 +1,12 @@
-import type { Metadata } from "next";
-import { __ } from "@/lib/i18n";
-import PageContent from "./page-content";
+import { redirect } from "next/navigation";
+import { DEFAULT_SETTINGS_SECTION, settingsSectionPath } from "@/modules/settings/config/settings-sections";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
 };
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+// Settings has no landing page: it opens on its first section.
+export default async function Page({ params }: PageProps) {
   const { locale } = await params;
-
-  return {
-    title: await __("settings.page_title", {}, locale),
-  };
-}
-
-export default function Page() {
-  return <PageContent />;
+  redirect(`/${locale}${settingsSectionPath(DEFAULT_SETTINGS_SECTION)}`);
 }

@@ -9,6 +9,7 @@ import { locales } from "@/config/i18n";
 import { useTranslation } from "@/context/i18n-context";
 import type { ChurchSettingsFormData } from "../../validations";
 import { TIMEZONES } from "./timezones";
+import { SettingsCard } from "../layout/settings-card";
 
 export function ChurchSettingsLocaleFields({ form }: { form: UseFormReturn<ChurchSettingsFormData> }) {
   const { t } = useTranslation();
@@ -26,6 +27,7 @@ export function ChurchSettingsLocaleFields({ form }: { form: UseFormReturn<Churc
   };
 
   return (
+    <SettingsCard title={t("settings.church.region_title")} description={t("settings.church.region_description")}>
     <div className="grid gap-4 md:grid-cols-2">
       <Controller
         control={form.control}
@@ -69,5 +71,6 @@ export function ChurchSettingsLocaleFields({ form }: { form: UseFormReturn<Churc
         )}
       />
     </div>
+    </SettingsCard>
   );
 }
