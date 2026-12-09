@@ -15,11 +15,12 @@ import type { CreateTeamData } from "@/modules/teams/types";
 interface Props {
   defaultValues?: Partial<CreateTeamData>;
   onSubmit: (data: CreateTeamData) => Promise<void>;
+  onCancel?: () => void;
   isSubmitting?: boolean;
   mode: "create" | "edit";
 }
 
-export default function TeamForm({ defaultValues, onSubmit, isSubmitting, mode }: Props) {
+export default function TeamForm({ defaultValues, onSubmit, onCancel, isSubmitting, mode }: Props) {
   const { t } = useTranslation();
 
   const form = useForm<TeamFormData>({
@@ -28,7 +29,6 @@ export default function TeamForm({ defaultValues, onSubmit, isSubmitting, mode }
       name: defaultValues?.name ?? "",
       color: defaultValues?.color ?? "",
       church_id: defaultValues?.church_id,
-      apk_url: defaultValues?.apk_url ?? "",
     },
   });
 
@@ -49,8 +49,11 @@ export default function TeamForm({ defaultValues, onSubmit, isSubmitting, mode }
         <ColorSelectField control={form.control} name="color" label={t("teams.form.color_label")} />
         <ChurchField form={form} name="church_id" label={t("teams.form.church_label")} />
       </FieldGroup>
-      <div className="pt-2">
-        <Button type="submit" disabled={isSubmitting} className="w-full">
+      <div className="flex justify-end gap-2 pt-2">
+        {onCancel && (
+          <Button type="button" variant="outline" onClick={onCancel}>{t("teams.form.cancel")}</Button>
+        )}
+        <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
               <Spinner data-icon="inline-start" />

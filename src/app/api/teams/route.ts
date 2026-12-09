@@ -11,11 +11,13 @@ export async function GET(request: NextRequest) {
     const per_page = searchParams.get("per_page");
     const search = searchParams.get("search");
     const church_id = searchParams.get("church_id");
+    const without_leader = searchParams.get("without_leader");
 
     if (page) params.page = page;
     if (per_page) params.per_page = per_page;
     if (search) params.search = search;
-    if (church_id) params.church_id = church_id
+    if (church_id) params.church_id = church_id;
+    if (without_leader) params.without_leader = without_leader;
 
     const { data } = await api.get("/teams", { params });
     return NextResponse.json(data);

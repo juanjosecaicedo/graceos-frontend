@@ -1,28 +1,19 @@
 import { BaseApi } from "@/lib/api/baseApi"
-
-interface BulkCreateData {
-  team_id: number
-  member_ids: number[]
-  is_leader: boolean
-}
-
-interface UpdateTeamMemberData {
-  is_leader: boolean
-}
+import type { AddTeamMembersData } from "@/modules/teams/types"
 
 class TeamMembersApi extends BaseApi {
   constructor() {
     super('/api')
   }
 
-  async bulkCreate(data: BulkCreateData) {
+  async bulkCreate(data: AddTeamMembersData) {
     return this.request('/team-members/bulk', {
       method: 'POST',
       body: JSON.stringify(data),
     })
   }
 
-  async update(id: string, data: UpdateTeamMemberData) {
+  async update(id: string, data: { is_leader: boolean }) {
     return this.request(`/team-members/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
