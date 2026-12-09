@@ -5,13 +5,13 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useTranslation } from "@/context/i18n-context";
 import type { ChurchSettingsFormData } from "../../validations";
+import { SettingsCard } from "../layout/settings-card";
 
 export function ChurchSettingsSocialFields({ control }: { control: Control<ChurchSettingsFormData> }) {
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-4">
-      <h3 className="text-sm font-medium text-muted-foreground">{t("settings.church.social_links_title")}</h3>
+    <SettingsCard title={t("settings.church.social_links_title")} description={t("settings.church.social_description")}>
       <div className="grid gap-4 md:grid-cols-2">
         <Controller
           control={control}
@@ -58,6 +58,6 @@ export function ChurchSettingsSocialFields({ control }: { control: Control<Churc
           )}
         />
       </div>
-    </div>
+    </SettingsCard>
   );
 }

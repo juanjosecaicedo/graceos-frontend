@@ -1,17 +1,10 @@
 "use client";
 
-import { UseFormReturn } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Users } from "lucide-react";
-import { MembershipFormData } from "../validations";
+import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "@/context/i18n-context";
+import type { MembershipFormData } from "../validations";
+import { SettingsCard } from "./layout/settings-card";
+import { SettingsFormSection } from "./layout/settings-form-section";
 import { MembershipSettingsFields } from "./membership/MembershipSettingsFields";
 
 interface MembershipSettingsTabProps {
@@ -19,34 +12,20 @@ interface MembershipSettingsTabProps {
   onSubmit: (data: MembershipFormData) => Promise<void>;
 }
 
-export function MembershipSettingsTab({
-  form,
-  onSubmit,
-}: MembershipSettingsTabProps) {
+const LABELS = {
+  membership_auto_approve: "settings.membership.auto_approve_label",
+  membership_require_baptism: "settings.membership.require_baptism_label",
+  membership_min_age: "settings.membership.min_age_label",
+};
+
+export function MembershipSettingsTab({ form, onSubmit }: MembershipSettingsTabProps) {
   const { t } = useTranslation();
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
-          <Users className="h-5 w-5" />
-          <span>{t("settings.membership.title")}</span>
-        </CardTitle>
-        <CardDescription>
-          {t("settings.membership.description")}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <MembershipSettingsFields control={form.control} />
-
-          <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting
-              ? t("common.save") + "..."
-              : t("common.save")}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+    <SettingsFormSection form={form} labels={LABELS} onSubmit={onSubmit}>
+      <SettingsCard title={t("settings.membership.title")} description={t("settings.membership.description")}>
+        <MembershipSettingsFields control={form.control} />
+      </SettingsCard>
+    </SettingsFormSection>
   );
 }

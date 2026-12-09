@@ -7,32 +7,9 @@
     "finances": "Finanzas",
     "communication": "Comunicación",
     "security_data": "Seguridad y Datos",
-    "modules": "Módulos"
-  },
-  "tabs": {
-    "church": "Iglesia",
-    "membership": "Membresía",
-    "dashboard": "Dashboard",
-    "billing": "Facturación",
-    "notifications": "Notificaciones",
-    "smtp": "Correo (SMTP)",
-    "security": "Seguridad",
-    "backups": "Respaldos",
-    "appointments": "Citas",
-    "volunteering": "Voluntariado",
-    "events": "Eventos",
-    "absences": "Ausencias",
-    "daily_challenge": "Reto diario",
-    "ai": "Inteligencia artificial"
-  },
-  "stats": {
-    "church": "Iglesia",
-    "plan": "Plan",
-    "language": "Idioma",
-    "timezone": "Zona Horaria",
-    "loading": "Cargando...",
-    "spanish": "Español",
-    "english": "Inglés"
+    "modules": "Módulos",
+    "finance_communication": "Finanzas y comunicación",
+    "modules_security": "Módulos y seguridad"
   },
   "church": {
     "title": "Configuración de la Iglesia",
@@ -64,7 +41,19 @@
     "banner_placeholder": "Selecciona un banner",
     "media_folder_label": "Carpetas de medios *",
     "primary_color_label": "Color primario de la aplicación",
-    "primary_color_description": "Este color se aplica en botones, enlaces y elementos de acción del sistema"
+    "primary_color_description": "Este color se aplica en botones, enlaces y elementos de acción del sistema",
+    "identity_title": "Identidad",
+    "identity_description": "Aparece en la barra lateral, los reportes y la app móvil.",
+    "contact_title": "Contacto",
+    "contact_description": "Datos que ven los miembros en la app y en los correos.",
+    "social_description": "Se muestran en la app. Deja vacía la que no uses.",
+    "region_title": "Idioma y región",
+    "region_description": "Afecta a las fechas, los horarios de recordatorios y el idioma de los correos.",
+    "media_title": "Medios",
+    "media_description": "Carpeta de la galería y banner que muestra la app.",
+    "change_logo": "Cambiar logo",
+    "remove_logo": "Quitar",
+    "logo_hint": "PNG, JPG o WebP. El logo se guarda al subirlo."
   },
   "membership": {
     "title": "Configuración de Membresía",
@@ -146,7 +135,9 @@
     "siigo_identification_label": "Identificación / NIT *",
     "siigo_identification_required": "La identificación es obligatoria",
     "siigo_cancel": "Cancelar",
-    "siigo_confirm_send": "Enviar a Siigo"
+    "siigo_confirm_send": "Enviar a Siigo",
+    "currency_title": "Moneda",
+    "currency_description": "Moneda en la que se registran ingresos, gastos y donaciones."
   },
   "notifications": {
     "title": "Configuración de Notificaciones",
@@ -198,7 +189,13 @@
     "audit_log_purge_enabled_label": "Habilitar Purgado de Registro de Auditoría",
     "audit_log_purge_enabled_description": "Habilitar purgado automático de registros de auditoría antiguos",
     "audit_log_retention_days_label": "Días de Retención del Registro de Auditoría",
-    "audit_log_retention_days_description": "Número de días para mantener los registros de auditoría"
+    "audit_log_retention_days_description": "Número de días para mantener los registros de auditoría",
+    "access_title": "Acceso",
+    "access_description": "Cuánto dura una sesión y cuándo se bloquea o vence una contraseña.",
+    "audit_title": "Registro de auditoría",
+    "audit_description": "Cuánto tiempo se guardan los registros de actividad.",
+    "session_timeout_description": "0 = la sesión no vence.",
+    "password_expiry_description": "0 = la contraseña no vence."
   },
   "backups": {
     "title": "Respaldo y Recuperación",
@@ -249,7 +246,9 @@
     "min_age": "La edad mínima debe ser mayor o igual a 0",
     "max_age": "La edad máxima debe ser menor o igual a 100",
     "subject_required": "El asunto es requerido",
-    "message_required": "El mensaje es requerido"
+    "message_required": "El mensaje es requerido",
+    "number_required": "Escribe un número",
+    "min_value": "El valor es demasiado bajo"
   },
   "color_picker": {
     "aria_label": "Color primario",
@@ -277,5 +276,104 @@
     "cache_success": "El cache ha sido limpiado exitosamente.",
     "smtp_save_success": "La configuración SMTP ha sido guardada correctamente."
   },
-  "saved_success": "Configuración guardada exitosamente"
+  "saved_success": "Configuración guardada exitosamente",
+  "sections": {
+    "church": {
+      "title": "Iglesia",
+      "description": "Cómo se presenta tu iglesia en el sistema, la app y los correos.",
+      "keywords": "nombre, logo, color, correo, teléfono, dirección, sitio web, facebook, instagram, tiktok, youtube, idioma, zona horaria, galería, banner"
+    },
+    "membership": {
+      "title": "Membresía",
+      "description": "Reglas para aceptar nuevos miembros desde la app.",
+      "keywords": "aprobación automática, bautismo, edad mínima"
+    },
+    "dashboard": {
+      "title": "Panel principal",
+      "description": "Qué resúmenes ve el equipo al entrar.",
+      "keywords": "widgets, ingresos, gastos, donaciones"
+    },
+    "ai": {
+      "title": "Inteligencia artificial",
+      "description": "Proveedor, modelo y funciones que usan IA.",
+      "keywords": "proveedor, modelo, clave, asistente, retos"
+    },
+    "billing": {
+      "title": "Facturación",
+      "description": "Moneda y conexión con el software de facturación.",
+      "keywords": "moneda, siigo, dataico, centro de costo, impuesto, recibos de caja"
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "description": "Canales por los que el sistema envía avisos.",
+      "keywords": "correo, whatsapp, canales"
+    },
+    "smtp": {
+      "title": "Correo (SMTP)",
+      "description": "Servidor de salida, remitente y prueba de envío.",
+      "keywords": "smtp, servidor, puerto, remitente, prueba"
+    },
+    "events": {
+      "title": "Eventos",
+      "description": "Recordatorios, asistencia automática y visibilidad en la app.",
+      "keywords": "recordatorios, asistencia, app"
+    },
+    "appointments": {
+      "title": "Citas",
+      "description": "Días, horarios y anticipación para agendar.",
+      "keywords": "horarios, días, anticipación, agenda"
+    },
+    "volunteering": {
+      "title": "Voluntariado",
+      "description": "Reglas para postularse a oportunidades.",
+      "keywords": "oportunidades, postulaciones"
+    },
+    "absences": {
+      "title": "Ausencias",
+      "description": "Límites y avisos de ausencias del personal.",
+      "keywords": "ausencias, límites, días"
+    },
+    "daily_challenge": {
+      "title": "Reto diario",
+      "description": "Puntos, rachas, ligas y sedes participantes.",
+      "keywords": "puntos, rachas, ligas, misiones"
+    },
+    "security": {
+      "title": "Seguridad y sesiones",
+      "description": "Duración de sesión, intentos de acceso, contraseñas y auditoría.",
+      "keywords": "sesión, intentos, contraseña, auditoría, retención"
+    }
+  },
+  "nav": {
+    "label": "Secciones de configuración",
+    "search_placeholder": "Buscar: zona horaria, SMTP, logo…",
+    "search_label": "Buscar un ajuste",
+    "no_results": "Ningún ajuste coincide con «{search}».",
+    "section_label": "Sección",
+    "unsaved": "Cambios sin guardar"
+  },
+  "save_bar": {
+    "label": "Cambios sin guardar",
+    "changes_one": "{count} cambio sin guardar",
+    "changes_other": "{count} cambios sin guardar",
+    "more": "y {count} más",
+    "discard": "Descartar",
+    "save": "Guardar cambios",
+    "saving": "Guardando…"
+  },
+  "leave": {
+    "title": "¿Salir sin guardar?",
+    "description": "Tienes cambios sin guardar en esta sección. Si sales, se pierden.",
+    "stay": "Seguir editando",
+    "leave": "Salir sin guardar"
+  },
+  "stats": {
+    "church": "Iglesia",
+    "plan": "Plan",
+    "language": "Idioma",
+    "timezone": "Zona Horaria",
+    "loading": "Cargando...",
+    "spanish": "Español",
+    "english": "Inglés"
+  }
 }

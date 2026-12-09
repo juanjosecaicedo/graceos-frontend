@@ -1,14 +1,12 @@
 import { z } from "zod"
 
 export const FINANCE_SETTINGS_KEYS = [
-  "finance_currency", "finance_tithe_percentage", "finance_enable_online_donations",
+  "finance_currency",
   "finance_billing_software", "finance_dataico_config", "finance_siigo_config",
 ]
 
 export const getFinanceSchema = (t: (key: string) => string) => z.object({
   finance_currency: z.string(),
-  finance_tithe_percentage: z.number().min(0).max(100, t("settings.validation.tithe_range")),
-  finance_enable_online_donations: z.boolean(),
   finance_billing_software: z.string(),
   finance_dataico_config: z.object({
     account_id: z.string().optional(),
@@ -59,8 +57,6 @@ export type FinanceFormData = z.infer<ReturnType<typeof getFinanceSchema>>
 
 export const FINANCE_DEFAULT_VALUES: FinanceFormData = {
   finance_currency: "COP",
-  finance_tithe_percentage: 10,
-  finance_enable_online_donations: false,
   finance_billing_software: "dataico",
   finance_dataico_config: { account_id: "", auth_token: "", user_email: "" },
   finance_siigo_config: {

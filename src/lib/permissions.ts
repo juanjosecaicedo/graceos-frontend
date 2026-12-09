@@ -9,6 +9,12 @@ export const PERMISSIONS = {
     VIEW: 'view_dashboard'
   },
 
+  // System settings
+  SETTINGS: {
+    VIEW: 'view_settings',
+    EDIT: 'edit_settings',
+  },
+
   // Users entity
   USERS: {
     CREATE: 'create_users',
