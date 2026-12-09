@@ -40,7 +40,7 @@
     "missions": "Missions",
     "leagues": "Leagues",
     "badges": "Badges",
-    "groups": "Cells"
+    "groups": "Competitions"
   },
   "scope": {
     "global": "Global",
@@ -455,11 +455,11 @@
     }
   },
   "competitions": {
-    "breadcrumb": "Cells",
-    "description": "Competitions between the cells of a church over a period.",
+    "breadcrumb": "Competitions",
+    "description": "Between the cells of a church or between churches of the network, with or without elected representatives.",
     "new_button": "New competition",
-    "empty_title": "No cell competitions yet",
-    "empty_description": "Create one so cells compete with their daily challenge points.",
+    "empty_title": "No competitions yet",
+    "empty_description": "Create one so cells or churches compete by answering Bible questions.",
     "not_found": "We couldn't find this competition.",
     "edit_aria": "Edit {name}",
     "delete": "Delete {name}",
@@ -479,11 +479,14 @@
     "columns": {
       "name": "Competition",
       "church": "Church",
-      "period": "Period",
+      "period": "Dates",
       "groups": "Cells",
-      "leader": "In the lead",
+      "leader": "Leader",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "scope": "Scope",
+      "stage": "Stage",
+      "representatives": "Representatives"
     },
     "standings": {
       "rank": "#",
@@ -493,16 +496,24 @@
       "today": "Answered today",
       "streak": "Group streak",
       "score": "Score",
-      "days": "{count} days"
+      "days": "{count} days",
+      "heading": "Standings",
+      "unit_cells": "Cell",
+      "unit_churches": "Church",
+      "representatives": "Representatives",
+      "starts": "Starts on {date}.",
+      "scoring_reps": "Score: average of the representatives of each {unit}.",
+      "rep_points": "{name} ({count})",
+      "empty": "It will show once the first round is answered."
     },
     "create": {
-      "title": "New cell competition",
-      "description": "The daily challenge points members earn during the period count for their cell.",
+      "title": "New competition",
+      "description": "It is saved as a draft. Members are notified when you publish it.",
       "breadcrumb": "New"
     },
     "edit": {
       "title": "Edit competition",
-      "description": "Change the period, the cells or the rules of the competition.",
+      "description": "Change the information, dates or rules of the competition.",
       "breadcrumb": "Edit"
     },
     "form": {
@@ -520,23 +531,69 @@
       "groups_all_hint": "The church's {count} active cells take part. Cells created during the period are not added.",
       "groups_choose_church": "Choose the church first.",
       "groups_none": "This church has no active cells.",
-      "scoring_legend": "How the score is computed",
+      "scoring_legend": "How the score is computed (with daily challenge points)",
       "scoring_average": "Average per member",
       "scoring_total": "Total points",
       "quorum": "Group streak from (%)",
       "quorum_hint": "The cell's streak grows each day at least this share of its members answers.",
-      "notify": "Notify members",
-      "notify_hint": "Push notification when the competition starts and ends.",
-      "submit_create": "Create competition",
-      "submit_update": "Save changes"
+      "notify": "Notify on publishing",
+      "notify_hint": "Push with the image to participating members on publishing, on start and on finish.",
+      "submit_create": "Save draft",
+      "submit_update": "Save changes",
+      "scope_legend": "Who competes?",
+      "scope_cells_hint": "The cells of one church compete with each other.",
+      "scope_churches_hint": "Whole churches compete. System administrators only.",
+      "scope_locked": "Members already applied: who competes and the representatives can't change.",
+      "churches": "Participating churches",
+      "churches_count": "{count} of {total}",
+      "info_legend": "Information",
+      "description": "Description",
+      "description_placeholder": "Tell what the competition is about and how to take part.",
+      "image": "Promotional image",
+      "image_hint": "Shown in the notification and on top of the competition in the app. 1200 × 675 px (16:9), JPG or PNG, up to 2 MB.",
+      "image_alt": "Promotional image of the competition",
+      "image_pick": "Upload image",
+      "image_change": "Change image",
+      "image_file": "{name} · {size} KB",
+      "representatives": "Representatives elected by vote",
+      "representatives_hint": "Members apply, their group votes and only the elected answer the competition questions.",
+      "seats": "Representatives per {group}",
+      "seats_less": "Remove a seat",
+      "seats_more": "Add a seat",
+      "seats_hint": "Each member votes for up to {count} candidates, one vote per person.",
+      "applications_start_on": "Applications from",
+      "applications_end_on": "Applications until",
+      "voting_start_on": "Voting from",
+      "voting_end_on": "Voting until",
+      "rule_own_group": "Each member votes only for candidates of their {group} and can't vote for themselves.",
+      "rule_fewer_than_seats": "With fewer candidates than seats, they are elected without a vote.",
+      "rule_tie": "A tie goes to whoever has more daily challenge points.",
+      "schedule_legend": "Competition",
+      "questions_per_day": "Questions per day",
+      "reps_scoring_note": "Questions belong to the competition: add them or generate them with AI in its detail, after saving. Each group's score is the average of its representatives, so a group with an empty seat isn't at a disadvantage.",
+      "notify_hint_reps": "Push with the image to participating members, plus notices when voting opens and representatives are elected.",
+      "notify_off": "Nobody will be notified; the competition still shows in the app.",
+      "calendar": "Calendar",
+      "push_preview": "How the notification looks",
+      "per_day": "{count} questions per day",
+      "daily_points": "daily challenge points"
     },
     "messages": {
-      "create_success": "Competition created",
+      "create_success": "Competition saved as a draft",
       "create_error": "The competition could not be created",
       "update_success": "Competition updated",
       "update_error": "The competition could not be updated",
       "delete_success": "Competition deleted",
-      "delete_error": "The competition could not be deleted"
+      "delete_error": "The competition could not be deleted",
+      "publish_success": "Competition published",
+      "publish_error": "Couldn't publish or send the notice",
+      "image_success": "Image updated",
+      "image_error": "Couldn't upload the image",
+      "remove_success": "Application removed",
+      "remove_error": "Couldn't remove the application",
+      "question_saved": "Question saved",
+      "question_deleted": "Question deleted",
+      "question_error": "Couldn't save the question"
     },
     "validation": {
       "church_required": "Choose the church",
@@ -546,7 +603,160 @@
       "ends_after_start": "The end must be on or after the start",
       "prize_max": "The prize cannot be longer than 255 characters",
       "quorum_range": "Must be between 1 and 100",
-      "groups_min": "Pick at least 2 cells"
+      "groups_min": "Pick at least 2 cells",
+      "description_max": "The description can't exceed 2000 characters",
+      "churches_min": "Choose at least 2 churches",
+      "stage_dates_required": "Choose the date",
+      "stage_dates_order": "Stages must go in order: applications, voting and competition",
+      "image_type": "The image must be JPG, PNG or WebP",
+      "image_size": "The image can't exceed 2 MB"
+    },
+    "title": "Competitions",
+    "filter_label": "Filter by scope",
+    "filter": {
+      "all": "All",
+      "cells": "Cells",
+      "churches": "Churches"
+    },
+    "scope": {
+      "cells": "Cells",
+      "churches": "Churches"
+    },
+    "unit": {
+      "cells": "cell",
+      "churches": "church"
+    },
+    "stage": {
+      "draft": "Draft",
+      "applications": "Applications",
+      "voting": "Voting",
+      "scheduled": "Scheduled",
+      "active": "Running",
+      "finished": "Finished"
+    },
+    "stage_note": {
+      "draft": "Nobody has been notified",
+      "applications": "{count} days to apply",
+      "voting": "Closes on {date}",
+      "scheduled": "Starts on {date}",
+      "active": "Day {day} of {total}",
+      "finished": "{name} won",
+      "finished_no_winner": "Ended without a winner"
+    },
+    "kpis": {
+      "active": "Running",
+      "electing": "In applications or voting",
+      "seats": "Representatives elected",
+      "questions": "Competition questions",
+      "of": "{done} of {total}",
+      "missing": "{count} missing",
+      "voting_closes": "Voting closes on {date}"
+    },
+    "list": {
+      "sub_churches": "{count} churches",
+      "sub_cells": "{church} · {count} cells",
+      "reps_cells": "{count} per cell",
+      "reps_churches": "{count} per church",
+      "no_reps": "No representatives",
+      "not_started": "Not started yet",
+      "view": "View"
+    },
+    "push": {
+      "app": "IUMEC · now",
+      "title": "New competition: {name}",
+      "intro_churches": "Your church competes with {count} others.",
+      "intro_cells": "Your cell competes with the other cells.",
+      "call_reps": "Apply until {date} to represent it.",
+      "call_points": "Every daily challenge point counts.",
+      "audience_churches": "Goes to the members of the {count} participating churches.",
+      "audience_cells": "Goes to the members of the participating cells."
+    },
+    "detail": {
+      "title": "Competition",
+      "description": "Stages, candidates, questions and standings of the competition.",
+      "units_cells": "{count} cells",
+      "units_churches": "{count} churches",
+      "reps_cells": "{count} representatives per cell",
+      "reps_churches": "{count} representatives per church",
+      "no_reps": "No representatives",
+      "per_day": "{count} questions per day",
+      "published_on": "Published on {date}",
+      "not_published": "Not published",
+      "edit": "Edit",
+      "publish": "Publish",
+      "resend": "Resend notice",
+      "tabs": {
+        "votes": "Candidates and votes",
+        "questions": "Questions",
+        "standings": "Standings"
+      },
+      "stages": {
+        "applications_detail": "{range} · {count} candidates",
+        "active_detail": "{range} · {count} questions per day",
+        "results_detail": "At the end · notifies everyone",
+        "winner": "{name} won",
+        "voting_closes": "{range} · closes on {date}"
+      }
+    },
+    "candidates": {
+      "unit_cells": "Cell",
+      "unit_churches": "Church",
+      "unit_count": "{count} candidates",
+      "voting_notice": "Voting closes on {date}. Members don't see the counts until it closes.",
+      "applications_notice": "Votes are counted once voting opens.",
+      "elected_notice": "Representatives elected. The votes are final.",
+      "kpis": {
+        "candidates": "Candidates",
+        "voters": "Voted",
+        "votes": "Votes",
+        "seats": "Seats"
+      },
+      "columns": {
+        "candidate": "Candidate",
+        "pitch": "Message",
+        "votes": "Votes",
+        "points": "Challenge points",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "status": {
+        "applied": "Applied",
+        "in_seats": "Would be elected",
+        "elected": "Elected",
+        "not_elected": "Not elected",
+        "removed": "Removed"
+      },
+      "points": "{count} pts",
+      "no_pitch": "No message",
+      "empty": "No candidates in this group yet.",
+      "remove": "Remove",
+      "remove_title": "Remove {name}?",
+      "remove_description": "The application is withdrawn and its votes are voided; whoever voted for {name} can vote again.",
+      "remove_hint": "\"Remove\" withdraws an inappropriate application and voids its votes. Today, the top {count} would be elected."
+    },
+    "rounds": {
+      "heading": "Competition questions",
+      "only_reps": "Only the representatives see them.",
+      "progress_missing": "{done} of {total} ready: {count} missing.",
+      "progress_ready": "All {total} questions are ready.",
+      "ai": "Complete with AI",
+      "add_question": "Add question",
+      "add": "Add",
+      "title": "Round {number} · {date}",
+      "ready": "Ready",
+      "missing": "{count} missing",
+      "empty": "No questions",
+      "mix_easy": "{count} easy",
+      "mix_medium": "{count} medium",
+      "mix_hard": "{count} hard",
+      "mix_passage": "{count} passages",
+      "passage": "Complete the passage",
+      "edit_aria": "Edit question",
+      "delete_aria": "Delete question",
+      "add_title": "New question",
+      "edit_title": "Edit question",
+      "round_label": "Round {number}",
+      "save": "Save question"
     }
   },
   "type": {

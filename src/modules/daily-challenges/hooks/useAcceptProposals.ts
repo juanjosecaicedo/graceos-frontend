@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { dailyChallengesApi } from "../api-client/daily-challenges";
+import { groupCompetitionsApi } from "../api-client/group-competitions";
 import { ChallengeProposal, dailyChallengeKeys } from "../types";
 
 export type ProposalState = "pending" | "saving" | "accepted" | "discarded";
@@ -10,9 +11,10 @@ export type ProposalState = "pending" | "saving" | "accepted" | "discarded";
 /**
  * Turns accepted AI proposals into draft questions through the normal create
  * endpoint, so the module's rules (max per day, positions...) still apply.
+ * With a competition, they become questions of its rounds instead.
  * Decisions are keyed by generation, so a new generation starts clean.
  */
-export function useAcceptProposals(proposals: ChallengeProposal[], generationId: string | null) {
+export function useAcceptProposals(proposals: ChallengeProposal[], generationId: string | null, competitionId?: string) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [states, setStates] = useState<Record<string, ProposalState>>({});
@@ -23,7 +25,10 @@ export function useAcceptProposals(proposals: ChallengeProposal[], generationId:
   const save = async (index: number): Promise<boolean> => {
     mark(index, "saving");
     try {
-      await dailyChallengesApi.create({ ...proposals[index], type: proposals[index].type ?? "choice", status: "draft" });
+      const proposal = { ...proposals[index], type: proposals[index].type ?? "choice" };
+      await (competitionId
+        ? groupCompetitionsApi.createQuestion(competitionId, { ...proposal, round_date: proposal.round_date ?? proposal.challenge_date })
+        : dailyChallengesApi.create({ ...proposal, status: "draft" }));
       mark(index, "accepted");
       return true;
     } catch (e) {

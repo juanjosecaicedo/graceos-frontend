@@ -13,10 +13,12 @@ import { AiProposalList } from "./ai-proposal-list";
 interface Props {
   generator: ReturnType<typeof useChallengeAiGenerator>;
   review: ProposalReview;
+  /** Fills the rounds of this competition, starting on its first day. */
+  competition?: { id: string; startsOn: string };
 }
 
 /** Scrollable part of the drawer: prompt, progress and the proposals to review. */
-export function AiGeneratorBody({ generator, review }: Props) {
+export function AiGeneratorBody({ generator, review, competition }: Props) {
   const { t } = useTranslation();
   const { data: session } = useSession();
   const { generation } = generator;
@@ -26,9 +28,12 @@ export function AiGeneratorBody({ generator, review }: Props) {
       <AiPromptForm
         isSystem={Boolean(session?.user?.is_system)}
         isBusy={generator.isBusy}
+        hideScope={Boolean(competition)}
         onSubmit={(input) => {
           generator.reset();
-          generator.start(input);
+          generator.start(competition
+            ? { ...input, church_id: null, competition_id: Number(competition.id), start_date: competition.startsOn }
+            : input);
         }}
       />
 

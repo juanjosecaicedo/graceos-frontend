@@ -20,4 +20,7 @@ export const dailyChallengeKeys = {
   competitions: () => ["daily-challenges", "competitions"] as const,
   competitionList: (filters: GroupCompetitionFilters) => ["daily-challenges", "competitions", "list", filters] as const,
   competition: (id: string | number) => ["daily-challenges", "competitions", "detail", id] as const,
+  competitionCandidates: (id: string | number, unitId?: number | null) =>
+    ["daily-challenges", "competitions", "detail", id, "candidates", unitId ?? null] as const,
+  competitionRounds: (id: string | number) => ["daily-challenges", "competitions", "detail", id, "rounds"] as const,
 };

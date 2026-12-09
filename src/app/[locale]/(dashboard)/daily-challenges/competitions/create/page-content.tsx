@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import { CompetitionForm } from "@/modules/daily-challenges/components/competitions/competition-form";
+import { groupCompetitionsApi } from "@/modules/daily-challenges/api-client/group-competitions";
 import { useGroupCompetitionMutations } from "@/modules/daily-challenges/hooks/useGroupCompetitionMutations";
 import { LayoutPage } from "../../../layoutPage";
 
@@ -35,9 +36,11 @@ export default function CreateCompetitionPageContent() {
         key={round}
         isPending={create.isPending}
         onCancel={back}
-        onSubmit={async (data) => {
-          await create.mutateAsync(data);
-          back();
+        onSubmit={async (data, image) => {
+          const { data: created } = await create.mutateAsync(data);
+          if (image) await groupCompetitionsApi.uploadImage(created.id, image).catch(() => undefined);
+          setRound((n) => n + 1);
+          router.push(`/${locale}/daily-challenges/competitions/${created.id}`);
         }}
       />
     </LayoutPage>

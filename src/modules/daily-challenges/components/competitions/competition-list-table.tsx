@@ -1,68 +1,67 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil } from "lucide-react";
-import { PermissionGuard } from "@/components/auth/permission-guard";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useTranslation } from "@/context/i18n-context";
-import { PERMISSIONS } from "@/lib/permissions";
-import { cn } from "cn";
 import { GroupCompetitionResource } from "../../types";
-import { CompetitionDeleteButton } from "./competition-delete-button";
-import { CompetitionStatusBadge } from "./competition-status-badge";
+import { formatDay, stageNote, unitsCount } from "./competition-dates";
+import { CompetitionStageBadge } from "./competition-stage-badge";
+import { CompetitionThumb } from "./competition-thumb";
 
-const COLUMNS = ["name", "church", "period", "groups", "leader", "status", "actions"] as const;
+const COLUMNS = ["name", "scope", "stage", "period", "representatives", "leader", "actions"] as const;
 
-interface Props {
-  competitions: GroupCompetitionResource[];
-  selectedId?: string;
-  onSelect: (id: string) => void;
-}
-
-/** Every competition; choosing one shows its table of cells below. */
-export function CompetitionListTable({ competitions, selectedId, onSelect }: Props) {
+/** Every competition with its scope, stage, dates and who leads; "Ver" opens its detail. */
+export function CompetitionListTable({ competitions }: { competitions: GroupCompetitionResource[] }) {
   const { t, locale } = useTranslation();
-  const date = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  const k = (key: string, params?: Record<string, string | number>) => t(`daily_challenges.competitions.${key}`, params);
 
   return (
     <Card className="overflow-x-auto py-0">
-      <Table className="min-w-[860px]">
+      <Table className="min-w-[960px]">
         <TableHeader>
-          <TableRow>
-            {COLUMNS.map((c) => <TableHead key={c}>{t(`daily_challenges.competitions.columns.${c}`)}</TableHead>)}
-          </TableRow>
+          <TableRow>{COLUMNS.map((c) => <TableHead key={c}>{k(`columns.${c}`)}</TableHead>)}</TableRow>
         </TableHeader>
         <TableBody>
-          {competitions.map(({ id, attributes: c }) => (
-            <TableRow key={id} className={cn(id === selectedId && "bg-muted/50")}>
-              <TableCell>
-                <button type="button" className="font-medium underline-offset-4 hover:underline" onClick={() => onSelect(id)}>
-                  {c.name}
-                </button>
-              </TableCell>
-              <TableCell>{c.church_name}</TableCell>
-              <TableCell>{`${date(c.starts_on)} – ${date(c.ends_on)}`}</TableCell>
-              <TableCell className="tabular-nums">{c.groups_count ?? "—"}</TableCell>
-              <TableCell>{c.winner_name ?? (c.leader ? `${c.leader.name} · ${c.leader.score}` : "—")}</TableCell>
-              <TableCell><CompetitionStatusBadge status={c.status} /></TableCell>
-              <TableCell>
-                <div className="flex gap-1">
-                  <PermissionGuard permissions={[PERMISSIONS.DAILY_CHALLENGES.EDIT]}>
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link href={`/${locale}/daily-challenges/competitions/${id}/edit`} aria-label={t("daily_challenges.competitions.edit_aria", { name: c.name })}>
-                        <Pencil />
-                      </Link>
-                    </Button>
-                  </PermissionGuard>
-                  <PermissionGuard permissions={[PERMISSIONS.DAILY_CHALLENGES.DELETE]}>
-                    <CompetitionDeleteButton id={id} name={c.name} />
-                  </PermissionGuard>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
+          {competitions.map(({ id, attributes: c }) => {
+            const [note, params] = stageNote(c, locale);
+            const sub = c.scope === "churches"
+              ? k("list.sub_churches", { count: unitsCount(c) })
+              : k("list.sub_cells", { church: c.church_name ?? "—", count: unitsCount(c) });
+            return (
+              <TableRow key={id}>
+                <TableCell>
+                  <Link href={`/${locale}/daily-challenges/competitions/${id}`} className="flex items-center gap-3">
+                    <CompetitionThumb name={c.name} url={c.image_url} />
+                    <span className="flex flex-col">
+                      <span className="font-medium">{c.name}</span>
+                      <span className="text-xs text-muted-foreground">{sub}</span>
+                    </span>
+                  </Link>
+                </TableCell>
+                <TableCell>{k(`scope.${c.scope}`)}</TableCell>
+                <TableCell>
+                  <div className="flex flex-col items-start gap-1">
+                    <CompetitionStageBadge stage={c.stage} />
+                    <span className="text-xs text-muted-foreground">{k(`stage_note.${note}`, params)}</span>
+                  </div>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{`${formatDay(c.starts_on, locale)} – ${formatDay(c.ends_on, locale)}`}</TableCell>
+                <TableCell>
+                  {c.has_representatives ? k(`list.reps_${c.scope}`, { count: c.seats }) : k("list.no_reps")}
+                </TableCell>
+                <TableCell>
+                  {c.winner_name ?? (c.leader ? `${c.leader.name} · ${c.leader.score}` : c.stage === "draft" ? "—" : k("list.not_started"))}
+                </TableCell>
+                <TableCell>
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`/${locale}/daily-challenges/competitions/${id}`}>{k("list.view")}</Link>
+                  </Button>
+                </TableCell>
+              </TableRow>
+            );
+          })}
         </TableBody>
       </Table>
     </Card>

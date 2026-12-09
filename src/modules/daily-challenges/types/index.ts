@@ -5,3 +5,4 @@ export * from "./daily-challenge-keys";
 export * from "./ai";
 export * from "./game";
 export * from "./competitions";
+export * from "./competition-detail";
