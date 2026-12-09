@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useTranslation } from "@/context/i18n-context";
+import { AccuracyIndicator } from "./accuracy-indicator";
 import { useDailyChallengeLeaderboard } from "../../hooks/useDailyChallengesQueries";
 import { LeaderboardPeriod } from "../../types";
 
@@ -44,6 +45,7 @@ export function ChallengeLeaderboard({ churchId }: { churchId?: number }) {
                   <TableHead>{t("daily_challenges.leaderboard.member")}</TableHead>
                   <TableHead>{t("daily_challenges.leaderboard.points")}</TableHead>
                   <TableHead>{t("daily_challenges.leaderboard.correct")}</TableHead>
+                  <TableHead>{t("daily_challenges.leaderboard.accuracy")}</TableHead>
                   <TableHead>{t("daily_challenges.leaderboard.streak")}</TableHead>
                   <TableHead className="pr-6">{t("daily_challenges.leaderboard.visibility")}</TableHead>
                 </TableRow>
@@ -55,6 +57,9 @@ export function ChallengeLeaderboard({ churchId }: { churchId?: number }) {
                     <TableCell>{row.full_name}</TableCell>
                     <TableCell className="font-semibold tabular-nums">{row.points}</TableCell>
                     <TableCell className="tabular-nums">{row.correct_count}/{row.answered_count}</TableCell>
+                    <TableCell>
+                      <AccuracyIndicator correctCount={row.correct_count} answeredCount={row.answered_count} />
+                    </TableCell>
                     <TableCell className="tabular-nums">{t("daily_challenges.leaderboard.streak_days", { count: row.current_streak })}</TableCell>
                     <TableCell className="pr-6">
                       <Badge variant={row.visible ? "secondary" : "outline"}>
