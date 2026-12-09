@@ -55,7 +55,7 @@ export interface LeaguesResponse {
   };
 }
 
-export type BadgeKey = "streak" | "correct" | "perfect" | "books" | "early" | "missions" | "league" | "champion" | "cell" | "memorizer";
+export type BadgeKey = "streak" | "correct" | "perfect" | "books" | "early" | "missions" | "league" | "champion" | "cell" | "memorizer" | "friends";
 
 export interface ChallengeBadge {
   badge: BadgeKey;

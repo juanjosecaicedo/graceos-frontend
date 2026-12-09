@@ -6,3 +6,4 @@ export * from "./ai";
 export * from "./game";
 export * from "./competitions";
 export * from "./competition-detail";
+export * from "./friends";

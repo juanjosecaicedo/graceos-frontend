@@ -40,7 +40,8 @@
     "missions": "Misiones",
     "leagues": "Ligas",
     "badges": "Insignias",
-    "groups": "Competencias"
+    "groups": "Competencias",
+    "friends": "Amigos"
   },
   "scope": {
     "global": "Global",
@@ -762,5 +763,110 @@
   "type": {
     "choice": "Opción múltiple",
     "passage": "Completar pasaje"
+  },
+  "friends": {
+    "title": "Retos entre amigos",
+    "description": "Competencias que crean los propios miembros con las preguntas del reto diario. Aquí decides las reglas y puedes intervenir si algo no está bien.",
+    "list_title": "Retos",
+    "filter_label": "Filtrar por estado",
+    "empty": "No hay retos en este estado.",
+    "filter": {
+      "all": "Todos",
+      "active": "En curso",
+      "lobby": "Armando equipos",
+      "pending": "Por aprobar",
+      "finished": "Terminados",
+      "cancelled": "Cancelados"
+    },
+    "stage": {
+      "pending": "Por aprobar",
+      "lobby": "Armando equipos",
+      "active": "En curso",
+      "finished": "Terminó",
+      "cancelled": "Cancelado"
+    },
+    "format": {
+      "teams": "Equipos",
+      "solo": "Todos contra todos"
+    },
+    "scope": {
+      "church": "Su iglesia",
+      "network": "Toda la red"
+    },
+    "columns": {
+      "name": "Reto",
+      "format": "Formato",
+      "scope": "Alcance",
+      "players": "Participantes",
+      "dates": "Fechas",
+      "stage": "Estado",
+      "actions": "Acciones"
+    },
+    "created_by": "Creó {name} · {church}",
+    "players_teams": "{teams} equipos · {count} personas",
+    "players_solo": "{count} personas",
+    "invited": "{count} invitaciones sin responder",
+    "winner": "Ganó {name}",
+    "approve": "Aprobar",
+    "cancel": "Cancelar",
+    "cancel_title": "¿Cancelar «{name}»?",
+    "cancel_description": "El reto no se jugará y les avisamos a sus participantes. No se puede deshacer.",
+    "kpis": {
+      "running": "Retos en curso",
+      "running_hint": "{teams} de equipos · {solo} todos contra todos",
+      "players": "Miembros jugando",
+      "players_hint": "{percent} % de los miembros activos",
+      "forming": "Armando equipos",
+      "forming_hint": "{count} invitaciones sin responder",
+      "approval_hint": "{count} por aprobar",
+      "nudges": "Empujones esta semana",
+      "nudges_hint": "{percent} % terminaron en respuesta"
+    },
+    "rules": {
+      "title": "Reglas",
+      "enabled": "Permitir retos entre amigos",
+      "enabled_hint": "Si lo apagas, los retos en curso terminan normalmente; no se pueden crear nuevos.",
+      "network": "Permitir retos con toda la red",
+      "network_hint": "Los miembros pueden buscar e invitar a personas de otras iglesias.",
+      "approval": "Aprobar antes de enviar invitaciones",
+      "approval_hint": "Apagado: los retos arrancan solos.",
+      "max_created": "Retos activos que crea cada miembro",
+      "max_joined": "Retos en los que participa a la vez",
+      "min_days": "Duración mínima (días)",
+      "max_days": "Duración máxima (días)",
+      "team_max": "Personas por equipo (máx.)",
+      "bonus": "Bono por equipo completo",
+      "save": "Guardar reglas"
+    },
+    "reports": {
+      "title": "Reportes",
+      "pending": "{count} por revisar",
+      "empty": "No hay nombres reportados.",
+      "target_challenge": "Nombre de reto reportado",
+      "target_team": "Nombre de equipo reportado",
+      "in_challenge": "«{name}» en {challenge}",
+      "by": "Reportó {name}",
+      "rename": "Cambiar nombre",
+      "rename_title": "Cambiar el nombre",
+      "rename_description": "El nombre actual es «{name}». Escribe uno nuevo; los participantes lo verán al instante.",
+      "new_name": "Nombre nuevo",
+      "cancel": "Cancelar reto",
+      "cancel_title": "¿Cancelar el reto reportado?",
+      "cancel_description": "El reto no se jugará y les avisamos a sus participantes.",
+      "dismiss": "Descartar"
+    },
+    "messages": {
+      "approved": "Reto aprobado: enviamos las invitaciones",
+      "cancelled": "Reto cancelado",
+      "resolved": "Reporte resuelto",
+      "error": "No se pudo completar la acción"
+    },
+    "validation": {
+      "number": "Escribe un número entero",
+      "range": "Debe estar entre {min} y {max}",
+      "days_order": "La duración máxima no puede ser menor que la mínima",
+      "name_min": "Escribe al menos 2 caracteres",
+      "name_max": "Máximo {max} caracteres"
+    }
   }
 }

@@ -82,4 +82,13 @@ export interface DailyChallengeConfiguration extends Record<string, unknown> {
   daily_challenge_groups_enabled: boolean;
   daily_challenge_group_quorum: number;
   daily_challenge_group_scoring: "average" | "total";
+  daily_challenge_friends_enabled: boolean;
+  daily_challenge_friends_network: boolean;
+  daily_challenge_friends_approval: boolean;
+  daily_challenge_friends_max_created: number;
+  daily_challenge_friends_max_joined: number;
+  daily_challenge_friends_min_days: number;
+  daily_challenge_friends_max_days: number;
+  daily_challenge_friends_team_max: number;
+  daily_challenge_friends_bonus: number;
 }
