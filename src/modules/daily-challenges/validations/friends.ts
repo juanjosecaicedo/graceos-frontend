@@ -13,7 +13,6 @@ export const createFriendRulesSchema = (t: TFn) =>
   z
     .object({
       daily_challenge_friends_enabled: z.boolean(),
-      daily_challenge_friends_network: z.boolean(),
       daily_challenge_friends_approval: z.boolean(),
       daily_challenge_friends_max_created: int(t, 1, 10),
       daily_challenge_friends_max_joined: int(t, 1, 20),

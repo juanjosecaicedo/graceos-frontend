@@ -10,6 +10,7 @@ Los cambios se guardan con *Guardar* y se pueden descartar antes con *Descartar*
 |---|---|---|---|
 | Módulo habilitado | `daily_challenge_enabled` | Sí | Muestra el reto diario en la app de los miembros. |
 | Mostrar ranking a los miembros | `daily_challenge_ranking_visible` | Sí | Si está apagado, el ranking solo se ve en el panel. |
+| Competir con toda la red | `daily_challenge_network_enabled` | No | Los miembros ven y compiten con miembros de otras iglesias en el ranking, las ligas y los retos entre amigos. Ver [Toda la red](#toda-la-red). |
 | Recordatorios push | `daily_challenge_reminders_enabled` | Sí | Avisa a quien no ha respondido y a quien está por perder su racha. |
 | Preguntas máximas por día | `daily_challenge_max_per_day` | 1 | Cuántas preguntas se pueden programar en un mismo día. |
 | Recordatorio diario | `daily_challenge_reminder_time` | 07:00 | Hora del aviso a quien aún no responde. |
@@ -63,11 +64,10 @@ Interruptor `daily_challenge_missions_enabled`. El catálogo se administra en la
 
 ## Ligas semanales
 
-Interruptor `daily_challenge_leagues_enabled`. Más detalle en [Ligas](misiones-ligas-insignias.md#ligas).
+Interruptor `daily_challenge_leagues_enabled`. Con quién compite cada miembro lo decide [Toda la red](#toda-la-red). Más detalle en [Ligas](misiones-ligas-insignias.md#ligas).
 
 | Opción | Clave | Por defecto | Qué hace |
 |---|---|---|---|
-| Alcance | `daily_challenge_league_scope` | `church` | Con quién compite cada miembro: su iglesia o todas las iglesias. |
 | Miembros por grupo | `daily_challenge_league_group_size` | 30 | Máximo por grupo. |
 | Suben | `daily_challenge_league_promote` | 7 | Primeros puestos de cada grupo que suben de división. |
 | Bajan | `daily_challenge_league_demote` | 5 | Últimos puestos que bajan. |
@@ -89,7 +89,6 @@ Estas reglas se editan en la pestaña *Amigos* del módulo, no en Configuración
 | Clave | Por defecto |
 |---|---|
 | `daily_challenge_friends_enabled` | Sí |
-| `daily_challenge_friends_network` | Sí |
 | `daily_challenge_friends_approval` | No |
 | `daily_challenge_friends_max_created` | 2 |
 | `daily_challenge_friends_max_joined` | 5 |
@@ -99,9 +98,30 @@ Estas reglas se editan en la pestaña *Amigos* del módulo, no en Configuración
 | `daily_challenge_friends_solo_max` | 20 (no se edita desde el panel) |
 | `daily_challenge_friends_bonus` | 3 |
 
+## Toda la red
+
+Con **Competir con toda la red** encendido, los miembros de todas las iglesias que participan juegan juntos:
+
+| Dónde | Red apagada | Red encendida |
+|---|---|---|
+| Ranking de la app | Solo su iglesia. | Un único ranking con los miembros de todas las iglesias de la red; cada fila muestra su iglesia. |
+| Ligas | Grupos de su iglesia. | Grupos con miembros de toda la red. |
+| Retos entre amigos | Solo pueden invitar a miembros de su iglesia. | Pueden crear retos de *toda la red* e invitar a miembros de cualquier iglesia de la red. |
+
+Una iglesia participa en la red si tiene el reto diario activo y no se dejó fuera en [Reto diario por iglesia](#reto-diario-por-iglesia). Si queda fuera, sus miembros siguen jugando, pero solo entre ellos.
+
+Notas:
+
+- El cambio en las ligas aplica desde la semana siguiente: quien ya está en un grupo esta semana termina la semana ahí.
+- Los retos entre amigos de toda la red que ya existen siguen su curso aunque se apague la red; no se pueden crear nuevos.
+- Este interruptor reemplaza a los ajustes anteriores *Alcance* de las ligas y *Permitir retos con toda la red* de los retos entre amigos. Al actualizar, la red queda encendida solo si las ligas estaban entre todas las iglesias.
+- Las competencias entre iglesias no dependen de este interruptor.
+
 ## Reto diario por iglesia
 
-Al final de la página, una lista con buscador permite apagar el reto para una iglesia: sus miembros dejan de verlo en la app. Lo puede cambiar quien edita la configuración o quien tiene `edit_churches` sobre esa iglesia.
+Al final de la página, una lista con buscador permite apagar el reto para una iglesia: sus miembros dejan de verlo en la app. Con la red encendida, cada iglesia tiene además el interruptor **En la red**: si se apaga, sus miembros juegan solo entre ellos y no aparecen en el ranking, las ligas ni las búsquedas de la red.
+
+Lo puede cambiar quien edita la configuración o quien tiene `edit_churches` sobre esa iglesia.
 
 ## Insignias
 

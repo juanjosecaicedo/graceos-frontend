@@ -87,7 +87,7 @@ export function DailyChallengeSettingsTab() {
           </CardContent>
         </Card>
       </form>
-      <ChallengeChurchToggleCard />
+      <ChallengeChurchToggleCard networkOn={settings.daily_challenge_network_enabled} />
     </div>
   );
 }

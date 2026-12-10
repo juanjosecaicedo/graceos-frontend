@@ -13,11 +13,13 @@ interface Props {
   onChange: <K extends keyof DailyChallengeConfiguration>(key: K, value: DailyChallengeConfiguration[K]) => void;
 }
 
-type BoolKey = "daily_challenge_enabled" | "daily_challenge_ranking_visible" | "daily_challenge_reminders_enabled";
+type BoolKey = "daily_challenge_enabled" | "daily_challenge_ranking_visible" | "daily_challenge_network_enabled" | "daily_challenge_reminders_enabled";
 
 export function ChallengeGeneralSettings({ values, onChange }: Props) {
   const { t } = useTranslation();
-  const switches: BoolKey[] = ["daily_challenge_enabled", "daily_challenge_ranking_visible", "daily_challenge_reminders_enabled"];
+  const switches: BoolKey[] = [
+    "daily_challenge_enabled", "daily_challenge_ranking_visible", "daily_challenge_network_enabled", "daily_challenge_reminders_enabled",
+  ];
 
   return (
     <div className="flex flex-col gap-3">

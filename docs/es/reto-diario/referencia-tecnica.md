@@ -52,7 +52,7 @@ Todas las Route Handlers están en `src/app/api/` y reenvían a `/v1/…` de Lar
 | `daily-challenges/friend-challenges/[id]/approve` | POST | `…/friend-challenges/{id}/approve` | edit |
 | `daily-challenges/friend-challenges/[id]/cancel` | POST | `…/friend-challenges/{id}/cancel` | edit |
 | `daily-challenges/friend-challenge-reports[/[id]]` | GET, PATCH | `daily-challenges/friend-challenge-reports[/{report}]` | view / edit |
-| `churches/[id]/daily-challenge` | PATCH | `churches/{id}/daily-challenge` | configuración o `edit_churches` |
+| `churches/[id]/daily-challenge` | PATCH | `churches/{id}/daily-challenge` (`daily_challenge_enabled` y/o `daily_challenge_network`) | configuración o `edit_churches` |
 
 Otras dependencias:
 

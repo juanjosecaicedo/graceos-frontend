@@ -33,7 +33,7 @@ Pestaña *Ligas* (necesita `view_daily_challenge_stats`). Cada semana, de lunes 
 
 - Seis divisiones, por defecto *Semilla, Brote, Espiga, Olivo, Cedro, Corona*.
 - Al cerrar la semana, los primeros de cada grupo **suben** de división (por defecto 7) y los últimos **bajan** (por defecto 5).
-- El alcance puede ser **por iglesia** o **entre todas las iglesias**.
+- Con [Competir con toda la red](configuracion.md#toda-la-red) apagado, los grupos son de una sola iglesia; encendido, mezclan miembros de las iglesias de la red. Las iglesias que quedaron fuera de la red mantienen sus propios grupos.
 
 En la pestaña:
 
