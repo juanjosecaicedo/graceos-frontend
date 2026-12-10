@@ -14,6 +14,7 @@ import {
 } from "../validations"
 import { settingsKeys } from "../types/settings-keys"
 import { useSaveSettings } from "./useSaveSettings"
+import { mergeSettingValues } from "../utils/merge-setting-values"
 
 export function useMembershipSettings() {
   const { t } = useTranslation()
@@ -33,7 +34,7 @@ export function useMembershipSettings() {
 
   useEffect(() => {
     if (!data) return
-    form.reset({ ...MEMBERSHIP_DEFAULT_VALUES, ...data })
+    form.reset(mergeSettingValues(MEMBERSHIP_DEFAULT_VALUES, data))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
 

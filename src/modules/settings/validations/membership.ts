@@ -7,7 +7,7 @@ export const MEMBERSHIP_SETTINGS_KEYS = [
 export const membershipSchema = (t: (key: string) => string) => z.object({
   'membership_auto_approve': z.boolean(),
   'membership_require_baptism': z.boolean(),
-  'membership_min_age': z.number().min(0, t("settings.validation.min_age")).max(100, t("settings.validation.max_age")),
+  'membership_min_age': z.number({ message: t("settings.validation.number_required") }).min(0, t("settings.validation.min_age")).max(100, t("settings.validation.max_age")),
 })
 
 export type MembershipFormData = z.infer<ReturnType<typeof membershipSchema>>

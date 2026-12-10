@@ -9,6 +9,7 @@ import { useTranslation } from "@/context/i18n-context"
 import { SECURITY_DEFAULT_VALUES, SECURITY_SETTINGS_KEYS, SecurityFormData, securitySchema } from "../validations"
 import { settingsKeys } from "../types/settings-keys"
 import { useSaveSettings } from "./useSaveSettings"
+import { mergeSettingValues } from "../utils/merge-setting-values"
 
 export function useSecuritySettings() {
   const { t } = useTranslation()
@@ -28,14 +29,7 @@ export function useSecuritySettings() {
 
   useEffect(() => {
     if (!data) return
-    // Laravel devuelve null para claves sin valor (ganan los valores por defecto)
-    // y los números como texto («30»), así que se convierten.
-    const loaded = Object.fromEntries(
-      Object.entries(data as Record<string, unknown>)
-        .filter(([, value]) => value !== null)
-        .map(([key, value]) => [key, typeof value === "string" && value.trim() !== "" && !Number.isNaN(Number(value)) ? Number(value) : value]),
-    )
-    form.reset({ ...SECURITY_DEFAULT_VALUES, ...loaded })
+    form.reset(mergeSettingValues(SECURITY_DEFAULT_VALUES, data))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
 
