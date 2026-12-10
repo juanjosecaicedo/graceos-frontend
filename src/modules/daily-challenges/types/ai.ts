@@ -4,13 +4,16 @@ import { DailyChallengeOptionPayload } from "./payloads";
 
 export type ChallengeAiDifficulty = DailyChallengeDifficulty | "mixed";
 
+/** What the AI writes: one type of question, or both. */
+export type ChallengeAiType = DailyChallengeType | "mixed";
+
 export interface ChallengeAiInput {
   church_id: number | null;
   topic: string;
   count: number;
   difficulty: ChallengeAiDifficulty;
-  /** Multiple-choice questions or passages to complete. */
-  type: DailyChallengeType;
+  /** Multiple-choice questions, passages to complete, or `mixed`: half of each, alternating day by day. */
+  type: ChallengeAiType;
   start_date: string;
   /** Fill the rounds of this competition instead of the daily challenge. */
   competition_id?: number;

@@ -7,9 +7,9 @@ import { InputGroupButton } from "@/components/ui/input-group";
 import { useTranslation } from "@/context/i18n-context";
 import { ChallengeAiFormValues } from "../../validations/ai";
 
-const TYPES = ["choice", "passage"] as const;
+const TYPES = ["choice", "passage", "mixed"] as const;
 
-/** Multiple-choice questions or passages to complete. */
+/** Multiple-choice questions, passages to complete, or both alternating day by day. */
 export function AiPromptType({ form }: { form: UseFormReturn<ChallengeAiFormValues> }) {
   const { t } = useTranslation();
 

@@ -764,7 +764,8 @@
   },
   "type": {
     "choice": "Opción múltiple",
-    "passage": "Completar pasaje"
+    "passage": "Completar pasaje",
+    "mixed": "Ambos"
   },
   "friends": {
     "title": "Retos entre amigos",

@@ -9,7 +9,7 @@ Necesita el permiso `create_daily_challenges` y que la IA esté configurada en *
 | Campo | Notas |
 |---|---|
 | Tema | De 3 a 500 caracteres. Hay temas sugeridos (milagros de Jesús, reyes de Israel, parábolas, mujeres de la Biblia, Hechos, Salmos y Proverbios). Cuanto más concreto, mejores preguntas. |
-| Tipo | Opción múltiple o completar pasaje. |
+| Tipo | Opción múltiple, completar pasaje o **ambos**: mitad y mitad, alternados día a día (si la cantidad es impar, la de más es de opción múltiple). |
 | Ámbito | Global (solo usuarios del sistema) o una iglesia. |
 | Cantidad | De 1 a 10 preguntas. |
 | Dificultad | Fácil, media, difícil o mixta. |
