@@ -8,6 +8,7 @@ import { SettingApi } from "@/lib/setting-api"
 import { NOTIFICATIONS_DEFAULT_VALUES, NOTIFICATIONS_SETTINGS_KEYS, NotificationsFormData, notificationsSchema } from "../validations"
 import { settingsKeys } from "../types/settings-keys"
 import { useSaveSettings } from "./useSaveSettings"
+import { mergeSettingValues } from "../utils/merge-setting-values"
 
 export function useNotificationSettings() {
   const form = useForm<NotificationsFormData>({
@@ -25,9 +26,7 @@ export function useNotificationSettings() {
 
   useEffect(() => {
     if (!data) return
-    // Laravel devuelve null para claves sin valor; ganan los valores por defecto.
-    const loaded = Object.fromEntries(Object.entries(data).filter(([, value]) => value !== null))
-    form.reset({ ...NOTIFICATIONS_DEFAULT_VALUES, ...loaded })
+    form.reset(mergeSettingValues(NOTIFICATIONS_DEFAULT_VALUES, data))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
 
