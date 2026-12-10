@@ -8,6 +8,7 @@ Pestaña *Ranking* de `/daily-challenges`. Muestra los 50 primeros miembros de l
 
 - **Período**: semana, mes o histórico.
 - **Columnas**: miembro, puntos, aciertos, precisión (porcentaje de aciertos; *Sin respuestas* si no respondió), racha actual y si aparece en el ranking de la app.
+- En la app, el miembro ve el ranking de su iglesia o, con [Competir con toda la red](configuracion.md#toda-la-red) encendido, uno de toda la red con la iglesia de cada miembro. En el panel el ranking es siempre el de las iglesias del usuario.
 - Los miembros pueden ocultarse del ranking desde la app. En el panel se siguen viendo, con la marca *Oculto*.
 - Si *Mostrar ranking a los miembros* está apagado en la configuración, un aviso recuerda que el ranking solo se ve en el panel.
 

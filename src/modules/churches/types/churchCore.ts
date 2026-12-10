@@ -30,6 +30,7 @@ export interface ChurchAttributes {
   status: "active" | "development" | "inactive" | "closed";
   daily_verse_enabled?: boolean;
   daily_challenge_enabled?: boolean;
+  daily_challenge_network?: boolean;
   latitude: string | null;
   longitude: string | null;
   color: string | null;

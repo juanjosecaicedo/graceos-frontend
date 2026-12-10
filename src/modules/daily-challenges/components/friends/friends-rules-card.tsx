@@ -11,7 +11,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { useDailyChallengeSettings } from "../../hooks/useDailyChallengeSettings";
 import { FriendRulesValues, createFriendRulesSchema } from "../../validations/friends";
 
-const SWITCHES = ["enabled", "network", "approval"] as const;
+const SWITCHES = ["enabled", "approval"] as const;
 const LIMITS = ["max_created", "max_joined", "min_days", "max_days", "team_max", "bonus"] as const;
 const key = (name: string) => `daily_challenge_friends_${name}` as keyof FriendRulesValues;
 

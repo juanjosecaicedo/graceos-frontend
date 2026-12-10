@@ -5,7 +5,7 @@ Retos que crean los propios **miembros** desde la app IUMEC, con las mismas preg
 ## Cómo funcionan en la app
 
 1. **Crear.** Un miembro elige nombre, portada, formato, quién puede jugar y fechas. El reto empieza como pronto al día siguiente y dura entre la duración mínima y la máxima configuradas.
-2. **Invitar.** Busca a cualquier miembro de su iglesia o, si el reto es de toda la red, de cualquier iglesia (solo aparece el nombre, la inicial del apellido y la iglesia; quien se ocultó del ranking no sale en la búsqueda). Las invitaciones llegan por **push y email**.
+2. **Invitar.** Busca a cualquier miembro de su iglesia o, si el reto es de toda la red, de cualquier iglesia de la red (solo aparece el nombre, la inicial del apellido y la iglesia; quien se ocultó del ranking no sale en la búsqueda). Las invitaciones llegan por **push y email**.
 3. **Armar equipos.** Hasta el día de inicio, los invitados aceptan o rechazan. Un capitán rival que acepta nombra su equipo e invita a los suyos.
 4. **Arranque automático.** El día de inicio se cierran los equipos y empieza el conteo.
 5. **Jugar.** Cada día cuenta lo que cada persona suma en el reto diario. Los compañeros se pueden dar un **empujón** (push) si alguien no ha respondido.
@@ -60,7 +60,6 @@ Cada fila muestra portada y nombre, quién lo creó y su iglesia, formato, alcan
 | Opción | Clave | Por defecto | Qué hace |
 |---|---|---|---|
 | Permitir retos entre amigos | `daily_challenge_friends_enabled` | Sí | Si se apaga, los retos en curso terminan normalmente, pero no se pueden crear nuevos. |
-| Permitir retos con toda la red | `daily_challenge_friends_network` | Sí | Los miembros pueden buscar e invitar a personas de otras iglesias. |
 | Aprobar antes de enviar invitaciones | `daily_challenge_friends_approval` | No | Apagado, los retos arrancan solos. |
 | Retos activos que crea cada miembro | `daily_challenge_friends_max_created` | 2 | |
 | Retos en los que participa a la vez | `daily_challenge_friends_max_joined` | 5 | |
@@ -68,6 +67,8 @@ Cada fila muestra portada y nombre, quién lo creó y su iglesia, formato, alcan
 | Duración máxima (días) | `daily_challenge_friends_max_days` | 30 | No puede ser menor que la mínima. |
 | Personas por equipo (máx.) | `daily_challenge_friends_team_max` | 8 | |
 | Bono por equipo completo | `daily_challenge_friends_bonus` | 3 | Puntos para el equipo cada día que responden todos. |
+
+Los retos de toda la red dependen de [Competir con toda la red](configuracion.md#toda-la-red): solo los crean e integran miembros de iglesias que están en la red.
 
 El máximo de jugadores en todos contra todos (`daily_challenge_friends_solo_max`, 20) no se edita desde el panel.
 

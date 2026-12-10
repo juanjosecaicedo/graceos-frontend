@@ -5,13 +5,16 @@ import { Building2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { useTranslation } from "@/context/i18n-context";
 import { useChurches } from "@/modules/churches/hooks/useChurchesQueries";
 import { useToggleChurchDailyChallenge } from "../../hooks/useToggleChurchDailyChallenge";
+import { ChallengeChurchRow } from "./challenge-church-row";
 
-/** Each church can switch the daily challenge off for its own members. */
-export function ChallengeChurchToggleCard() {
+/**
+ * Each church can switch the daily challenge off for its own members and, with
+ * the network on, stay out of it (its members then play only among themselves).
+ */
+export function ChallengeChurchToggleCard({ networkOn }: { networkOn: boolean }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -34,7 +37,9 @@ export function ChallengeChurchToggleCard() {
           <Building2 className="size-4" aria-hidden="true" />
           {t("daily_challenges.settings.churches_title")}
         </CardTitle>
-        <CardDescription>{t("daily_challenges.settings.churches_description")}</CardDescription>
+        <CardDescription>
+          {t(networkOn ? "daily_challenges.settings.churches_description_network" : "daily_challenges.settings.churches_description")}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div className="relative">
@@ -46,22 +51,15 @@ export function ChallengeChurchToggleCard() {
           />
         </div>
         {isLoading && <p className="text-sm text-muted-foreground">{t("common.loading")}</p>}
-        {churches.map((church) => {
-          const enabled = church.attributes.daily_challenge_enabled ?? true;
-          return (
-            <div key={church.id} className="flex items-center justify-between rounded-lg border px-3 py-2.5">
-              <div>
-                <p className="text-sm font-medium">{church.attributes.name}</p>
-                <p className="text-xs text-muted-foreground">{church.attributes.city}</p>
-              </div>
-              <Switch
-                checked={enabled} disabled={toggle.isPending}
-                aria-label={t("daily_challenges.settings.church_toggle", { church: church.attributes.name })}
-                onCheckedChange={(checked) => toggle.mutate({ churchId: church.id, enabled: checked })}
-              />
-            </div>
-          );
-        })}
+        {churches.map((church) => (
+          <ChallengeChurchRow
+            key={church.id} name={church.attributes.name} city={church.attributes.city}
+            enabled={church.attributes.daily_challenge_enabled ?? true}
+            network={church.attributes.daily_challenge_network ?? true}
+            networkOn={networkOn} busy={toggle.isPending}
+            onToggle={(field, value) => toggle.mutate({ churchId: church.id, field, value })}
+          />
+        ))}
         {meta && meta.last_page > 1 && (
           <div className="flex items-center justify-end gap-2">
             <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>

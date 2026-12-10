@@ -53,6 +53,7 @@ export interface DailyChallengeConfiguration extends Record<string, unknown> {
   daily_challenge_enabled: boolean;
   daily_challenge_max_per_day: number;
   daily_challenge_ranking_visible: boolean;
+  daily_challenge_network_enabled: boolean;
   daily_challenge_past_mode: "practice" | "hidden";
   daily_challenge_reminders_enabled: boolean;
   daily_challenge_reminder_time: string;
@@ -74,7 +75,6 @@ export interface DailyChallengeConfiguration extends Record<string, unknown> {
   daily_challenge_missions_weekly: number;
   daily_challenge_missions_chest_points: number;
   daily_challenge_leagues_enabled: boolean;
-  daily_challenge_league_scope: "church" | "global";
   daily_challenge_league_group_size: number;
   daily_challenge_league_promote: number;
   daily_challenge_league_demote: number;
@@ -83,7 +83,6 @@ export interface DailyChallengeConfiguration extends Record<string, unknown> {
   daily_challenge_group_quorum: number;
   daily_challenge_group_scoring: "average" | "total";
   daily_challenge_friends_enabled: boolean;
-  daily_challenge_friends_network: boolean;
   daily_challenge_friends_approval: boolean;
   daily_challenge_friends_max_created: number;
   daily_challenge_friends_max_joined: number;
