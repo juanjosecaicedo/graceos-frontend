@@ -764,7 +764,8 @@
   },
   "type": {
     "choice": "Multiple choice",
-    "passage": "Complete the passage"
+    "passage": "Complete the passage",
+    "mixed": "Both"
   },
   "friends": {
     "title": "Friend challenges",
