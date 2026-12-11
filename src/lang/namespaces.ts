@@ -14,5 +14,5 @@ export const namespaces = [
   "richEditor", "roles", "schools", "schools-training", "sermons", "services", "settings",
   "sidebar", "small_groups", "spiritual_tracking_page", "storage_manager", "tasks", "teams",
   "testimonies", "toast", "two_factor", "unauthorized", "users", "validate_code", "validation",
-  "volunteering", "worship",
+  "volunteering", "word_search", "worship",
 ] as const;

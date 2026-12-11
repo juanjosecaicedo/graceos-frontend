@@ -42,6 +42,7 @@ import type ns_users from "@/lang/es/users.json";
 import type ns_validate_code from "@/lang/es/validate_code.json";
 import type ns_validation from "@/lang/es/validation.json";
 import type ns_volunteering from "@/lang/es/volunteering.json";
+import type ns_word_search from "@/lang/es/word_search.json";
 import type ns_worship from "@/lang/es/worship.json";
 
 export type Part2 = {
@@ -88,5 +89,6 @@ export type Part2 = {
   "validate_code": typeof ns_validate_code;
   "validation": typeof ns_validation;
   "volunteering": typeof ns_volunteering;
+  "word_search": typeof ns_word_search;
   "worship": typeof ns_worship;
 };

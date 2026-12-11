@@ -2,6 +2,7 @@ import {
   BookOpen,
   BookUser,
   CalendarCog,
+  Grid3x3,
   Heart,
   HeartHandshake,
   MessageSquare,
@@ -29,5 +30,6 @@ export const communityGroup = navGroup("community", HeartHandshake, [
 export const discipleshipGroup = navGroup("discipleship", BookOpen, [
   navSubItem("reading_plans", "/reading-plans", BookOpen, ["view_reading_plans"]),
   navSubItem("daily_challenges", "/daily-challenges", Trophy, ["view_daily_challenges"]),
+  navSubItem("word_search", "/word-search", Grid3x3, ["view_word_search"]),
   navSubItem("schools_training", "/schools-training", Notebook, ["view_inventory"]),
 ]);
