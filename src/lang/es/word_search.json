@@ -218,5 +218,10 @@
     "theme_delete_success": "Tema eliminado",
     "theme_delete_error": "No se pudo eliminar el tema",
     "reorder_error": "No se pudo cambiar el orden"
+  },
+  "stars": {
+    "suggested": "Sugerido por la dificultad de los niveles anteriores: {stars} ★",
+    "use": "Usar {stars}",
+    "suggested_short": "sugerido {stars} ★"
   }
 }

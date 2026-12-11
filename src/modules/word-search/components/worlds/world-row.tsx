@@ -47,7 +47,12 @@ export function WorldRow({ world, canMoveUp, canMoveDown, busy, onMove, onDelete
         <div>{t("word_search.worlds.levels_count", { count: a.levels_count ?? 0 })}</div>
         <div className="text-xs text-muted-foreground">{range}</div>
       </TableCell>
-      <TableCell className="tabular-nums">{a.stars_required > 0 ? `${a.stars_required} ★` : "—"}</TableCell>
+      <TableCell className="tabular-nums">
+        <div>{a.stars_required > 0 ? `${a.stars_required} ★` : "—"}</div>
+        {a.suggested_stars_required !== a.stars_required && (
+          <div className="text-xs text-muted-foreground">{t("word_search.stars.suggested_short", { stars: a.suggested_stars_required })}</div>
+        )}
+      </TableCell>
       <TableCell className="tabular-nums">{a.players_count ?? 0}</TableCell>
       <TableCell><WorldStatusBadge status={a.status} /></TableCell>
       <TableCell>

@@ -47,6 +47,7 @@ export function WorldAiResults({ generation, isRunning, progress, proposals, onR
       {!isRunning && a?.status === "completed" && proposals.length > 0 && (
         <WorldAiSaveForm
           defaultTitle={a.input.topic}
+          suggestedStars={output?.suggested_stars_required ?? 0}
           count={proposals.length}
           isPending={isSaving}
           onSubmit={(v) => onSave(v.title, v.stars_required)}
