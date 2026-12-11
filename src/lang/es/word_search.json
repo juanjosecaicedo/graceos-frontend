@@ -42,8 +42,8 @@
   },
   "ahead": {
     "title": "Quedan {count} niveles curados",
-    "description": "El jugador más avanzado va en el nivel {furthest}. Desde el nivel {next} el juego arma niveles automáticos con el banco de temas.",
-    "action": "Generar el siguiente mundo con IA"
+    "description": "por delante del jugador más avanzado (nivel {furthest}). Desde el nivel {next} el juego arma niveles automáticos con el banco de temas.",
+    "action": "Generar el siguiente mundo"
   },
   "worlds": {
     "new_button": "Nuevo mundo",
@@ -188,7 +188,11 @@
       "repeated": "{count} niveles repetían el tema o las palabras de otro",
       "failed": "{count} niveles se perdieron porque una parte falló"
     },
-    "words_dropped": "Se quitaron {count} palabras que ya se usan en otros niveles."
+    "words_dropped": "Se quitaron {count} palabras que ya se usan en otros niveles.",
+    "difficulty_label": "Dificultad",
+    "difficulty_auto": "Según el número de nivel (curva)",
+    "difficulty_fixed": "Todos los niveles del mundo tendrán esta dificultad.",
+    "instructions_hint": "La dificultad se elige arriba; aquí solo el contenido de los niveles."
   },
   "validation": {
     "title_required": "Escribe el tema.",

@@ -42,8 +42,8 @@
   },
   "ahead": {
     "title": "{count} curated levels left",
-    "description": "The furthest player is on level {furthest}. From level {next} the game builds automatic levels from the theme bank.",
-    "action": "Generate the next world with AI"
+    "description": "ahead of the furthest player (level {furthest}). From level {next} the game builds automatic levels from the theme bank.",
+    "action": "Generate the next world"
   },
   "worlds": {
     "new_button": "New world",
@@ -188,7 +188,11 @@
       "repeated": "{count} levels repeated another level's theme or words",
       "failed": "{count} levels were lost because a part failed"
     },
-    "words_dropped": "{count} words already used in other levels were left out."
+    "words_dropped": "{count} words already used in other levels were left out.",
+    "difficulty_label": "Difficulty",
+    "difficulty_auto": "By level number (curve)",
+    "difficulty_fixed": "Every level of the world gets this difficulty.",
+    "instructions_hint": "Difficulty is chosen above; use this for the levels' content."
   },
   "validation": {
     "title_required": "Write the theme.",

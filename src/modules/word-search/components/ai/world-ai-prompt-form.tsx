@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
 import { AI_MAX_LEVELS, WorldAiFormValues, createWorldAiSchema } from "../../validations";
+import { WorldAiDifficultyField } from "./world-ai-difficulty-field";
 
 interface Props {
   isRunning: boolean;
@@ -21,7 +22,7 @@ export function WorldAiPromptForm({ isRunning, onSubmit }: Props) {
   const { t } = useTranslation();
   const form = useForm<WorldAiFormValues>({
     resolver: zodResolver(createWorldAiSchema(t)),
-    defaultValues: { topic: "", count: 15, instructions: "" },
+    defaultValues: { topic: "", count: 15, difficulty: "auto", instructions: "" },
   });
 
   return (
@@ -42,13 +43,14 @@ export function WorldAiPromptForm({ isRunning, onSubmit }: Props) {
                 id="ai-count" type="number" min={1} max={AI_MAX_LEVELS} value={field.value}
                 onChange={(e) => field.onChange(Math.min(AI_MAX_LEVELS, Math.max(1, Number(e.target.value) || 1)))}
               />
-              <FieldDescription>{t("word_search.ai.count_hint")}</FieldDescription>
             </Field>
           )} />
+          <WorldAiDifficultyField control={form.control} />
           <Controller control={form.control} name="instructions" render={({ field }) => (
             <Field>
               <FieldLabel htmlFor="ai-instructions">{t("word_search.ai.instructions_label")}</FieldLabel>
               <Textarea id="ai-instructions" rows={3} {...field} placeholder={t("word_search.ai.instructions_placeholder")} />
+              <FieldDescription>{t("word_search.ai.instructions_hint")}</FieldDescription>
             </Field>
           )} />
           <Button type="submit" disabled={isRunning}>

@@ -7,6 +7,7 @@ export const createWorldAiSchema = (t: TFn) =>
   z.object({
     topic: z.string().trim().min(3, t("word_search.ai.validation.topic_min")).max(200),
     count: z.number().int().min(1).max(AI_MAX_LEVELS),
+    difficulty: z.enum(["auto", "easy", "medium", "hard", "expert"]),
     instructions: z.string().trim().max(1000),
   });
 
