@@ -29,6 +29,7 @@ export function WorldAiSummary({ output, kept, errorMessage }: Props) {
             ))}
           </ul>
         )}
+        {(output.words_dropped ?? 0) > 0 && <p>{t("word_search.ai.words_dropped", { count: output.words_dropped })}</p>}
         {errorMessage && <p>{errorMessage}</p>}
       </AlertDescription>
     </Alert>

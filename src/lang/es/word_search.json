@@ -187,7 +187,8 @@
       "grid": "{count} niveles no cupieron en la cuadrícula",
       "repeated": "{count} niveles repetían el tema o las palabras de otro",
       "failed": "{count} niveles se perdieron porque una parte falló"
-    }
+    },
+    "words_dropped": "Se quitaron {count} palabras que ya se usan en otros niveles."
   },
   "validation": {
     "title_required": "Escribe el tema.",
