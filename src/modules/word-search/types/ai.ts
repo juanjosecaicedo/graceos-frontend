@@ -30,6 +30,8 @@ export interface WordSearchAiOutput {
   first_number: number;
   discarded: number;
   discard_reasons: Partial<Record<WordSearchAiDiscardReason, number>>;
+  /** Words left out because another level (saved or proposed) already uses them. */
+  words_dropped: number;
   chunks_total: number;
   chunks: Record<string, "done" | "failed"> | ("done" | "failed")[];
 }

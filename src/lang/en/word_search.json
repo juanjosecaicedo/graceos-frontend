@@ -187,7 +187,8 @@
       "grid": "{count} levels did not fit in the grid",
       "repeated": "{count} levels repeated another level's theme or words",
       "failed": "{count} levels were lost because a part failed"
-    }
+    },
+    "words_dropped": "{count} words already used in other levels were left out."
   },
   "validation": {
     "title_required": "Write the theme.",
