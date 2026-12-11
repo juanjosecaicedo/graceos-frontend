@@ -446,6 +446,12 @@ export const PERMISSIONS = {
     STATS: 'view_daily_challenge_stats',
   },
 
+  // Word search (global worlds, levels and theme bank)
+  WORD_SEARCH: {
+    VIEW: 'view_word_search',
+    MANAGE: 'manage_word_search',
+  },
+
   // Sermons entity
   SERMONS: {
     VIEW: 'view_sermons',
