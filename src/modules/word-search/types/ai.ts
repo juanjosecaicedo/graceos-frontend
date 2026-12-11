@@ -19,11 +19,17 @@ export interface WordSearchAiProposal {
   words: WordSearchWordInput[];
 }
 
+export type WordSearchAiDiscardReason = "missing" | "too_few_words" | "invalid_words" | "grid" | "repeated" | "failed";
+
+/** Grows while the world is written in parts; `chunks` holds the parts already finished. */
 export interface WordSearchAiOutput {
   proposals: WordSearchAiProposal[];
   requested: number;
   first_number: number;
   discarded: number;
+  discard_reasons: Partial<Record<WordSearchAiDiscardReason, number>>;
+  chunks_total: number;
+  chunks: Record<string, "done" | "failed"> | ("done" | "failed")[];
 }
 
 export type WordSearchAiGeneration = AiGenerationResource<WordSearchAiInput, WordSearchAiOutput>;

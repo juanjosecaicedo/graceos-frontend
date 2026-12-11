@@ -18,9 +18,9 @@ export function useWorldAiGenerator() {
   const generation = useAiGeneration<WordSearchAiInput, WordSearchAiOutput>(generationId);
   const status = generation.data?.attributes.status;
   const output = generation.data?.attributes.output;
-  const proposals: WordSearchAiProposal[] = status === "completed" && output
-    ? output.proposals.filter((p) => !removed.includes(p.number))
-    : [];
+  // Levels show up as each part of the world finishes, not only at the end.
+  const proposals: WordSearchAiProposal[] = (output?.proposals ?? []).filter((p) => !removed.includes(p.number));
+  const partsDone = output ? Object.keys(output.chunks ?? {}).length : 0;
 
   const start = useMutation<{ data: WordSearchAiGeneration }, ApiError, WordSearchAiInput>({
     mutationFn: (data) => wordSearchWorldsApi.generateWithAi(data),
@@ -33,6 +33,7 @@ export function useWorldAiGenerator() {
     start,
     generation: generation.data,
     isRunning: start.isPending || status === "pending" || status === "processing",
+    progress: { done: partsDone, total: output?.chunks_total ?? 0 },
     proposals,
     remove: (number: number) => setRemoved((list) => [...list, number]),
   };

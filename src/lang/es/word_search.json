@@ -167,7 +167,6 @@
     "empty_title": "Aún no hay propuestas",
     "empty_description": "Escribe un tema y genera los niveles del mundo.",
     "ready": "{count} niveles listos para revisar",
-    "discarded": "Se descartaron {count} propuestas que no cumplían las reglas.",
     "review": "Revisa cada nivel y quita los que no quieras.",
     "remove": "Quitar nivel",
     "hidden": "Mensaje oculto: {message} {reference}",
@@ -177,6 +176,17 @@
     },
     "validation": {
       "topic_min": "Escribe un tema de al menos 3 letras."
+    },
+    "progress": "Escribiendo el mundo por partes: {done} de {total} listas · {levels} niveles hasta ahora",
+    "progress_aria": "Avance de la generación",
+    "none": "Ningún nivel cumplió las reglas",
+    "reasons": {
+      "missing": "{count} niveles no llegaron en la respuesta",
+      "too_few_words": "{count} niveles quedaron con menos de 3 palabras válidas (muy largas para la cuadrícula, repetidas o con espacios)",
+      "invalid_words": "{count} niveles tenían palabras repetidas o una dentro de otra",
+      "grid": "{count} niveles no cupieron en la cuadrícula",
+      "repeated": "{count} niveles repetían el tema o las palabras de otro",
+      "failed": "{count} niveles se perdieron porque una parte falló"
     }
   },
   "validation": {
