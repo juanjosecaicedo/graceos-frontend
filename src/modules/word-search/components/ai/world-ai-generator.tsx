@@ -33,6 +33,7 @@ export function WorldAiGenerator() {
       <WorldAiResults
         generation={ai.generation}
         isRunning={ai.isRunning}
+        progress={ai.progress}
         proposals={ai.proposals}
         onRemove={ai.remove}
         isSaving={create.isPending}

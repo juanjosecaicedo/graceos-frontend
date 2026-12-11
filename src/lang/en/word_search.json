@@ -167,7 +167,6 @@
     "empty_title": "No proposals yet",
     "empty_description": "Write a theme and generate the world's levels.",
     "ready": "{count} levels ready to review",
-    "discarded": "{count} proposals that broke the rules were dropped.",
     "review": "Review each level and remove the ones you don't want.",
     "remove": "Remove level",
     "hidden": "Hidden message: {message} {reference}",
@@ -177,6 +176,17 @@
     },
     "validation": {
       "topic_min": "Write a theme of at least 3 letters."
+    },
+    "progress": "Writing the world in parts: {done} of {total} done · {levels} levels so far",
+    "progress_aria": "Generation progress",
+    "none": "No level met the rules",
+    "reasons": {
+      "missing": "{count} levels were missing from the answer",
+      "too_few_words": "{count} levels had fewer than 3 usable words (too long for the grid, repeated or with spaces)",
+      "invalid_words": "{count} levels had repeated words or one inside another",
+      "grid": "{count} levels did not fit in the grid",
+      "repeated": "{count} levels repeated another level's theme or words",
+      "failed": "{count} levels were lost because a part failed"
     }
   },
   "validation": {

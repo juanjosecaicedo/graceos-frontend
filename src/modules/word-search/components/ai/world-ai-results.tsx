@@ -2,36 +2,32 @@
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Spinner } from "@/components/ui/spinner";
 import { useTranslation } from "@/context/i18n-context";
 import { WordSearchAiGeneration, WordSearchAiProposal } from "../../types";
+import { WorldAiProgress } from "./world-ai-progress";
 import { WorldAiProposalCard } from "./world-ai-proposal-card";
 import { WorldAiSaveForm } from "./world-ai-save-form";
+import { WorldAiSummary } from "./world-ai-summary";
 
 interface Props {
   generation?: WordSearchAiGeneration;
   isRunning: boolean;
+  progress: { done: number; total: number };
   proposals: WordSearchAiProposal[];
   onRemove: (number: number) => void;
   isSaving: boolean;
   onSave: (title: string, stars: number) => void;
 }
 
-export function WorldAiResults({ generation, isRunning, proposals, onRemove, isSaving, onSave }: Props) {
+export function WorldAiResults({ generation, isRunning, progress, proposals, onRemove, isSaving, onSave }: Props) {
   const { t } = useTranslation();
   const a = generation?.attributes;
+  const output = a?.output;
 
-  if (isRunning) {
-    return (
-      <div className="flex items-center gap-3 rounded-xl border p-6 text-sm text-muted-foreground">
-        <Spinner /> {t("word_search.ai.running")}
-      </div>
-    );
-  }
   if (a?.status === "failed") {
     return <Alert variant="destructive"><AlertTitle>{t("word_search.ai.failed")}</AlertTitle><AlertDescription>{a.error_message}</AlertDescription></Alert>;
   }
-  if (!a?.output) {
+  if (!isRunning && !output) {
     return (
       <Empty className="border">
         <EmptyHeader>
@@ -44,19 +40,18 @@ export function WorldAiResults({ generation, isRunning, proposals, onRemove, isS
 
   return (
     <div className="flex flex-col gap-4">
-      <Alert>
-        <AlertTitle>{t("word_search.ai.ready", { count: proposals.length })}</AlertTitle>
-        <AlertDescription>
-          {a.output.discarded > 0 ? t("word_search.ai.discarded", { count: a.output.discarded }) : t("word_search.ai.review")}
-        </AlertDescription>
-      </Alert>
+      {isRunning
+        ? <WorldAiProgress done={progress.done} total={progress.total} levels={proposals.length} />
+        : output && <WorldAiSummary output={output} kept={proposals.length} errorMessage={a?.error_message ?? null} />}
       {proposals.map((p) => <WorldAiProposalCard key={p.number} proposal={p} onRemove={() => onRemove(p.number)} />)}
-      <WorldAiSaveForm
-        defaultTitle={a.input.topic}
-        count={proposals.length}
-        isPending={isSaving}
-        onSubmit={(v) => onSave(v.title, v.stars_required)}
-      />
+      {!isRunning && a?.status === "completed" && proposals.length > 0 && (
+        <WorldAiSaveForm
+          defaultTitle={a.input.topic}
+          count={proposals.length}
+          isPending={isSaving}
+          onSubmit={(v) => onSave(v.title, v.stars_required)}
+        />
+      )}
     </div>
   );
 }
