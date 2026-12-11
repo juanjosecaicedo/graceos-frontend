@@ -59,7 +59,7 @@ export function AssignmentsToolbar({
         )}
         {canSettings && (
           <Button variant="outline" size="sm" asChild>
-            <Link href={`/${locale}/platform/daily-verses/settings`}>
+            <Link href={`/${locale}/settings/daily-verses`}>
               <Settings className="mr-1.5 size-4" aria-hidden="true" />
               {t("daily_verse.nav.settings")}
             </Link>

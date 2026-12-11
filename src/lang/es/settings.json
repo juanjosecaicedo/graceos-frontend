@@ -338,6 +338,11 @@
       "description": "Puntos, rachas, ligas y sedes participantes.",
       "keywords": "puntos, rachas, ligas, misiones"
     },
+    "daily_verses": {
+      "title": "Versículos diarios",
+      "description": "Programación, notificaciones y reglas de publicación de los versículos diarios.",
+      "keywords": "versículos, asignaciones, programación, zona horaria, notificaciones, video, biblioteca"
+    },
     "security": {
       "title": "Seguridad y sesiones",
       "description": "Duración de sesión, intentos de acceso, contraseñas y auditoría.",

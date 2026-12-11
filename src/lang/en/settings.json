@@ -338,6 +338,11 @@
       "description": "Points, streaks, leagues and participating campuses.",
       "keywords": "points, streaks, leagues, missions"
     },
+    "daily_verses": {
+      "title": "Daily verses",
+      "description": "Scheduling, notifications and publishing rules for daily verses.",
+      "keywords": "verses, assignments, scheduling, time zone, notifications, video, library"
+    },
     "security": {
       "title": "Security and sessions",
       "description": "Session length, sign-in attempts, passwords and audit log.",
