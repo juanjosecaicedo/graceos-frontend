@@ -52,6 +52,8 @@ export interface WordSearchWorldAttributes {
   description: string | null;
   reference: string | null;
   stars_required: number;
+  /** Stars the levels before it suggest asking for (average stars by difficulty). */
+  suggested_stars_required: number;
   status: WordSearchWorldStatus;
   levels_count: number | null;
   players_count: number | null;

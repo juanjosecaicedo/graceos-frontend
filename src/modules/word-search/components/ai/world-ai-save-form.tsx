@@ -7,20 +7,22 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useTranslation } from "@/context/i18n-context";
 import { WorldAiSaveValues, createWorldAiSaveSchema } from "../../validations";
+import { SuggestedStars } from "../shared/suggested-stars";
 
 interface Props {
   defaultTitle: string;
+  suggestedStars: number;
   count: number;
   isPending: boolean;
   onSubmit: (values: WorldAiSaveValues) => void;
 }
 
 /** Name of the new world and stars to enter it; the levels kept are saved with it as a draft. */
-export function WorldAiSaveForm({ defaultTitle, count, isPending, onSubmit }: Props) {
+export function WorldAiSaveForm({ defaultTitle, suggestedStars, count, isPending, onSubmit }: Props) {
   const { t } = useTranslation();
   const form = useForm<WorldAiSaveValues>({
     resolver: zodResolver(createWorldAiSaveSchema(t)),
-    defaultValues: { title: defaultTitle, stars_required: 0 },
+    defaultValues: { title: defaultTitle, stars_required: suggestedStars },
   });
 
   return (
@@ -32,9 +34,10 @@ export function WorldAiSaveForm({ defaultTitle, count, isPending, onSubmit }: Pr
         </Field>
       )} />
       <Controller control={form.control} name="stars_required" render={({ field }) => (
-        <Field className="w-36">
+        <Field className="w-56">
           <FieldLabel htmlFor="ai-world-stars">{t("word_search.form.stars_label")}</FieldLabel>
           <Input id="ai-world-stars" type="number" min={0} value={field.value} onChange={(e) => field.onChange(Number(e.target.value) || 0)} />
+          <SuggestedStars suggested={suggestedStars} current={field.value} onUse={field.onChange} />
         </Field>
       )} />
       <Button type="submit" disabled={isPending || count === 0}>

@@ -23,6 +23,8 @@ export type WordSearchAiDiscardReason = "missing" | "too_few_words" | "invalid_w
 
 /** Grows while the world is written in parts; `chunks` holds the parts already finished. */
 export interface WordSearchAiOutput {
+  /** Stars the new world should ask for, from the levels before it. */
+  suggested_stars_required: number;
   proposals: WordSearchAiProposal[];
   requested: number;
   first_number: number;

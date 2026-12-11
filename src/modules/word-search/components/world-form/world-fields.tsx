@@ -7,8 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
 import { WorldFormValues } from "../../validations";
+import { SuggestedStars } from "../shared/suggested-stars";
 
-export function WorldFields({ form }: { form: UseFormReturn<WorldFormValues> }) {
+export function WorldFields({ form, suggestedStars }: { form: UseFormReturn<WorldFormValues>; suggestedStars?: number }) {
   const { t } = useTranslation();
 
   return (
@@ -40,6 +41,7 @@ export function WorldFields({ form }: { form: UseFormReturn<WorldFormValues> }) 
             onChange={(e) => field.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
           />
           <FieldDescription>{t("word_search.form.stars_hint")}</FieldDescription>
+          <SuggestedStars suggested={suggestedStars} current={field.value} onUse={field.onChange} />
           {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
         </Field>
       )} />

@@ -11,23 +11,25 @@ import { WorldFields } from "./world-fields";
 
 interface Props {
   initialData?: WordSearchWorldResource;
+  /** Stars suggested to enter the world; a new world starts with them. */
+  suggestedStars?: number;
   isPending: boolean;
   onCancel: () => void;
   onSubmit: (data: WordSearchWorldData) => Promise<void>;
 }
 
-const toValues = (world?: WordSearchWorldResource): WorldFormValues => ({
+const toValues = (world?: WordSearchWorldResource, suggested?: number): WorldFormValues => ({
   title: world?.attributes.title ?? "",
   description: world?.attributes.description ?? "",
   reference: world?.attributes.reference ?? "",
-  stars_required: world?.attributes.stars_required ?? 0,
+  stars_required: world?.attributes.stars_required ?? suggested ?? 0,
   status: world?.attributes.status ?? "draft",
 });
 
 /** Title, passage, stars to enter and status of a world. */
-export function WorldForm({ initialData, isPending, onCancel, onSubmit }: Props) {
+export function WorldForm({ initialData, suggestedStars, isPending, onCancel, onSubmit }: Props) {
   const { t } = useTranslation();
-  const form = useForm<WorldFormValues>({ resolver: zodResolver(createWorldSchema(t)), defaultValues: toValues(initialData) });
+  const form = useForm<WorldFormValues>({ resolver: zodResolver(createWorldSchema(t)), defaultValues: toValues(initialData, suggestedStars) });
 
   const submit = (v: WorldFormValues) => onSubmit({
     ...v,
@@ -39,7 +41,7 @@ export function WorldForm({ initialData, isPending, onCancel, onSubmit }: Props)
     <Card>
       <CardContent>
         <form onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-6">
-          <WorldFields form={form} />
+          <WorldFields form={form} suggestedStars={suggestedStars ?? initialData?.attributes.suggested_stars_required} />
           <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
             <Button type="button" variant="outline" onClick={onCancel}>{t("common.cancel")}</Button>
             <Button type="submit" disabled={isPending}>

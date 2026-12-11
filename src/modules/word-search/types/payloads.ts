@@ -58,4 +58,6 @@ export interface WordSearchSummary {
   players: number;
   furthest_level: number;
   levels_ahead: number;
+  suggested_stars_next_world: number;
+  stars_average: Record<WordSearchDifficulty, number>;
 }
