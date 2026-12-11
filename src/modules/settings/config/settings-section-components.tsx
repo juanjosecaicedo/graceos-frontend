@@ -4,6 +4,7 @@ import { VolunteerOpportunitiesSettingsTab } from "@/modules/volunteer-opportuni
 import { EventsSettingsTab } from "@/modules/events/components/events-settings-tab"
 import { AiSettingsTab } from "@/modules/ai/components/settings/ai-settings-tab"
 import { DailyChallengeSettingsTab } from "@/modules/daily-challenges/components/settings/daily-challenge-settings-tab"
+import { DailyVerseSettingsContent } from "@/modules/daily-verses/components/DailyVerseSettingsContent"
 import { AbsencesSettingsTab } from "../components/absences-settings-tab"
 import { SmtpSettingsTab } from "../components/smtp/smtp-settings-tab"
 import { ChurchSection } from "../components/sections/church-section"
@@ -28,5 +29,6 @@ export const SETTINGS_SECTION_COMPONENTS: Record<SettingsSectionSlug, ComponentT
   volunteering: VolunteerOpportunitiesSettingsTab,
   absences: AbsencesSettingsTab,
   "daily-challenge": DailyChallengeSettingsTab,
+  "daily-verses": DailyVerseSettingsContent,
   security: SecuritySection,
 }

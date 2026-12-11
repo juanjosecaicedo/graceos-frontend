@@ -14,7 +14,8 @@ export default function SettingsSectionPage() {
 
   return (
     <LayoutPage
-      permission_view={PERMISSIONS.SETTINGS.VIEW}
+      permission_view={section.permission ?? PERMISSIONS.SETTINGS.VIEW}
+      allowSystem={section.allowSystem}
       title={t(`settings.sections.${section.key}.title`)}
       description={t(`settings.sections.${section.key}.description`)}
       breadcrumbs={[

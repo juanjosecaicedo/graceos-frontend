@@ -1,4 +1,4 @@
-import { BarChart3, BookMarked, BookOpen, Globe, Settings } from "lucide-react";
+import { BarChart3, BookMarked, BookOpen, Globe } from "lucide-react";
 import type { NavSection, NavSubItem } from "../types";
 
 const systemItem = (key: string, url: string, icon: NavSubItem["icon"], permissions: string[]): NavSubItem => ({
@@ -26,9 +26,6 @@ export const platformSection: NavSection = {
         ]),
         systemItem("daily_verses_fallback", "/platform/daily-verses/fallback-verses", BookMarked, [
           "daily_verses.view",
-          "daily_verses.settings",
-        ]),
-        systemItem("daily_verses_settings", "/platform/daily-verses/settings", Settings, [
           "daily_verses.settings",
         ]),
       ],

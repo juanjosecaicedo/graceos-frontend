@@ -1,18 +1,22 @@
 import {
-  Bell, Calendar, CalendarCog, CalendarOff, Church, CreditCard, HeartHandshake,
+  Bell, BookOpen, Calendar, CalendarCog, CalendarOff, Church, CreditCard, HeartHandshake,
   LayoutDashboard, LucideIcon, Mail, Shield, Sparkles, Trophy, Users,
 } from "lucide-react"
+import { PERMISSIONS } from "@/lib/permissions"
 
 export type SettingsSectionSlug =
   | "church" | "membership" | "dashboard" | "ai"
   | "billing" | "notifications" | "smtp"
-  | "events" | "appointments" | "volunteering" | "absences" | "daily-challenge" | "security"
+  | "events" | "appointments" | "volunteering" | "absences" | "daily-challenge"
+  | "daily-verses" | "security"
 
 export interface SettingsSection {
   slug: SettingsSectionSlug
   icon: LucideIcon
   /** Prefix for `title`, `description` and `keywords` under `settings.sections`. */
   key: string
+  permission?: string
+  allowSystem?: boolean
 }
 
 export interface SettingsSectionGroup {
@@ -48,6 +52,13 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
       { slug: "volunteering", icon: HeartHandshake, key: "volunteering" },
       { slug: "absences", icon: CalendarOff, key: "absences" },
       { slug: "daily-challenge", icon: Trophy, key: "daily_challenge" },
+      {
+        slug: "daily-verses",
+        icon: BookOpen,
+        key: "daily_verses",
+        permission: PERMISSIONS.DAILY_VERSES.SETTINGS,
+        allowSystem: true,
+      },
       { slug: "security", icon: Shield, key: "security" },
     ],
   },
@@ -59,3 +70,12 @@ export const findSettingsSection = (slug: string | undefined) =>
   SETTINGS_SECTIONS.find((s) => s.slug === slug)
 
 export const settingsSectionPath = (slug: SettingsSectionSlug) => `/settings/${slug}`
+
+export const canAccessSettingsSection = (
+  section: SettingsSection,
+  isSystem: boolean,
+  hasPermission: (permission: string) => boolean,
+) =>
+  !section.permission ||
+  hasPermission(section.permission) ||
+  (section.allowSystem === true && isSystem)
