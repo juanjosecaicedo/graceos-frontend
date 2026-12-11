@@ -4,6 +4,8 @@ import type { WordSearchDifficulty, WordSearchWordInput } from "./models";
 export interface WordSearchAiInput {
   topic: string;
   count: number;
+  /** "auto" follows the curve by level number; otherwise every level gets it. */
+  difficulty?: "auto" | WordSearchDifficulty;
   instructions?: string;
 }
 
