@@ -162,7 +162,7 @@
     "instructions_placeholder": "Un nivel por capítulo importante.",
     "generate": "Generar propuestas",
     "generating": "Generando…",
-    "running": "La IA está preparando los niveles. Puede tardar un par de minutos.",
+    "running": "La IA está planeando un tema distinto para cada nivel; luego escribirá los niveles por partes.",
     "failed": "No se pudo generar",
     "empty_title": "Aún no hay propuestas",
     "empty_description": "Escribe un tema y genera los niveles del mundo.",
@@ -181,7 +181,7 @@
     "progress_aria": "Avance de la generación",
     "none": "Ningún nivel cumplió las reglas",
     "reasons": {
-      "missing": "{count} niveles no llegaron en la respuesta",
+      "missing": "{count} niveles no llegaron completos en la respuesta de la IA",
       "too_few_words": "{count} niveles quedaron con menos de 3 palabras válidas (muy largas para la cuadrícula, repetidas o con espacios)",
       "invalid_words": "{count} niveles tenían palabras repetidas o una dentro de otra",
       "grid": "{count} niveles no cupieron en la cuadrícula",

@@ -35,6 +35,8 @@ export interface WordSearchAiOutput {
   /** Words left out because another level (saved or proposed) already uses them. */
   words_dropped: number;
   chunks_total: number;
+  /** One theme per level, planned before the parts start (empty if planning failed). */
+  outline?: { title: string; reference: string }[];
   chunks: Record<string, "done" | "failed"> | ("done" | "failed")[];
 }
 

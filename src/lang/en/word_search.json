@@ -162,7 +162,7 @@
     "instructions_placeholder": "One level per important chapter.",
     "generate": "Generate proposals",
     "generating": "Generating…",
-    "running": "The AI is preparing the levels. It can take a couple of minutes.",
+    "running": "The AI is planning a different theme for each level; then it will write the levels in parts.",
     "failed": "Generation failed",
     "empty_title": "No proposals yet",
     "empty_description": "Write a theme and generate the world's levels.",
@@ -181,7 +181,7 @@
     "progress_aria": "Generation progress",
     "none": "No level met the rules",
     "reasons": {
-      "missing": "{count} levels were missing from the answer",
+      "missing": "{count} levels did not arrive complete in the AI's answer",
       "too_few_words": "{count} levels had fewer than 3 usable words (too long for the grid, repeated or with spaces)",
       "invalid_words": "{count} levels had repeated words or one inside another",
       "grid": "{count} levels did not fit in the grid",
