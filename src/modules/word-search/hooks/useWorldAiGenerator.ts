@@ -33,7 +33,8 @@ export function useWorldAiGenerator() {
     start,
     generation: generation.data,
     isRunning: start.isPending || status === "pending" || status === "processing",
-    progress: { done: partsDone, total: output?.chunks_total ?? 0 },
+    // Until the themes are planned no part has started: total 0 shows the planning message.
+    progress: { done: partsDone, total: output?.outline ? output.chunks_total : 0 },
     proposals,
     remove: (number: number) => setRemoved((list) => [...list, number]),
   };
