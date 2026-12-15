@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import UserAvatar from "@/components/user-avatar";
-import { Calendar, ChurchIcon, Droplets, Flame, Star, Trophy, UserCheck, Users } from "lucide-react";
+import { BookOpenCheck, Calendar, ChurchIcon, Droplets, Flame, Star, Trophy, UserCheck, Users } from "lucide-react";
 import { cn } from "cn";
 import { useTranslation } from "@/context/i18n-context";
 import type { SpiritualBreakdown, SpiritualTrackingResource } from "../types";
@@ -18,6 +18,7 @@ const breakdownItems: { key: keyof SpiritualBreakdown; labelKey: string; icon: R
   { key: "pastor", labelKey: "spiritual_tracking_page.breakdown.pastor", icon: <UserCheck className="size-3 shrink-0" /> },
   { key: "church_responsible", labelKey: "spiritual_tracking_page.breakdown.church_responsible", icon: <Trophy className="size-3 shrink-0" /> },
   { key: "baptized", labelKey: "spiritual_tracking_page.breakdown.baptized", icon: <Droplets className="size-3 shrink-0" /> },
+  { key: "daily_challenge", labelKey: "spiritual_tracking_page.breakdown.daily_challenge", icon: <BookOpenCheck className="size-3 shrink-0" /> },
 ];
 
 export function SpiritualMemberCard({ member, rank }: { member: SpiritualTrackingResource; rank: number }) {
@@ -59,7 +60,8 @@ export function SpiritualMemberCard({ member, rank }: { member: SpiritualTrackin
               {breakdownItems.map(({ key, labelKey, icon }) => {
                 const val = attributes.spiritual_breakdown[key];
                 if (!val) return null;
-                const label = t(labelKey);
+                const accuracy = key === "daily_challenge" ? attributes.daily_challenge_accuracy : null;
+                const label = accuracy == null ? t(labelKey) : t("spiritual_tracking_page.breakdown.daily_challenge_accuracy", { accuracy });
                 return (
                   <span key={key} className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-md bg-muted/70 text-muted-foreground border border-border/40 font-medium" title={label}>
                     {icon}<span>{label}: {val.toFixed(1)}/{SPIRITUAL_BREAKDOWN_MAX[key]}</span>
