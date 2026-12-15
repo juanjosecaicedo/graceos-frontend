@@ -7,7 +7,8 @@ import {
   getDocBySlug,
 } from "@/modules/docs/lib/docs-loader";
 import { mdxComponents } from "@/modules/docs/components/mdx-components";
-import { DocBadge } from "@/modules/docs/components/DocBadge";
+import { DocsArticleHeader } from "@/modules/docs/components/article/DocsArticleHeader";
+import { DocsMobileToc } from "@/modules/docs/components/article/DocsMobileToc";
 import { DocsToc } from "@/modules/docs/components/DocsToc";
 import { DocsPrevNext } from "@/modules/docs/components/DocsPrevNext";
 
@@ -34,17 +35,8 @@ async function DocModuleContent({ params }: DocModulePageProps) {
   return (
     <div className="flex gap-10">
       <article className="min-w-0 max-w-3xl flex-1">
-        <header className="mb-8 space-y-3 border-b pb-6">
-          <div className="flex items-center gap-3">
-            <DocBadge status={doc.frontmatter.status} />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            {doc.frontmatter.title}
-          </h1>
-          <p className="text-base text-muted-foreground">
-            {doc.frontmatter.description}
-          </p>
-        </header>
+        <DocsArticleHeader slug={modulo} frontmatter={doc.frontmatter} />
+        <DocsMobileToc headings={doc.headings} />
 
         <div className="space-y-4">
           <MDXRemote

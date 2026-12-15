@@ -53,7 +53,7 @@ export function DocsToc({ headings }: DocsTocProps) {
   return (
     <aside
       aria-label={t("docs.toc.title")}
-      className="hidden xl:block w-56 shrink-0"
+      className="hidden lg:block w-56 shrink-0"
     >
       <div className="sticky top-20 space-y-2.5 text-sm">
         <p className="font-semibold text-foreground">{t("docs.toc.title")}</p>
@@ -80,6 +80,9 @@ export function DocsToc({ headings }: DocsTocProps) {
             );
           })}
         </ul>
+        <a href="#" className="inline-block pt-2 text-xs text-muted-foreground hover:text-foreground">
+          {t("docs.toc.back_to_top")}
+        </a>
       </div>
     </aside>
   );
