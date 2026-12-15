@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileText, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
-import {
-  Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
-} from "@/components/ui/command";
+import { Command, CommandDialog, CommandInput } from "@/components/ui/command";
 import { filterDocSearchItems } from "@/modules/docs/lib/search-docs";
+import { DOCS_OPEN_SEARCH_EVENT } from "@/modules/docs/config/docs-categories";
 import type { DocSearchItem } from "@/modules/docs/types";
+import { DocsSearchResults } from "./DocsSearchResults";
 
 interface DocsSearchProps {
   items: DocSearchItem[];
@@ -28,14 +28,17 @@ export function DocsSearch({ items }: DocsSearchProps) {
         setOpen((prev) => !prev);
       }
     };
+    // The search box on the docs home opens this same dialog.
+    const onOpen = () => setOpen(true);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener(DOCS_OPEN_SEARCH_EVENT, onOpen);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener(DOCS_OPEN_SEARCH_EVENT, onOpen);
+    };
   }, []);
 
-  const filteredItems = useMemo(
-    () => filterDocSearchItems(items, query),
-    [items, query]
-  );
+  const filteredItems = useMemo(() => filterDocSearchItems(items, query), [items, query]);
 
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
@@ -54,44 +57,22 @@ export function DocsSearch({ items }: DocsSearchProps) {
         variant="outline"
         size="sm"
         onClick={() => handleOpenChange(true)}
-        className="w-full max-w-xs justify-between gap-2 text-muted-foreground font-normal"
+        aria-label={t("docs.search.button")}
+        className="w-9 justify-center gap-2 bg-muted/40 px-0 font-normal text-muted-foreground sm:w-full sm:max-w-md sm:justify-between sm:px-3"
       >
         <span className="flex items-center gap-2 truncate">
           <Search className="size-4 shrink-0" />
-          <span className="truncate">{t("docs.search.button")}</span>
+          <span className="hidden truncate sm:inline">{t("docs.search.placeholder")}</span>
         </span>
-        <kbd className="pointer-events-none hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
+        <kbd className="pointer-events-none hidden h-5 select-none items-center gap-1 rounded border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
           ⌘K
         </kbd>
       </Button>
 
-      <CommandDialog
-        open={open}
-        onOpenChange={handleOpenChange}
-        title={t("docs.search.button")}
-        description={t("docs.search.placeholder")}
-      >
+      <CommandDialog open={open} onOpenChange={handleOpenChange} title={t("docs.search.button")} description={t("docs.search.placeholder")}>
         <Command shouldFilter={false}>
           <CommandInput value={query} onValueChange={setQuery} placeholder={t("docs.search.placeholder")} />
-          <CommandList>
-            <CommandEmpty>{t("docs.search.empty")}</CommandEmpty>
-            {filteredItems.length > 0 && (
-              <CommandGroup heading={t("docs.search.group_modules")}>
-                {filteredItems.map((item) => (
-                  <CommandItem key={item.slug} value={item.slug} onSelect={() => handleSelect(item.slug)} className="flex items-start gap-2.5 py-2.5">
-                    <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate font-medium">{item.title}</span>
-                        <span className="shrink-0 text-xs text-muted-foreground">{t(`docs.categories.${item.category}`)}</span>
-                      </div>
-                      <p className="truncate text-xs text-muted-foreground">{item.description}</p>
-                    </div>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            )}
-          </CommandList>
+          <DocsSearchResults items={filteredItems} onSelect={handleSelect} />
         </Command>
       </CommandDialog>
     </>

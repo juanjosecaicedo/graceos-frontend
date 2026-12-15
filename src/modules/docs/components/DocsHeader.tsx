@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Menu } from "lucide-react";
+import { ArrowUpRight, BookOpen, Menu } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { DocsSearch } from "./DocsSearch";
-import { DocsSidebar } from "./DocsSidebar";
+import { DocsSidebar } from "./sidebar/DocsSidebar";
 import type { DocNavItem, DocSearchItem } from "@/modules/docs/types";
 
 interface DocsHeaderProps {
@@ -28,7 +28,7 @@ export function DocsHeader({ navItems, searchItems }: DocsHeaderProps) {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="mx-auto flex h-14 max-w-screen-2xl items-center justify-between gap-3 px-4">
+      <div className="flex h-14 items-center justify-between gap-3 px-4">
         <div className="flex items-center gap-2.5">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
@@ -59,20 +59,23 @@ export function DocsHeader({ navItems, searchItems }: DocsHeaderProps) {
 
           <Link
             href={`/${locale}/docs`}
-            className="flex items-center gap-2 font-semibold tracking-tight"
+            className="flex items-center gap-2 font-semibold tracking-tight md:w-60"
           >
-            <BookOpen className="size-5 text-primary" />
-            <span className="hidden sm:inline">{t("docs.title")}</span>
+            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <BookOpen className="size-4" />
+            </span>
+            <span className="hidden sm:inline">{t("docs.brand")}</span>
           </Link>
         </div>
 
-        <div className="flex flex-1 items-center justify-end gap-2">
+        <div className="flex flex-1 items-center gap-2">
           <DocsSearch items={searchItems} />
+          <span className="flex-1" />
           <ThemeToggle />
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Button asChild size="sm" className="hidden sm:inline-flex">
             <Link href={`/${locale}/dashboard`}>
-              <ArrowLeft className="mr-1.5 size-4" />
-              <span>{t("docs.back_to_dashboard")}</span>
+              {t("docs.go_to_app")}
+              <ArrowUpRight data-icon="inline-end" />
             </Link>
           </Button>
         </div>

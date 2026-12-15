@@ -12,18 +12,33 @@
     "group_modules": "Modules"
   },
   "toc": {
-    "title": "On this page"
+    "title": "On this page",
+    "back_to_top": "↑ Back to top"
   },
   "nav": {
     "previous": "Previous",
     "next": "Next",
-    "open_menu": "Open documentation menu"
+    "open_menu": "Open documentation menu",
+    "label": "Documentation guides",
+    "home": "Home",
+    "filter_placeholder": "Filter guides…",
+    "filter_label": "Filter guides by name",
+    "no_results": "No guide matches “{search}”."
   },
   "home": {
     "welcome": "Welcome to GraceOS Documentation",
-    "description": "Explore guides, modules, and system permissions to get the most out of your church workspace.",
+    "description": "Step-by-step guides for every module: what it is for, who can use it and how to do each task.",
     "browse_modules": "Browse modules",
-    "read_guide": "Read guide"
+    "read_guide": "Read guide",
+    "search_placeholder": "What do you want to do? E.g. register a visitor",
+    "start_here": "Start here",
+    "start": {
+      "profile": "Sign in and set up your profile",
+      "church": "Get your church ready",
+      "members": "Register your members"
+    },
+    "guides_one": "{count} guide",
+    "guides_other": "{count} guides"
   },
   "callout": {
     "info": "Info",
@@ -57,5 +72,13 @@
     "finances": "Finances",
     "communications": "Communications",
     "platform": "Platform"
+  },
+  "brand": "GraceOS Docs",
+  "go_to_app": "Go to GraceOS",
+  "article": {
+    "breadcrumb": "Breadcrumb",
+    "docs": "Docs",
+    "open_in_app": "Open {module} in GraceOS",
+    "for_roles": "For:"
   }
 }
