@@ -38,7 +38,9 @@
     "event_attendance": "Events",
     "service_attendance": "Services",
     "pastor": "Pastor",
-    "church_responsible": "Responsible"
+    "church_responsible": "Responsible",
+    "daily_challenge": "Daily challenge",
+    "daily_challenge_accuracy": "Daily challenge ({accuracy}% correct)"
   },
   "member_card": {
     "pastor": "Pastor",

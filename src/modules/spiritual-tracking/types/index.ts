@@ -8,6 +8,8 @@ export interface SpiritualBreakdown {
   pastor: number;
   church_responsible: number;
   baptized: number;
+  /** Correct answers in the daily challenge (last 90 days, at least 10 answers). */
+  daily_challenge: number;
 }
 
 export interface SpiritualTrackingAttributes {
@@ -23,6 +25,9 @@ export interface SpiritualTrackingAttributes {
   church_id: number;
   spiritual_score: number;
   spiritual_breakdown: SpiritualBreakdown;
+  /** Correct answers in the daily challenge (0–100), null below 10 answers. */
+  daily_challenge_accuracy: number | null;
+  daily_challenge_answers: number;
 }
 
 export interface SpiritualTrackingSummaryMeta {

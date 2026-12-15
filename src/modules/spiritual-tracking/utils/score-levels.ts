@@ -4,13 +4,14 @@ import type { SpiritualBreakdown } from "../types";
 export const SPIRITUAL_MAX_SCORE = 100;
 
 export const SPIRITUAL_BREAKDOWN_MAX: Record<keyof SpiritualBreakdown, number> = {
-  event_attendance: 30,
-  service_attendance: 20,
-  seniority: 15,
+  event_attendance: 25,
+  service_attendance: 15,
+  seniority: 10,
   team: 10,
   pastor: 10,
   church_responsible: 10,
   baptized: 5,
+  daily_challenge: 15,
 };
 
 export type SpiritualLevelKey = "leader" | "mature" | "growing" | "new_believer";
