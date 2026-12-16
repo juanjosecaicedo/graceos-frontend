@@ -242,6 +242,7 @@
     "timezone": "Platform timezone",
     "channel_mail": "Email (SES)",
     "channel_whatsapp": "WhatsApp (existing integration)",
+    "channel_push": "Push notification (mobile app)",
     "notice_days_before": "Notice days before",
     "response_deadline_hours": "Response deadline (hours)",
     "reminder_count": "Maximum reminders count",

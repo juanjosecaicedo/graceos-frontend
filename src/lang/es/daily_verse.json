@@ -242,6 +242,7 @@
     "timezone": "Zona horaria de plataforma",
     "channel_mail": "Correo electrónico (SES)",
     "channel_whatsapp": "WhatsApp (integración existente)",
+    "channel_push": "Notificación push (app móvil)",
     "notice_days_before": "Días de anticipación del aviso",
     "response_deadline_hours": "Plazo para responder (horas)",
     "reminder_count": "Cantidad máxima de recordatorios",
