@@ -9,6 +9,10 @@ export function getConversationTitle(
   return conv.other_user?.name || conv.name || fallback;
 }
 
+export function isTeamChannel(conv: Conversation | null): boolean {
+  return conv?.subject?.type === "team";
+}
+
 export function getSubjectMetaText(
   conv: Conversation | null,
   locale: string,
@@ -19,6 +23,7 @@ export function getSubjectMetaText(
   if (!meta) return null;
 
   const parts: string[] = [];
+  if (meta.church_name) parts.push(meta.church_name);
   if (meta.starts_at) {
     const date = new Date(meta.starts_at);
     if (!Number.isNaN(date.getTime())) {

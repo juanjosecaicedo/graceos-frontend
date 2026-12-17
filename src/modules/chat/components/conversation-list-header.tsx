@@ -4,22 +4,25 @@ import { SearchIcon, SquarePenIcon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { ConversationView } from "../utils/conversation-filter";
 
 interface Props {
   filter: string;
   onFilterChange: (val: string) => void;
-  onlyUnread: boolean;
-  onOnlyUnreadChange: (val: boolean) => void;
+  view: ConversationView;
+  onViewChange: (view: ConversationView) => void;
+  hasTeams: boolean;
   onNewChat: () => void;
 }
 
 export function ConversationListHeader({
-  filter, onFilterChange, onlyUnread, onOnlyUnreadChange, onNewChat,
+  filter, onFilterChange, view, onViewChange, hasTeams, onNewChat,
 }: Props) {
   const { t } = useTranslation();
-  const tabs = [
-    { label: t("chat.list.all"), value: false },
-    { label: t("chat.list.unread"), value: true },
+  const tabs: { label: string; value: ConversationView }[] = [
+    { label: t("chat.list.all"), value: "all" },
+    { label: t("chat.list.unread"), value: "unread" },
+    ...(hasTeams ? [{ label: t("chat.list.teams"), value: "teams" as const }] : []),
   ];
 
   return (
@@ -53,13 +56,13 @@ export function ConversationListHeader({
       <div className="mt-2.5 flex gap-1.5">
         {tabs.map(({ label, value }) => (
           <Button
-            key={label}
+            key={value}
             type="button"
             size="sm"
-            variant={onlyUnread === value ? "default" : "secondary"}
-            aria-pressed={onlyUnread === value}
-            onClick={() => onOnlyUnreadChange(value)}
-            className={`h-8 rounded-full px-3 ${onlyUnread === value ? "bg-foreground text-background hover:bg-foreground/85" : ""}`}
+            variant={view === value ? "default" : "secondary"}
+            aria-pressed={view === value}
+            onClick={() => onViewChange(value)}
+            className={`h-8 rounded-full px-3 ${view === value ? "bg-foreground text-background hover:bg-foreground/85" : ""}`}
           >
             {label}
           </Button>

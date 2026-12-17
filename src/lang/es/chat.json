@@ -31,7 +31,8 @@
     "started_preview": "Conversación iniciada",
     "all": "Todas",
     "unread": "No leídas",
-    "you_prefix": "Tú: "
+    "you_prefix": "Tú: ",
+    "teams": "Equipos"
   },
   "window": {
     "empty_title": "Tus mensajes",
@@ -107,5 +108,20 @@
     "deleted": "Mensaje eliminado",
     "go_to_original": "Ir al mensaje original de {name}",
     "not_found": "No se encontró el mensaje original"
+  },
+  "team": {
+    "people": "Integrantes",
+    "close_people": "Cerrar integrantes",
+    "people_error": "No se pudieron cargar los integrantes.",
+    "retry": "Reintentar",
+    "leaders": "Líderes",
+    "no_leaders": "Este equipo no tiene líder.",
+    "members": "Integrantes",
+    "no_members": "Aún no hay integrantes.",
+    "manage": "Administrar equipo",
+    "readers": "Con permiso para ver este canal",
+    "readers_note": "El equipo ve en la app quién más lee su canal.",
+    "composer": "Escribe al equipo como Administración",
+    "no_messages": "Aún no hay mensajes"
   }
 }

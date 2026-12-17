@@ -21,11 +21,12 @@ interface ChatInputBarProps {
   onSendMessage: (payload: SendMessagePayload) => Promise<unknown>;
   onTyping: (isTyping: boolean) => void;
   disabled?: boolean;
+  placeholder?: string;
 }
 
 export function ChatInputBar({
   currentUserId, pendingFiles, onAddFiles, onRemoveFiles, replyTo, onCancelReply,
-  onSendMessage, onTyping, disabled,
+  onSendMessage, onTyping, disabled, placeholder,
 }: ChatInputBarProps) {
   const { t } = useTranslation();
   const {
@@ -51,7 +52,7 @@ export function ChatInputBar({
               value={text}
               onChange={handleTextChange}
               onKeyDown={handleKeyDown}
-              placeholder={pendingFiles.length ? t("chat.input.caption_placeholder") : t("chat.input.placeholder")}
+              placeholder={pendingFiles.length ? t("chat.input.caption_placeholder") : (placeholder ?? t("chat.input.placeholder"))}
               aria-label={t("chat.input.label")}
               disabled={disabled}
               rows={1}
