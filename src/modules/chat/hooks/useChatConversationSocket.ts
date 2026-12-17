@@ -43,6 +43,10 @@ export function useChatConversationSocket(
         return { ...old, pages: newPages };
       });
       if (msg.sender_id !== userId) onIncomingOtherMessage?.();
+      if (msg.type === "system") {
+        queryClient.invalidateQueries({ queryKey: chatKeys.people(convId) });
+        queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
+      }
     };
 
     const onRead = (payload: ReadPayload) => {

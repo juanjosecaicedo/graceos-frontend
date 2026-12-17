@@ -31,7 +31,8 @@
     "started_preview": "Conversation started",
     "all": "All",
     "unread": "Unread",
-    "you_prefix": "You: "
+    "you_prefix": "You: ",
+    "teams": "Teams"
   },
   "window": {
     "empty_title": "Your messages",
@@ -107,5 +108,20 @@
     "deleted": "Deleted message",
     "go_to_original": "Go to {name}'s original message",
     "not_found": "The original message was not found"
+  },
+  "team": {
+    "people": "Members",
+    "close_people": "Close members",
+    "people_error": "Could not load the members.",
+    "retry": "Try again",
+    "leaders": "Leaders",
+    "no_leaders": "This team has no leader.",
+    "members": "Members",
+    "no_members": "There are no members yet.",
+    "manage": "Manage team",
+    "readers": "Allowed to see this channel",
+    "readers_note": "The team sees in the app who else reads its channel.",
+    "composer": "Write to the team as Administration",
+    "no_messages": "No messages yet"
   }
 }

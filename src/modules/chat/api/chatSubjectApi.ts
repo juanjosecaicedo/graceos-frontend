@@ -1,4 +1,5 @@
 import type { Conversation } from "../types";
+import type { ChannelPeople } from "../types/channel";
 
 interface ConversationEnvelope {
   data?: Conversation;
@@ -33,4 +34,14 @@ export async function getConversation(conversationId: number): Promise<Conversat
 
   const json = (await res.json()) as ConversationEnvelope;
   return (json.data ?? json) as Conversation;
+}
+
+export async function getChannelPeople(conversationId: number): Promise<ChannelPeople> {
+  const res = await fetch(`/api/chat/conversations/${conversationId}/people`);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || "Error fetching channel people");
+  }
+
+  return (await res.json()).data;
 }

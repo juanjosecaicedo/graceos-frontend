@@ -64,6 +64,8 @@ export interface ChatMessage {
 export interface ConversationSubjectMeta {
   starts_at?: string | null;
   people_count?: number | null;
+  color?: string | null;
+  church_name?: string | null;
 }
 
 export interface ConversationSubject {

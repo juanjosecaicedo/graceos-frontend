@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeftIcon, UsersIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowLeftIcon } from "lucide-react";
 import { cn } from "cn";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
-import { ChatAvatar } from "./chat-avatar";
+import { ConversationAvatar } from "./conversation-avatar";
 import { formatLastSeen } from "./chat-time-helper";
 import { getConversationTitle, getSubjectMetaText } from "../utils/conversation-display";
 import type { Conversation } from "../types";
@@ -15,9 +16,10 @@ interface ChatHeaderProps {
   isTyping?: boolean;
   onBack?: () => void;
   backClassName?: string;
+  actions?: ReactNode;
 }
 
-export function ChatHeader({ conversation, isOnline, isTyping, onBack, backClassName }: ChatHeaderProps) {
+export function ChatHeader({ conversation, isOnline, isTyping, onBack, backClassName, actions }: ChatHeaderProps) {
   const { t, locale } = useTranslation();
 
   const user = conversation.other_user;
@@ -44,18 +46,7 @@ export function ChatHeader({ conversation, isOnline, isTyping, onBack, backClass
         </Button>
       ) : null}
 
-      {isSubject ? (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <UsersIcon className="size-4" />
-        </div>
-      ) : (
-        <ChatAvatar
-          name={user.name}
-          avatarUrl={user.avatar}
-          color={user.color}
-          size="lg"
-        />
-      )}
+      <ConversationAvatar conversation={conversation} />
 
       <div className="flex flex-col min-w-0">
         <h2 className="truncate text-base font-semibold leading-tight text-foreground">{title}</h2>
@@ -71,6 +62,7 @@ export function ChatHeader({ conversation, isOnline, isTyping, onBack, backClass
           )}
         </div>
       </div>
+      {actions}
     </header>
   );
 }

@@ -44,7 +44,6 @@ export function useChatGlobalListener(enableListener = true) {
       handledIncomingMessageIds.add(message.id);
       setTimeout(() => handledIncomingMessageIds.delete(message.id), 10000);
       const isActive = isConversationOpen(message.conversation_id);
-
       queryClient.setQueryData<Conversation[]>(chatKeys.conversations(), (old) => {
         if (!old) return old;
         const index = old.findIndex((c) => c.id === message.conversation_id);
@@ -61,6 +60,7 @@ export function useChatGlobalListener(enableListener = true) {
         return old;
       });
 
+      if (message.type === "system" && !isActive) return;
       try { playNotificationSound(); } catch {}
 
       if (isActive) {
