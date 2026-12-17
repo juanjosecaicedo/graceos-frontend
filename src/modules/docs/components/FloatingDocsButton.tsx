@@ -44,7 +44,8 @@ export function FloatingDocsButton({ docsUrl }: { docsUrl?: string }) {
     } catch { /* ignore storage errors */ }
   };
 
-  if (pathname.endsWith("/dashboard")) return null; // el inicio no lleva botón flotante
+  // Ni el inicio ni el chat: ahí taparía el botón de enviar.
+  if (/\/(dashboard|chat)$/.test(pathname)) return null;
   if (hidden) {
     return (
       <div className="fixed right-0 bottom-6 z-40">

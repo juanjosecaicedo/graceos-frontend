@@ -50,6 +50,9 @@ export async function POST(
       const body = form.get("body");
       if (body !== null) forwardForm.append("body", String(body));
 
+      const replyToId = form.get("reply_to_id");
+      if (replyToId !== null) forwardForm.append("reply_to_id", String(replyToId));
+
       const files = form.getAll("attachments");
       for (const file of files) {
         if (file instanceof File) {

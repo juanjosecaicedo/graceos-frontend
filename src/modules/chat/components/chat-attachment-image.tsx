@@ -12,7 +12,7 @@ export function ChatAttachmentImage({ attachment }: { attachment: ChatAttachment
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="relative overflow-hidden rounded-lg my-1 max-w-[280px] sm:max-w-[340px]">
+    <div className="relative overflow-hidden rounded-lg my-1 w-fit max-w-full">
       <button
         type="button"
         onClick={() => setIsOpen(true)}
@@ -21,7 +21,7 @@ export function ChatAttachmentImage({ attachment }: { attachment: ChatAttachment
         <img
           src={attachment.url}
           alt={attachment.file_name}
-          className="max-h-60 w-auto object-cover rounded-lg transition-transform duration-200 group-hover:scale-102"
+          className="max-h-72 w-auto max-w-full object-cover rounded-lg transition-transform duration-200 group-hover:scale-102"
           loading="lazy"
         />
         <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/15 flex items-center justify-center opacity-0 group-hover:opacity-100">

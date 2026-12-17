@@ -1,18 +1,21 @@
 "use client";
 
+import type * as React from "react";
 import { MessageSquareIcon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
 
-interface Props {
+interface Props extends React.ComponentProps<typeof Button> {
   totalUnreadCount: number;
 }
 
-export function ChatDrawerTrigger({ totalUnreadCount }: Props) {
+export function ChatDrawerTrigger({ totalUnreadCount, ...props }: Props) {
   const { t } = useTranslation();
 
+  // SheetTrigger (asChild) entrega aquí su onClick y su ref.
   return (
     <Button
+      {...props}
       variant="ghost"
       size="icon"
       className="relative size-10 rounded-[10px] text-muted-foreground hover:text-foreground"

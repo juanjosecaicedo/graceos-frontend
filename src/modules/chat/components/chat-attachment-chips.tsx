@@ -1,44 +1,55 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { XIcon, FileIcon, ImageIcon, AudioLinesIcon } from "lucide-react";
+import { AudioLinesIcon, FileTextIcon, XIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/context/i18n-context";
 import { formatFileSize } from "./chat-time-helper";
+import type { PendingFile } from "../utils/pending-files";
 
 interface Props {
-  files: File[];
-  onRemove: (index: number) => void;
+  files: PendingFile[];
+  onRemove: (ids: string[]) => void;
   disabled?: boolean;
 }
 
 export function ChatAttachmentChips({ files, onRemove, disabled }: Props) {
+  const { t } = useTranslation();
   if (files.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-2 px-3 pt-2 pb-1 border-b border-border/40 bg-muted/20">
-      {files.map((file, idx) => {
-        const isImg = file.type.startsWith("image/");
-        const isAud = file.type.startsWith("audio/");
-        const Icon = isImg ? ImageIcon : isAud ? AudioLinesIcon : FileIcon;
-
+    <ul className="flex max-h-44 flex-wrap gap-2 overflow-y-auto px-2 pt-2">
+      {files.map(({ id, file, preview_url }) => {
+        const Icon = file.type.startsWith("audio/") ? AudioLinesIcon : FileTextIcon;
         return (
-          <div
-            key={`${file.name}-${idx}`}
-            className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-background/80 px-2.5 py-1 text-xs shadow-2xs group"
-          >
-            <Icon className="size-3.5 text-primary shrink-0" />
-            <span className="max-w-[120px] truncate font-medium text-foreground">{file.name}</span>
-            <span className="text-[10px] text-muted-foreground">({formatFileSize(file.size)})</span>
-            <button
+          <li key={id} className="flex w-60 max-w-full items-center gap-2.5 rounded-xl bg-muted p-1.5">
+            {preview_url ? (
+              <img src={preview_url} alt="" className="size-12 shrink-0 rounded-lg object-cover" />
+            ) : (
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-background text-primary">
+                <Icon className="size-5" aria-hidden="true" />
+              </span>
+            )}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-medium text-foreground" title={file.name}>
+                {file.name}
+              </span>
+              <span className="text-xs text-muted-foreground">{formatFileSize(file.size)}</span>
+            </span>
+            <Button
               type="button"
-              onClick={() => onRemove(idx)}
+              variant="ghost"
+              size="icon"
               disabled={disabled}
-              className="ml-1 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              onClick={() => onRemove([id])}
+              aria-label={t("chat.input.remove_file", { fileName: file.name })}
+              className="shrink-0 text-muted-foreground hover:text-foreground"
             >
-              <XIcon className="size-3" />
-            </button>
-          </div>
+              <XIcon className="size-4" aria-hidden="true" />
+            </Button>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
-

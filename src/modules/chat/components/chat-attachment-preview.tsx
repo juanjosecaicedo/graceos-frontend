@@ -6,30 +6,23 @@ import type { ChatAttachment } from "../types";
 
 interface ChatAttachmentItemProps {
   attachment: ChatAttachment;
-  isMine?: boolean;
 }
 
-export function ChatAttachmentItem({ attachment, isMine }: ChatAttachmentItemProps) {
+export function ChatAttachmentItem({ attachment }: ChatAttachmentItemProps) {
   if (attachment.file_type === "image") {
     return <ChatAttachmentImage attachment={attachment} />;
   }
 
-  return <ChatAttachmentDoc attachment={attachment} isMine={isMine} />;
+  return <ChatAttachmentDoc attachment={attachment} />;
 }
 
-export function ChatAttachmentList({
-  attachments,
-  isMine,
-}: {
-  attachments: ChatAttachment[];
-  isMine?: boolean;
-}) {
+export function ChatAttachmentList({ attachments }: { attachments: ChatAttachment[] }) {
   if (!attachments || attachments.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-1">
       {attachments.map((att) => (
-        <ChatAttachmentItem key={att.id} attachment={att} isMine={isMine} />
+        <ChatAttachmentItem key={att.id} attachment={att} />
       ))}
     </div>
   );

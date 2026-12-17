@@ -1,35 +1,40 @@
 "use client";
 
 import { useState, useRef, useEffect, type ChangeEvent, type KeyboardEvent } from "react";
-import { toast } from "@/lib/toast";
-import { useTranslation } from "@/context/i18n-context";
 import type { EmojiPickerSelection } from "@/components/reui/emoji-picker";
+import type { PendingFile } from "../utils/pending-files";
+import type { ChatMessage, SendMessagePayload } from "../types";
 
-const DISALLOWED_VIDEO = ["mp4", "avi", "mov", "wmv", "mkv", "flv", "webm", "3gp", "m4v", "ogv"];
-const MAX_FILE_SIZE = 4 * 1024 * 1024;
+const MAX_HEIGHT = 160;
 
 interface Options {
-  onSendMessage: (payload: { body?: string; attachments?: File[] }) => Promise<unknown>;
+  pendingFiles: PendingFile[];
+  removeFiles: (ids: string[]) => void;
+  replyTo: ChatMessage | null;
+  onCancelReply: () => void;
+  onSendMessage: (payload: SendMessagePayload) => Promise<unknown>;
   onTyping: (isTyping: boolean) => void;
   disabled?: boolean;
 }
 
-export function useChatInput({ onSendMessage, onTyping, disabled }: Options) {
-  const { t } = useTranslation();
+export function useChatInput({
+  pendingFiles, removeFiles, replyTo, onCancelReply, onSendMessage, onTyping, disabled,
+}: Options) {
   const [text, setText] = useState("");
-  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [isSending, setIsSending] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const typingTimer = useRef<NodeJS.Timeout | null>(null);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const el = textareaRef.current;
-    if (el) {
-      el.style.height = "auto";
-      el.style.height = `${Math.max(Math.min(el.scrollHeight, 120), 22)}px`;
-    }
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   }, [text]);
+
+  useEffect(() => {
+    if (replyTo) textareaRef.current?.focus();
+  }, [replyTo]);
 
   const handleTextChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
@@ -40,59 +45,51 @@ export function useChatInput({ onSendMessage, onTyping, disabled }: Options) {
 
   const handleEmojiSelect = (sel: EmojiPickerSelection) => {
     const emoji = sel.value || sel.emoji?.emoji || "";
-    if (!emoji) return;
     const el = textareaRef.current;
-    if (!el) { setText((p) => p + emoji); return; }
+    if (!emoji || !el) return;
     const { selectionStart: s, selectionEnd: e } = el;
     setText(text.substring(0, s) + emoji + text.substring(e));
     setTimeout(() => { el.focus(); el.setSelectionRange(s + emoji.length, s + emoji.length); }, 0);
   };
 
-  const handleFileSelect = (e: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (!files.length) return;
-    const valid: File[] = [];
-    for (const f of files) {
-      const ext = f.name.split(".").pop()?.toLowerCase() || "";
-      if (f.type.startsWith("video/") || DISALLOWED_VIDEO.includes(ext)) {
-        toast.error(t("chat.input.video_not_allowed"), { description: t("chat.input.video_not_allowed_desc", { fileName: f.name }) });
-      } else if (f.size > MAX_FILE_SIZE) {
-        toast.error(t("chat.input.file_too_large"), { description: t("chat.input.file_too_large_desc", { fileName: f.name }) });
-      } else {
-        valid.push(f);
-      }
-    }
-    if (pendingFiles.length + valid.length > 5) {
-      toast.warning(t("chat.input.attachment_limit"), { description: t("chat.input.attachment_limit_desc") });
-      setPendingFiles((p) => [...p, ...valid.slice(0, 5 - p.length)]);
-    } else {
-      setPendingFiles((p) => [...p, ...valid]);
-    }
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  };
+  const canSubmit = (text.trim().length > 0 || pendingFiles.length > 0) && !isSending && !disabled;
 
   const handleSubmit = async () => {
-    const trimmed = text.trim();
-    if ((!trimmed && !pendingFiles.length) || isSending || disabled) return;
+    if (!canSubmit) return;
+    const body = text.trim();
+    // El campo se vacía de inmediato para seguir escribiendo mientras se envía.
+    setText("");
+    setIsSending(true);
+    onTyping(false);
+    textareaRef.current?.focus();
     try {
-      setIsSending(true);
-      onTyping(false);
-      await onSendMessage({ body: trimmed || undefined, attachments: pendingFiles.length ? pendingFiles : undefined });
-      setText("");
-      setPendingFiles([]);
-      if (textareaRef.current) textareaRef.current.style.height = "auto";
+      await onSendMessage({
+        body: body || undefined,
+        attachments: pendingFiles.length ? pendingFiles.map((item) => item.file) : undefined,
+        reply_to_id: replyTo?.id,
+      });
+      removeFiles(pendingFiles.map((item) => item.id));
+      onCancelReply();
+    } catch {
+      // useSendChatMessage ya muestra el error: aquí solo se devuelve el texto.
+      setText((current) => (current ? `${body}\n${current}` : body));
     } finally {
       setIsSending(false);
     }
   };
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Escape" && replyTo) {
+      e.stopPropagation();
+      onCancelReply();
+    } else if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      handleSubmit();
+    }
+  };
+
   return {
-    text, pendingFiles, isSending, textareaRef, fileInputRef,
-    removePendingFile: (idx: number) => setPendingFiles((p) => p.filter((_, i) => i !== idx)),
-    handleTextChange, handleEmojiSelect, handleFileSelect,
-    handleKeyDown: (e: KeyboardEvent<HTMLTextAreaElement>) => {
-      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(); }
-    },
-    handleSubmit,
+    text, isSending, canSubmit, textareaRef,
+    handleTextChange, handleEmojiSelect, handleKeyDown, handleSubmit,
   };
 }

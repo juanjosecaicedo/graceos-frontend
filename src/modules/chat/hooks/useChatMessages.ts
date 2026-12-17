@@ -9,6 +9,9 @@ import { useChatConversationSocket } from "./useChatConversationSocket";
 import { useSendChatMessage } from "./useSendChatMessage";
 import type { ChatMessage, Conversation } from "../types";
 
+const PAGE_SIZE = 30;
+const MAX_PAGES_TO_FIND = 20;
+
 export function useChatMessages(conversationId: number | null) {
   const queryClient = useQueryClient();
 
@@ -23,11 +26,11 @@ export function useChatMessages(conversationId: number | null) {
     queryKey: chatKeys.messages(conversationId || 0),
     queryFn: async ({ pageParam }) => {
       if (!conversationId) return { data: [] };
-      return chatApi.getMessages(conversationId, { per_page: 30, before_id: pageParam });
+      return chatApi.getMessages(conversationId, { per_page: PAGE_SIZE, before_id: pageParam });
     },
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (lastPage) => {
-      if (!lastPage?.data || lastPage.data.length === 0) return undefined;
+      if (!lastPage?.data || lastPage.data.length < PAGE_SIZE) return undefined;
       const oldest = lastPage.data[lastPage.data.length - 1];
       return oldest ? oldest.id : undefined;
     },
@@ -40,6 +43,18 @@ export function useChatMessages(conversationId: number | null) {
     const unique = Array.from(new Map(all.map((m) => [m.id, m])).values());
     return unique.sort((a, b) => a.id - b.id);
   }, [data]);
+
+  const loadMessage = useCallback(async (messageId: number) => {
+    let pages = data?.pages ?? [];
+    for (let i = 0; i < MAX_PAGES_TO_FIND; i++) {
+      if (pages.some((page) => page.data.some((m) => m.id === messageId))) return true;
+      const result = await fetchNextPage();
+      const next = result.data?.pages ?? [];
+      if (result.isError || next.length <= pages.length) return false;
+      pages = next;
+    }
+    return false;
+  }, [data, fetchNextPage]);
 
   const markAsReadMutation = useMutation({
     mutationFn: () => {
@@ -72,6 +87,7 @@ export function useChatMessages(conversationId: number | null) {
     messages,
     isLoading,
     isError,
+    loadMessage,
     fetchOlderMessages: fetchNextPage,
     hasOlderMessages: Boolean(hasNextPage),
     isFetchingOlderMessages: isFetchingNextPage,

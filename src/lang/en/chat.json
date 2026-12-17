@@ -6,8 +6,8 @@
     "close": "Close"
   },
   "header": {
-    "select_conversation": "Select a conversation",
-    "back": "Back"
+    "back": "Back",
+    "typing": "Typing…"
   },
   "presence": {
     "online": "Online",
@@ -18,17 +18,20 @@
     "last_seen_date": "Last seen on {date} at {time}"
   },
   "time": {
-    "yesterday": "Yesterday"
+    "yesterday": "Yesterday",
+    "today": "Today"
   },
   "list": {
     "title": "Messages",
-    "new_chat": "New",
     "search_placeholder": "Search conversation...",
     "no_results": "No matching conversations found.",
     "empty_title": "You have no conversations yet",
     "empty_desc": "Start a chat with any colleague or pastor by clicking \"New\".",
     "attachment_preview": "📎 Attached file",
-    "started_preview": "Conversation started"
+    "started_preview": "Conversation started",
+    "all": "All",
+    "unread": "Unread",
+    "you_prefix": "You: "
   },
   "window": {
     "empty_title": "Your messages",
@@ -38,9 +41,14 @@
     "conversation": "Conversation",
     "empty_state_desc": "Start by sending a greeting or sharing a file to begin the conversation.",
     "loading_older": "Loading older messages...",
-    "load_older": "Load older messages",
+    "load_older": "Load earlier messages",
     "user_fallback": "User",
-    "is_typing": "{name} is typing..."
+    "read": "Read",
+    "sent": "Sent",
+    "scroll_to_end": "Go to latest",
+    "new_messages": "New messages",
+    "new_message_one": "1 new message",
+    "new_messages_other": "{count} new messages"
   },
   "input": {
     "placeholder": "Type a message...",
@@ -56,7 +64,12 @@
     "attachment_limit_desc": "You can attach a maximum of 5 files per message.",
     "attach_tooltip": "Attach file",
     "emoji_tooltip": "Insert emoji",
-    "send_tooltip": "Send message"
+    "send_tooltip": "Send message",
+    "label": "Message",
+    "caption_placeholder": "Add a comment...",
+    "hint": "Enter sends, Shift + Enter adds a line. Paste or drag files here.",
+    "pasted_image_name": "pasted-image",
+    "remove_file": "Remove {fileName}"
   },
   "attachments": {
     "download": "Download"
@@ -78,5 +91,21 @@
   "subject": {
     "group_chat": "Group chat",
     "people_count": "{count} people"
+  },
+  "drop": {
+    "title": "Drop the files here",
+    "description": "You can review them before sending them to {name}"
+  },
+  "reply": {
+    "action": "Reply",
+    "action_for": "Reply to: {text}",
+    "replying_to": "Replying to {name}",
+    "replying_to_self": "Replying to your message",
+    "cancel": "Cancel reply",
+    "you": "You",
+    "photo": "Photo",
+    "deleted": "Deleted message",
+    "go_to_original": "Go to {name}'s original message",
+    "not_found": "The original message was not found"
   }
 }
