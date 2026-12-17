@@ -1,103 +1,65 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { cn } from "cn";
+import { useBreadcrumbs } from "@/context/BreadcrumbContext";
+import { useTranslation } from "@/context/i18n-context";
 import { ChatConversationList } from "@/modules/chat/components/chat-conversation-list";
 import { ChatWindow } from "@/modules/chat/components/chat-window";
 import { NewChatModal } from "@/modules/chat/components/new-chat-modal";
-import { getConversation } from "@/modules/chat/api/chatSubjectApi";
-import { useConversations } from "@/modules/chat/hooks/useConversations";
 import { useChatPresence } from "@/modules/chat/hooks/useChatPresence";
-import { chatKeys } from "@/modules/chat/types/chat-keys";
-import type { Conversation, ChatUser } from "@/modules/chat/types";
+import { useSelectedConversation } from "@/modules/chat/hooks/useSelectedConversation";
+import type { ChatUser } from "@/modules/chat/types";
 
 export default function ChatPage() {
-  const searchParams = useSearchParams();
-  const rawParam = searchParams.get("conversation");
-  const requestedId = rawParam && /^\d+$/.test(rawParam) ? Number(rawParam) : null;
-
-  const [selectedId, setSelectedId] = useState<number | null>(requestedId);
-  const [pickedConv, setPickedConv] = useState<Conversation | null>(null);
-  const [prevParamId, setPrevParamId] = useState<number | null>(requestedId);
+  const { t } = useTranslation();
+  const { setBreadcrumbs } = useBreadcrumbs();
   const [isNewChatOpen, setIsNewChatOpen] = useState(false);
-
-  if (requestedId !== prevParamId) {
-    setPrevParamId(requestedId);
-    if (requestedId) {
-      setSelectedId(requestedId);
-      setPickedConv(null);
-    }
-  }
-
   const { isUserOnline } = useChatPresence();
-  const { conversations, isLoading, createConversation } = useConversations(selectedId);
+  const { conversations, isLoading, createConversation, activeConversation, selectConversation } =
+    useSelectedConversation();
 
-  const listedConv = selectedId ? (conversations.find((c) => c.id === selectedId) ?? null) : null;
-  const needFetch = Boolean(selectedId) && !listedConv && pickedConv?.id !== selectedId;
-  const { data: fetchedConv } = useQuery({
-    queryKey: chatKeys.conversation(selectedId ?? 0),
-    queryFn: () => getConversation(selectedId!),
-    enabled: needFetch,
-    retry: false,
-  });
+  const breadcrumb = t("page_titles.chat");
+  useEffect(() => setBreadcrumbs([{ label: breadcrumb }]), [breadcrumb, setBreadcrumbs]);
 
-  const activeConversation =
-    listedConv ??
-    (pickedConv?.id === selectedId ? pickedConv : null) ??
-    (fetchedConv?.id === selectedId ? fetchedConv : null);
-
-  const handleSelectUserFromModal = async (targetUser: ChatUser) => {
+  const handleSelectUser = async (targetUser: ChatUser) => {
     try {
       const res = await createConversation(targetUser.id);
-      if (res?.conversation) {
-        setSelectedId(res.conversation.id);
-        setPickedConv(res.conversation);
-      }
+      if (res?.conversation) selectConversation(res.conversation);
     } catch {
       // Handled in mutation
     }
   };
 
+  // Ocupa todo el espacio bajo la cabecera (h-14), sin el margen del panel.
   return (
-    <div className="flex h-[calc(100vh-5.5rem)] overflow-hidden rounded-2xl border border-border/60 bg-card shadow-xs">
+    <div className="-m-4 flex h-[calc(100dvh-3.5rem)] overflow-hidden bg-background">
       <div
-        className={`w-full md:w-80 lg:w-96 shrink-0 h-full ${
-          activeConversation ? "hidden md:flex md:flex-col" : "flex flex-col"
-        }`}
+        className={cn("h-full w-full shrink-0 flex-col md:flex md:w-72 lg:w-80", activeConversation ? "hidden" : "flex")}
       >
         <ChatConversationList
           conversations={conversations}
           selectedId={activeConversation?.id ?? null}
-          onSelect={(conv) => {
-            setSelectedId(conv.id);
-            setPickedConv(conv);
-          }}
+          onSelect={selectConversation}
           onNewChat={() => setIsNewChatOpen(true)}
           isOnlineUser={isUserOnline}
           isLoading={isLoading}
         />
       </div>
 
-      <div
-        className={`flex-1 h-full min-w-0 ${
-          activeConversation ? "flex flex-col" : "hidden md:flex md:flex-col"
-        }`}
-      >
+      <div className={cn("h-full min-w-0 flex-1 flex-col md:flex", activeConversation ? "flex" : "hidden")}>
         <ChatWindow
           conversation={activeConversation}
           isOnlineUser={isUserOnline}
-          onBack={() => {
-            setSelectedId(null);
-            setPickedConv(null);
-          }}
+          onBack={() => selectConversation(null)}
+          backClassName="md:hidden"
         />
       </div>
 
       <NewChatModal
         open={isNewChatOpen}
         onOpenChange={setIsNewChatOpen}
-        onSelectUser={handleSelectUserFromModal}
+        onSelectUser={handleSelectUser}
         isOnlineUser={isUserOnline}
       />
     </div>

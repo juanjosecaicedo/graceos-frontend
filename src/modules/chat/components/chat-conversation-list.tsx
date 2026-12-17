@@ -21,8 +21,10 @@ export function ChatConversationList({
 }: ChatConversationListProps) {
   const { t } = useTranslation();
   const [filter, setFilter] = useState("");
+  const [onlyUnread, setOnlyUnread] = useState(false);
 
   const filtered = conversations.filter((c) => {
+    if (onlyUnread && !c.unread_count && c.id !== selectedId) return false;
     if (!filter.trim()) return true;
     const q = filter.toLowerCase();
     return (
@@ -34,17 +36,23 @@ export function ChatConversationList({
   });
 
   return (
-    <div className="flex flex-col h-full bg-background/80 border-r border-border/60">
-      <ConversationListHeader filter={filter} onFilterChange={setFilter} onNewChat={onNewChat} />
+    <div className="flex flex-col h-full bg-background border-r">
+      <ConversationListHeader
+        filter={filter}
+        onFilterChange={setFilter}
+        onlyUnread={onlyUnread}
+        onOnlyUnreadChange={setOnlyUnread}
+        onNewChat={onNewChat}
+      />
 
-      <div className="flex-1 overflow-y-auto px-2 py-1 space-y-1">
+      <div className="flex-1 overflow-y-auto space-y-0.5 px-2 pb-3">
         {isLoading ? (
           <div className="flex items-center justify-center p-8">
             <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
           </div>
         ) : filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-8 text-center text-xs text-muted-foreground">
-            {filter ? t("chat.list.no_results") : (
+          <div className="flex flex-col items-center justify-center p-8 text-center text-sm text-muted-foreground">
+            {filter || onlyUnread ? t("chat.list.no_results") : (
               <>
                 <p className="font-medium text-foreground">{t("chat.list.empty_title")}</p>
                 <p className="mt-1">{t("chat.list.empty_desc")}</p>

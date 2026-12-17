@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatUser, Conversation } from "../types";
+import type { ChatMessage, ChatUser, Conversation, SendMessagePayload } from "../types";
 
 export const chatApi = {
   async getContacts(search?: string): Promise<ChatUser[]> {
@@ -46,35 +46,23 @@ export const chatApi = {
 
   async sendMessage(
     conversationId: number,
-    payload: { body?: string; attachments?: File[] }
+    { attachments, ...payload }: SendMessagePayload
   ): Promise<{ data: ChatMessage }> {
-    const hasAttachments = payload.attachments && payload.attachments.length > 0;
+    const url = `/api/chat/conversations/${conversationId}/messages`;
+    let init: RequestInit = {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    };
 
-    if (hasAttachments) {
+    if (attachments?.length) {
       const formData = new FormData();
       if (payload.body) formData.append("body", payload.body);
-      for (const file of payload.attachments!) {
-        formData.append("attachments", file);
-      }
-
-      const res = await fetch(`/api/chat/conversations/${conversationId}/messages`, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || "Error sending message");
-      }
-      return res.json();
+      if (payload.reply_to_id) formData.append("reply_to_id", String(payload.reply_to_id));
+      for (const file of attachments) formData.append("attachments", file);
+      init = { body: formData };
     }
 
-    const res = await fetch(`/api/chat/conversations/${conversationId}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ body: payload.body }),
-    });
-
+    const res = await fetch(url, { method: "POST", ...init });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || "Error sending message");

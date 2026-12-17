@@ -5,7 +5,7 @@ import { toast } from "@/lib/toast";
 import { useTranslation } from "@/context/i18n-context";
 import { chatApi } from "../api/chatApi";
 import { chatKeys } from "../types/chat-keys";
-import type { ChatMessage, Conversation } from "../types";
+import type { ChatMessage, Conversation, SendMessagePayload } from "../types";
 
 type MsgPages = InfiniteData<{ data: ChatMessage[] }>;
 
@@ -14,7 +14,9 @@ export function useSendChatMessage(conversationId: number | null) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: { body?: string; attachments?: File[] }) => {
+    // Un reintento automático podría enviar dos veces el mismo mensaje.
+    retry: false,
+    mutationFn: (payload: SendMessagePayload) => {
       if (!conversationId) throw new Error("No conversation selected");
       return chatApi.sendMessage(conversationId, payload);
     },

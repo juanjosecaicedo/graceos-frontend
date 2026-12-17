@@ -28,6 +28,22 @@ export interface ChatMessageSender {
   color?: string | null;
 }
 
+export interface ChatReply {
+  id: number;
+  sender_id: number | null;
+  sender_member_id?: number | null;
+  sender?: ChatMessageSender | null;
+  body: string | null;
+  attachment?: Pick<ChatAttachment, "file_name" | "file_type"> | null;
+  is_deleted: boolean;
+}
+
+export interface SendMessagePayload {
+  body?: string;
+  attachments?: File[];
+  reply_to_id?: number;
+}
+
 export interface ChatMessage {
   id: number;
   conversation_id: number;
@@ -39,6 +55,8 @@ export interface ChatMessage {
   type: "text" | "attachment" | "mixed" | "system";
   metadata?: Record<string, unknown> | null;
   attachments: ChatAttachment[];
+  reply_to_id?: number | null;
+  reply_to?: ChatReply | null;
   is_read?: boolean;
   created_at: string;
 }

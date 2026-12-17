@@ -27,7 +27,7 @@ export function ChatDrawer() {
 
   const { isUserOnline } = useChatPresence();
   const { conversations, isLoading, totalUnreadCount, createConversation } =
-    useConversations(open ? activeConversation?.id : null);
+    useConversations();
 
   const handleSelectUserFromModal = async (targetUser: ChatUser) => {
     try {
