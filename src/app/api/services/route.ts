@@ -12,12 +12,14 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get("search");
     const day = searchParams.get("day");
     const church_id = searchParams.get("churchId") || searchParams.get("church_id");
+    const target_audience = searchParams.get("target_audience");
 
     if (page) params.page = page;
     if (per_page) params.per_page = per_page;
     if (search) params.search = search;
     if (day) params.day = day;
     if (church_id) params.church_id = church_id;
+    if (target_audience) params.target_audience = target_audience;
 
     const { data } = await api.get("/services", { params });
     return NextResponse.json(data);
