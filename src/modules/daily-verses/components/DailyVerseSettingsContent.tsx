@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Command,
   CommandEmpty,
@@ -42,6 +41,7 @@ import type {
 import { collectErrors, engagementSettingsSchema } from "../validations/engagement";
 import { DailyVerseChurchOptOutCard } from "./DailyVerseChurchOptOutCard";
 import { EngagementSettingsCard } from "./settings/EngagementSettingsCard";
+import { NotificationChannelsField } from "./settings/NotificationChannelsField";
 
 export function DailyVerseSettingsContent() {
   const { t } = useTranslation();
@@ -103,15 +103,6 @@ export function DailyVerseSettingsContent() {
   if (isLoading || !form) {
     return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   }
-
-  const toggleChannel = (channel: string, checked: boolean) => {
-    const next = checked
-      ? Array.from(new Set([...form.notification_channels, channel]))
-      : form.notification_channels.filter((c) => c !== channel);
-    if (next.length > 0) {
-      setForm({ ...form, notification_channels: next });
-    }
-  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -273,22 +264,10 @@ export function DailyVerseSettingsContent() {
                 onChange={(e) => setForm({ ...form, reminder_interval_hours: Number(e.target.value) })}
               />
             </Field>
-            <div className="md:col-span-2 flex items-center gap-6">
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <Checkbox
-                  checked={form.notification_channels.includes("mail")}
-                  onCheckedChange={(c) => toggleChannel("mail", Boolean(c))}
-                />
-                <span>{t("daily_verse.settings.channel_mail")}</span>
-              </label>
-              <label className="flex items-center gap-2 text-sm cursor-pointer">
-                <Checkbox
-                  checked={form.notification_channels.includes("whatsapp")}
-                  onCheckedChange={(c) => toggleChannel("whatsapp", Boolean(c))}
-                />
-                <span>{t("daily_verse.settings.channel_whatsapp")}</span>
-              </label>
-            </div>
+            <NotificationChannelsField
+              value={form.notification_channels}
+              onChange={(notification_channels) => setForm({ ...form, notification_channels })}
+            />
             <Field className="md:col-span-2">
               <FieldLabel>{t("daily_verse.settings.alert_roles")}</FieldLabel>
               <MultiSelectCombobox<string>

@@ -6,8 +6,8 @@
     "close": "Cerrar"
   },
   "header": {
-    "select_conversation": "Selecciona una conversación",
-    "back": "Volver"
+    "back": "Volver",
+    "typing": "Escribiendo…"
   },
   "presence": {
     "online": "En línea",
@@ -18,17 +18,21 @@
     "last_seen_date": "Últ. vez el {date} a las {time}"
   },
   "time": {
-    "yesterday": "Ayer"
+    "yesterday": "Ayer",
+    "today": "Hoy"
   },
   "list": {
     "title": "Mensajes",
-    "new_chat": "Nuevo",
     "search_placeholder": "Buscar conversación...",
     "no_results": "No se encontraron conversaciones coincidentes.",
     "empty_title": "No tienes conversaciones aún",
     "empty_desc": "Inicia un chat con cualquier colega o pastor pulsando \"Nuevo\".",
     "attachment_preview": "📎 Archivo adjunto",
-    "started_preview": "Conversación iniciada"
+    "started_preview": "Conversación iniciada",
+    "all": "Todas",
+    "unread": "No leídas",
+    "you_prefix": "Tú: ",
+    "teams": "Equipos"
   },
   "window": {
     "empty_title": "Tus mensajes",
@@ -38,9 +42,14 @@
     "conversation": "Conversación",
     "empty_state_desc": "Comienza enviando un saludo o compartiendo un archivo para iniciar la conversación.",
     "loading_older": "Cargando mensajes anteriores...",
-    "load_older": "Cargando mensajes anteriores",
+    "load_older": "Cargar mensajes anteriores",
     "user_fallback": "Usuario",
-    "is_typing": "{name} está escribiendo..."
+    "read": "Leído",
+    "sent": "Enviado",
+    "scroll_to_end": "Ir al final",
+    "new_messages": "Mensajes nuevos",
+    "new_message_one": "1 mensaje nuevo",
+    "new_messages_other": "{count} mensajes nuevos"
   },
   "input": {
     "placeholder": "Escribe un mensaje...",
@@ -56,7 +65,12 @@
     "attachment_limit_desc": "Puedes adjuntar un máximo de 5 archivos por mensaje.",
     "attach_tooltip": "Adjuntar archivo",
     "emoji_tooltip": "Insertar emoji",
-    "send_tooltip": "Enviar mensaje"
+    "send_tooltip": "Enviar mensaje",
+    "label": "Mensaje",
+    "caption_placeholder": "Añade un comentario...",
+    "hint": "Enter envía, Shift + Enter salta de línea. Pega o arrastra archivos aquí.",
+    "pasted_image_name": "imagen-pegada",
+    "remove_file": "Quitar {fileName}"
   },
   "attachments": {
     "download": "Descargar"
@@ -78,5 +92,52 @@
   "subject": {
     "group_chat": "Chat grupal",
     "people_count": "{count} personas"
+  },
+  "drop": {
+    "title": "Suelta los archivos aquí",
+    "description": "Podrás revisarlos antes de enviarlos a {name}"
+  },
+  "reply": {
+    "action": "Responder",
+    "action_for": "Responder a: {text}",
+    "replying_to": "Respondiendo a {name}",
+    "replying_to_self": "Respondiendo a tu mensaje",
+    "cancel": "Cancelar respuesta",
+    "you": "Tú",
+    "photo": "Foto",
+    "deleted": "Mensaje eliminado",
+    "go_to_original": "Ir al mensaje original de {name}",
+    "not_found": "No se encontró el mensaje original"
+  },
+  "team": {
+    "people": "Integrantes",
+    "close_people": "Cerrar integrantes",
+    "people_error": "No se pudieron cargar los integrantes.",
+    "retry": "Reintentar",
+    "leaders": "Líderes",
+    "no_leaders": "Este equipo no tiene líder.",
+    "members": "Integrantes",
+    "no_members": "Aún no hay integrantes.",
+    "manage": "Administrar equipo",
+    "readers": "Con permiso para ver este canal",
+    "readers_note": "El equipo ve en la app quién más lee su canal.",
+    "composer": "Escribe al equipo como Administración",
+    "no_messages": "Aún no hay mensajes"
+  },
+  "delete": {
+    "action": "Eliminar",
+    "more": "Más opciones",
+    "more_for": "Más opciones para: {text}",
+    "title": "¿Eliminar este mensaje?",
+    "description_everyone": "Si lo eliminas para todos, nadie podrá verlo y quedará el aviso «Se eliminó este mensaje».",
+    "description_me": "Dejará de aparecerte solo a ti. Los demás lo seguirán viendo.",
+    "for_me": "Eliminar para mí",
+    "for_everyone": "Eliminar para todos",
+    "cancel": "Cancelar",
+    "notice_mine": "Eliminaste este mensaje",
+    "notice_other": "Se eliminó este mensaje",
+    "done_everyone": "Mensaje eliminado para todos",
+    "done_me": "Mensaje eliminado para ti",
+    "failed": "No se pudo eliminar el mensaje"
   }
 }

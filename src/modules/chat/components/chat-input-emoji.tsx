@@ -20,16 +20,17 @@ export function ChatInputEmoji({ onSelect, disabled }: Props) {
 
   return (
     <EmojiPicker onEmojiSelect={onSelect} locale={locale === "es" ? "es" : "en"}>
-      <EmojiPickerTrigger asChild>
+      <EmojiPickerTrigger asChild variant="ghost">
         <Button
           type="button"
           variant="ghost"
-          size="icon-xs"
+          size="icon"
           disabled={disabled}
-          className="size-7 rounded-full text-muted-foreground hover:text-foreground"
+          className="size-11 shrink-0 rounded-xl text-muted-foreground hover:text-foreground"
           title={t("chat.input.emoji_tooltip")}
+          aria-label={t("chat.input.emoji_tooltip")}
         >
-          <SmileIcon className="size-4" />
+          <SmileIcon className="size-5" aria-hidden="true" />
         </Button>
       </EmojiPickerTrigger>
       <EmojiPickerContent align="end" side="top" className="shadow-xl" />

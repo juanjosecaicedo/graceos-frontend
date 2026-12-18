@@ -5,6 +5,7 @@ import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { getEcho } from "@/lib/echo";
 import { useAuth } from "@/context/auth-context";
 import { chatKeys } from "../types/chat-keys";
+import { useDeletedMessagesSocket } from "./useDeletedMessagesSocket";
 import type { ChatMessage } from "../types";
 
 type MsgPages = InfiniteData<{ data: ChatMessage[] }>;
@@ -24,6 +25,7 @@ export function useChatConversationSocket(
   const queryClient = useQueryClient();
   const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
   const typingTimer = useRef<NodeJS.Timeout | null>(null);
+  useDeletedMessagesSocket(convId);
 
   useEffect(() => {
     if (!convId || !userId || typeof window === "undefined") return;
@@ -43,6 +45,10 @@ export function useChatConversationSocket(
         return { ...old, pages: newPages };
       });
       if (msg.sender_id !== userId) onIncomingOtherMessage?.();
+      if (msg.type === "system") {
+        queryClient.invalidateQueries({ queryKey: chatKeys.people(convId) });
+        queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
+      }
     };
 
     const onRead = (payload: ReadPayload) => {

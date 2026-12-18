@@ -8,6 +8,7 @@ import { getEcho } from "@/lib/echo";
 import { playNotificationSound } from "@/lib/sound";
 import { useAuth } from "@/context/auth-context";
 import { chatKeys } from "../types/chat-keys";
+import { isConversationOpen } from "../utils/open-conversations";
 import type { ChatMessage, Conversation } from "../types";
 
 const handledIncomingMessageIds = new Set<number>();
@@ -24,7 +25,7 @@ interface ReadPayload {
   last_read_message_id?: number;
 }
 
-export function useChatGlobalListener(activeConversationId?: number | null, enableListener = true) {
+export function useChatGlobalListener(enableListener = true) {
   const { user } = useAuth();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -42,11 +43,10 @@ export function useChatGlobalListener(activeConversationId?: number | null, enab
       if (handledIncomingMessageIds.has(message.id)) return;
       handledIncomingMessageIds.add(message.id);
       setTimeout(() => handledIncomingMessageIds.delete(message.id), 10000);
-
+      const isActive = isConversationOpen(message.conversation_id);
       queryClient.setQueryData<Conversation[]>(chatKeys.conversations(), (old) => {
         if (!old) return old;
         const index = old.findIndex((c) => c.id === message.conversation_id);
-        const isActive = activeConversationId === message.conversation_id;
         if (index !== -1) {
           const updated = [...old];
           const conv = { ...updated[index] };
@@ -60,9 +60,10 @@ export function useChatGlobalListener(activeConversationId?: number | null, enab
         return old;
       });
 
+      if (message.type === "system" && !isActive) return;
       try { playNotificationSound(); } catch {}
 
-      if (activeConversationId === message.conversation_id) {
+      if (isActive) {
         queryClient.invalidateQueries({ queryKey: chatKeys.messages(message.conversation_id) });
       } else {
         const sender = message.sender?.name || t("chat.notifications.new_message");
@@ -94,5 +95,5 @@ export function useChatGlobalListener(activeConversationId?: number | null, enab
       userChannel.stopListening(".message.sent", handleIncoming).stopListening("ChatMessageSent", handleIncoming)
         .stopListening(".message.read", handleRead).stopListening("ChatMessageRead", handleRead);
     };
-  }, [user?.id, activeConversationId, enableListener, queryClient, t]);
+  }, [user?.id, enableListener, queryClient, t]);
 }

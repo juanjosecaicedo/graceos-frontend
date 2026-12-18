@@ -1,29 +1,26 @@
 "use client";
 
-import { ArrowLeftIcon, UsersIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { ArrowLeftIcon } from "lucide-react";
+import { cn } from "cn";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
-import { ChatAvatar } from "./chat-avatar";
+import { ConversationAvatar } from "./conversation-avatar";
 import { formatLastSeen } from "./chat-time-helper";
 import { getConversationTitle, getSubjectMetaText } from "../utils/conversation-display";
 import type { Conversation } from "../types";
 
 interface ChatHeaderProps {
-  conversation: Conversation | null;
+  conversation: Conversation;
   isOnline: boolean;
+  isTyping?: boolean;
   onBack?: () => void;
+  backClassName?: string;
+  actions?: ReactNode;
 }
 
-export function ChatHeader({ conversation, isOnline, onBack }: ChatHeaderProps) {
+export function ChatHeader({ conversation, isOnline, isTyping, onBack, backClassName, actions }: ChatHeaderProps) {
   const { t, locale } = useTranslation();
-
-  if (!conversation) {
-    return (
-      <header className="flex h-14 items-center border-b border-border/60 px-4 bg-background/90 backdrop-blur-md">
-        <p className="text-sm text-muted-foreground">{t("chat.header.select_conversation")}</p>
-      </header>
-    );
-  }
 
   const user = conversation.other_user;
   const isSubject = conversation.type === "subject" || !user;
@@ -35,49 +32,37 @@ export function ChatHeader({ conversation, isOnline, onBack }: ChatHeaderProps) 
   const lastSeenText = user ? formatLastSeen(user.last_seen_at, isOnline, t, locale) : "";
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border/60 px-4 bg-background/90 backdrop-blur-md">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b px-4">
       {onBack ? (
         <Button
           type="button"
           variant="ghost"
-          size="icon-sm"
+          size="icon"
           onClick={onBack}
           aria-label={t("chat.header.back")}
-          className="shrink-0 -ml-1 text-muted-foreground hover:text-foreground md:hidden"
+          className={cn("-ml-2 size-11 shrink-0 text-foreground", backClassName)}
         >
-          <ArrowLeftIcon className="size-4" />
+          <ArrowLeftIcon className="size-5" aria-hidden="true" />
         </Button>
       ) : null}
 
-      {isSubject ? (
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <UsersIcon className="size-4" />
-        </div>
-      ) : (
-        <ChatAvatar
-          name={user.name}
-          avatarUrl={user.avatar}
-          color={user.color}
-          isOnline={isOnline}
-          size="default"
-        />
-      )}
+      <ConversationAvatar conversation={conversation} />
 
       <div className="flex flex-col min-w-0">
-        <h2 className="truncate text-sm font-semibold leading-tight text-foreground">{title}</h2>
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {isSubject ? (
+        <h2 className="truncate text-base font-semibold leading-tight text-foreground">{title}</h2>
+        <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground" aria-live="polite">
+          {isTyping ? (
+            <span className="font-medium text-primary">{t("chat.header.typing")}</span>
+          ) : isSubject ? (
             <span className="truncate">{subjectSubtitle}</span>
           ) : isOnline ? (
-            <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              {t("chat.presence.online")}
-            </span>
+            <span className="font-medium text-primary">{t("chat.presence.online")}</span>
           ) : (
             <span className="truncate">{lastSeenText}</span>
           )}
         </div>
       </div>
+      {actions}
     </header>
   );
 }

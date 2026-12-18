@@ -1,80 +1,80 @@
 "use client";
 
-import { SendHorizontalIcon, PaperclipIcon, Loader2Icon } from "lucide-react";
+import { ArrowUpIcon, Loader2Icon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
+import { ChatAttachButton } from "./chat-attach-button";
 import { ChatAttachmentChips } from "./chat-attachment-chips";
 import { ChatInputEmoji } from "./chat-input-emoji";
+import { ChatReplyBar } from "./chat-reply-bar";
 import { useChatInput } from "../hooks/useChatInput";
+import { MAX_FILES, type PendingFile } from "../utils/pending-files";
+import type { ChatMessage, SendMessagePayload } from "../types";
 
 interface ChatInputBarProps {
-  onSendMessage: (payload: { body?: string; attachments?: File[] }) => Promise<unknown>;
+  currentUserId: number;
+  pendingFiles: PendingFile[];
+  onAddFiles: (files: File[]) => void;
+  onRemoveFiles: (ids: string[]) => void;
+  replyTo: ChatMessage | null;
+  onCancelReply: () => void;
+  onSendMessage: (payload: SendMessagePayload) => Promise<unknown>;
   onTyping: (isTyping: boolean) => void;
   disabled?: boolean;
+  placeholder?: string;
 }
 
-export function ChatInputBar({ onSendMessage, onTyping, disabled }: ChatInputBarProps) {
+export function ChatInputBar({
+  currentUserId, pendingFiles, onAddFiles, onRemoveFiles, replyTo, onCancelReply,
+  onSendMessage, onTyping, disabled, placeholder,
+}: ChatInputBarProps) {
   const { t } = useTranslation();
   const {
-    text, pendingFiles, isSending, textareaRef, fileInputRef,
-    removePendingFile, handleTextChange, handleEmojiSelect, handleFileSelect, handleKeyDown, handleSubmit,
-  } = useChatInput({ onSendMessage, onTyping, disabled });
-
-  const canSubmit = (text.trim().length > 0 || pendingFiles.length > 0) && !isSending && !disabled;
+    text, isSending, canSubmit, textareaRef, handleTextChange, handleEmojiSelect, handleKeyDown, handleSubmit,
+  } = useChatInput({
+    pendingFiles, removeFiles: onRemoveFiles, replyTo, onCancelReply, onSendMessage, onTyping, disabled,
+  });
+  const isBlocked = disabled || isSending;
 
   return (
-    <div className="border-t border-border/60 bg-background/95 backdrop-blur-md">
-      <ChatAttachmentChips files={pendingFiles} onRemove={removePendingFile} disabled={isSending} />
+    <div className="@container shrink-0 px-3 pt-2 pb-3">
+      <div className="mx-auto max-w-4xl">
+        <div className="rounded-[18px] border border-input bg-background transition-shadow focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
+          {replyTo ? (
+            <ChatReplyBar message={replyTo} currentUserId={currentUserId} onCancel={onCancelReply} />
+          ) : null}
+          <ChatAttachmentChips files={pendingFiles} onRemove={onRemoveFiles} disabled={isSending} />
 
-      <div className="flex items-end gap-1.5 p-2 sm:p-3">
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept="image/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt"
-          onChange={handleFileSelect}
-          disabled={disabled || isSending || pendingFiles.length >= 5}
-          className="hidden"
-        />
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={disabled || isSending || pendingFiles.length >= 5}
-          className="size-8 rounded-full text-muted-foreground hover:text-foreground shrink-0 mb-0.5"
-          title={t("chat.input.attach_tooltip")}
-        >
-          <PaperclipIcon className="size-4.5" />
-        </Button>
-
-        <div className="flex-1 min-w-0 flex items-end gap-1 bg-muted/40 rounded-2xl border border-border/40 px-3 py-1.5 focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
-          <textarea
-            ref={textareaRef}
-            value={text}
-            onChange={handleTextChange}
-            onKeyDown={handleKeyDown}
-            placeholder={t("chat.input.placeholder")}
-            disabled={disabled || isSending}
-            rows={1}
-            className="flex-1 min-h-[22px] max-h-[120px] resize-none bg-transparent text-sm leading-relaxed outline-hidden placeholder:text-muted-foreground/60 py-0.5"
-          />
-          <div className="shrink-0 mb-0.5">
-            <ChatInputEmoji onSelect={handleEmojiSelect} disabled={disabled || isSending} />
+          <div className="flex items-end gap-0.5 p-1">
+            <ChatAttachButton onFiles={onAddFiles} disabled={isBlocked || pendingFiles.length >= MAX_FILES} />
+            <textarea
+              ref={textareaRef}
+              value={text}
+              onChange={handleTextChange}
+              onKeyDown={handleKeyDown}
+              placeholder={pendingFiles.length ? t("chat.input.caption_placeholder") : (placeholder ?? t("chat.input.placeholder"))}
+              aria-label={t("chat.input.label")}
+              disabled={disabled}
+              rows={1}
+              className="max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2.5 text-base leading-6 outline-hidden placeholder:text-muted-foreground md:text-[15px]"
+            />
+            <ChatInputEmoji onSelect={handleEmojiSelect} disabled={disabled} />
+            <Button
+              type="button"
+              size="icon"
+              onClick={handleSubmit}
+              disabled={!canSubmit}
+              title={t("chat.input.send_tooltip")}
+              aria-label={t("chat.input.send_tooltip")}
+              className="size-11 shrink-0 rounded-[13px]"
+            >
+              {isSending ? <Loader2Icon className="size-5 animate-spin" /> : <ArrowUpIcon className="size-5" />}
+            </Button>
           </div>
         </div>
-
-        <Button
-          type="button"
-          size="icon"
-          onClick={handleSubmit}
-          disabled={!canSubmit}
-          className="size-9 rounded-full shrink-0 mb-0.5 transition-all shadow-xs"
-          title={t("chat.input.send_tooltip")}
-        >
-          {isSending ? <Loader2Icon className="size-4 animate-spin" /> : <SendHorizontalIcon className="size-4" />}
-        </Button>
+        <p className="mt-1.5 hidden text-center text-xs text-muted-foreground @xl:block pointer-coarse:hidden">
+          {t("chat.input.hint")}
+        </p>
       </div>
     </div>
   );

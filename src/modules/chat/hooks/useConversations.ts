@@ -7,18 +7,7 @@ import { chatApi } from "../api/chatApi";
 import { chatKeys } from "../types/chat-keys";
 import { useChatGlobalListener } from "./useChatGlobalListener";
 
-export interface UseConversationsOptions {
-  activeConversationId?: number | null;
-  enableListener?: boolean;
-}
-
-export function useConversations(optionsOrActiveId?: number | null | UseConversationsOptions) {
-  const options: UseConversationsOptions =
-    typeof optionsOrActiveId === "number" || optionsOrActiveId === null || optionsOrActiveId === undefined
-      ? { activeConversationId: optionsOrActiveId, enableListener: true }
-      : { enableListener: true, ...optionsOrActiveId };
-
-  const { activeConversationId, enableListener = true } = options;
+export function useConversations({ enableListener = true }: { enableListener?: boolean } = {}) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
 
@@ -44,7 +33,7 @@ export function useConversations(optionsOrActiveId?: number | null | UseConversa
     },
   });
 
-  useChatGlobalListener(activeConversationId, enableListener);
+  useChatGlobalListener(enableListener);
 
   const totalUnreadCount = conversations.reduce((sum, c) => sum + (c.unread_count || 0), 0);
 

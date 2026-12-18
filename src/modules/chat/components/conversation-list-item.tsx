@@ -1,11 +1,12 @@
 "use client";
 
-import { CheckCheckIcon, FileIcon, UsersIcon } from "lucide-react";
+import { cn } from "cn";
 import { useAuth } from "@/context/auth-context";
 import { useTranslation } from "@/context/i18n-context";
-import { ChatAvatar } from "./chat-avatar";
+import { ConversationAvatar } from "./conversation-avatar";
 import { formatConversationTime } from "./chat-time-helper";
-import { getConversationTitle, getSubjectMetaText } from "../utils/conversation-display";
+import { getConversationTitle, getSubjectMetaText, isTeamChannel } from "../utils/conversation-display";
+import { getMessageExcerpt } from "../utils/message-quote";
 import type { Conversation } from "../types";
 
 interface Props {
@@ -18,73 +19,56 @@ interface Props {
 export function ConversationListItem({ conversation: conv, isSelected, isOnline, onSelect }: Props) {
   const { user } = useAuth();
   const { t, locale } = useTranslation();
-  const other = conv.other_user;
-  const isSubject = conv.type === "subject";
+  const isGroup = conv.type !== "direct";
   const title = getConversationTitle(conv, t("chat.messages.conversation"));
-  const subjectMeta = getSubjectMetaText(conv, locale, (count) =>
+  const groupMeta = getSubjectMetaText(conv, locale, (count) =>
     t("chat.subject.people_count", { count }),
   );
   const lastMsg = conv.latest_message;
   const isMine = lastMsg?.sender_id != null && lastMsg.sender_id === user?.id;
 
+  const unreadCount = conv.unread_count || 0;
+  const prefix = lastMsg?.is_deleted
+    ? ""
+    : isMine
+    ? t("chat.list.you_prefix")
+    : isGroup && lastMsg?.sender
+      ? `${lastMsg.sender.name.split(" ")[0]}: `
+      : "";
+
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`group relative flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-all ${
-        isSelected
-          ? "bg-primary/10 text-foreground font-medium shadow-2xs border border-primary/20"
-          : "hover:bg-muted/60 text-muted-foreground hover:text-foreground border border-transparent"
-      }`}
+      aria-current={isSelected ? "true" : undefined}
+      className={cn(
+        "flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors",
+        isSelected ? "bg-primary/10 dark:bg-primary/30" : "hover:bg-muted",
+      )}
     >
-      <div className="relative shrink-0">
-        {isSubject ? (
-          <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <UsersIcon className="size-4" />
-          </div>
-        ) : (
-          <ChatAvatar name={other?.name || title} avatarUrl={other?.avatar} color={other?.color} size="default" />
-        )}
-        {!isSubject && isOnline ? (
-          <span className="absolute bottom-0 right-0 size-3 rounded-full bg-emerald-500 ring-2 ring-background" />
-        ) : null}
-      </div>
+      <ConversationAvatar conversation={conv} isOnline={isOnline} />
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-1 mb-0.5">
-          <span className="truncate text-xs font-semibold text-foreground">{title}</span>
-          <span className="shrink-0 text-[10px] text-muted-foreground/75">
-            {formatConversationTime(conv.last_message_at || conv.updated_at)}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-sm font-semibold text-foreground">{title}</span>
+          <span className={cn("shrink-0 text-xs", unreadCount ? "font-medium text-primary" : "text-muted-foreground")}>
+            {formatConversationTime(conv.last_message_at || conv.updated_at, t)}
           </span>
-        </div>
+        </span>
 
-        {subjectMeta ? (
-          <p className="truncate text-[10px] text-muted-foreground/80 mb-0.5">{subjectMeta}</p>
-        ) : null}
+        {groupMeta ? <span className="truncate text-xs text-muted-foreground">{groupMeta}</span> : null}
 
-        <div className="flex items-center justify-between gap-1">
-          <div className="flex items-center gap-1 min-w-0 text-[11px] text-muted-foreground truncate">
-            {isMine && lastMsg ? (
-              <CheckCheckIcon
-                className={`size-3 shrink-0 ${lastMsg.is_read ? "text-sky-500 dark:text-sky-400" : "text-muted-foreground/60"}`}
-              />
-            ) : null}
-            {lastMsg?.attachments?.length && !lastMsg.body ? (
-              <span className="flex items-center gap-1 italic">
-                <FileIcon className="size-3" /> {t("chat.notifications.attachment")}
-              </span>
-            ) : (
-              <span className="truncate">{lastMsg?.body || t("chat.list.started_preview")}</span>
-            )}
-          </div>
-
-          {(conv.unread_count || 0) > 0 ? (
-            <span className="flex size-4.5 px-1 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground shadow-2xs">
-              {conv.unread_count}
+        <span className="flex items-center justify-between gap-2">
+          <span className={cn("truncate text-[13px]", unreadCount ? "font-semibold text-foreground" : "text-muted-foreground")}>
+            {lastMsg ? `${prefix}${isMine && lastMsg.is_deleted ? t("chat.delete.notice_mine") : getMessageExcerpt(lastMsg, t)}` : t(isTeamChannel(conv) ? "chat.team.no_messages" : "chat.list.started_preview")}
+          </span>
+          {unreadCount > 0 ? (
+            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
+              {unreadCount}
             </span>
           ) : null}
-        </div>
-      </div>
+        </span>
+      </span>
     </button>
   );
 }
