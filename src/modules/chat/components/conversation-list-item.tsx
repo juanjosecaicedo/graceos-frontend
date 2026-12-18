@@ -28,7 +28,9 @@ export function ConversationListItem({ conversation: conv, isSelected, isOnline,
   const isMine = lastMsg?.sender_id != null && lastMsg.sender_id === user?.id;
 
   const unreadCount = conv.unread_count || 0;
-  const prefix = isMine
+  const prefix = lastMsg?.is_deleted
+    ? ""
+    : isMine
     ? t("chat.list.you_prefix")
     : isGroup && lastMsg?.sender
       ? `${lastMsg.sender.name.split(" ")[0]}: `
@@ -58,7 +60,7 @@ export function ConversationListItem({ conversation: conv, isSelected, isOnline,
 
         <span className="flex items-center justify-between gap-2">
           <span className={cn("truncate text-[13px]", unreadCount ? "font-semibold text-foreground" : "text-muted-foreground")}>
-            {lastMsg ? `${prefix}${getMessageExcerpt(lastMsg, t)}` : t(isTeamChannel(conv) ? "chat.team.no_messages" : "chat.list.started_preview")}
+            {lastMsg ? `${prefix}${isMine && lastMsg.is_deleted ? t("chat.delete.notice_mine") : getMessageExcerpt(lastMsg, t)}` : t(isTeamChannel(conv) ? "chat.team.no_messages" : "chat.list.started_preview")}
           </span>
           {unreadCount > 0 ? (
             <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">

@@ -58,8 +58,12 @@ export interface ChatMessage {
   reply_to_id?: number | null;
   reply_to?: ChatReply | null;
   is_read?: boolean;
+  is_deleted?: boolean;
+  can_delete_for_everyone?: boolean;
   created_at: string;
 }
+
+export type DeleteScope = "everyone" | "me";
 
 export interface ConversationSubjectMeta {
   starts_at?: string | null;

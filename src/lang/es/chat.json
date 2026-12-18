@@ -123,5 +123,21 @@
     "readers_note": "El equipo ve en la app quién más lee su canal.",
     "composer": "Escribe al equipo como Administración",
     "no_messages": "Aún no hay mensajes"
+  },
+  "delete": {
+    "action": "Eliminar",
+    "more": "Más opciones",
+    "more_for": "Más opciones para: {text}",
+    "title": "¿Eliminar este mensaje?",
+    "description_everyone": "Si lo eliminas para todos, nadie podrá verlo y quedará el aviso «Se eliminó este mensaje».",
+    "description_me": "Dejará de aparecerte solo a ti. Los demás lo seguirán viendo.",
+    "for_me": "Eliminar para mí",
+    "for_everyone": "Eliminar para todos",
+    "cancel": "Cancelar",
+    "notice_mine": "Eliminaste este mensaje",
+    "notice_other": "Se eliminó este mensaje",
+    "done_everyone": "Mensaje eliminado para todos",
+    "done_me": "Mensaje eliminado para ti",
+    "failed": "No se pudo eliminar el mensaje"
   }
 }
