@@ -6,4 +6,5 @@ export const settingsKeys = {
   finance: () => [...settingsKeys.all, 'finance'] as const,
   notifications: () => [...settingsKeys.all, 'notifications'] as const,
   security: () => [...settingsKeys.all, 'security'] as const,
+  chat: () => [...settingsKeys.all, 'chat'] as const,
 }
