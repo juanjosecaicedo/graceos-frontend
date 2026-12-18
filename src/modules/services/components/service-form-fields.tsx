@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import ChurchField from "@/components/forms/ChurchField";
 import { ServiceScheduleFields } from "./service-schedule-fields";
+import { ServiceAudienceFields } from "./service-audience-fields";
 
 interface ServiceFormFieldsProps {
   form: UseFormReturn<ServiceFormData>;
@@ -50,6 +51,7 @@ export function ServiceFormFields({ form, t }: ServiceFormFieldsProps) {
         label={t("services.form.church")}
         placeholder={t("services.form.select_church")}
       />
+      <ServiceAudienceFields form={form} t={t} />
     </FieldGroup>
   );
 }

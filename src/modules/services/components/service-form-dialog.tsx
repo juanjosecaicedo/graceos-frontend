@@ -44,7 +44,7 @@ export function ServiceFormDialog({
           {t("services.form.new_service")}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-[580px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {selected ? t("services.form.edit_service") : t("services.form.create_service")}

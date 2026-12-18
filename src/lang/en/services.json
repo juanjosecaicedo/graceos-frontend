@@ -11,6 +11,9 @@
   "breadcrumbs": "Services",
   "table": {
     "name": "Service name",
+    "audience": "Audience",
+    "segmented": "Segmented",
+    "segmented_count": "{count} seg.",
     "description": "Description",
     "church": "Church",
     "day": "Day",
@@ -36,9 +39,22 @@
     "end_time": "End time",
     "church": "Church",
     "select_church": "Select a church",
+    "audience_section": "Audience & segmentation",
+    "audience_section_description": "Define who this service is aimed at and which members will see it and receive reminders.",
+    "target_audience": "Target audience",
+    "target_audience_placeholder": "Select target audience",
     "saving": "Saving...",
     "create_button": "Create Service",
     "update_button": "Update Service"
+  },
+  "target_audience": {
+    "general": "General (Whole church)",
+    "youth": "Youth",
+    "kids": "Kids",
+    "men": "Men",
+    "women": "Women",
+    "couples": "Couples",
+    "seniors": "Seniors"
   },
   "messages": {
     "create_error": "Error creating the service",
@@ -92,7 +108,16 @@
       "update_button": "Update",
       "save_button": "Save exception"
     },
-    "messages": {
+    "target_audience": {
+    "general": "General (Whole church)",
+    "youth": "Youth",
+    "kids": "Kids",
+    "men": "Men",
+    "women": "Women",
+    "couples": "Couples",
+    "seniors": "Seniors"
+  },
+  "messages": {
       "load_error": "Error loading service exceptions",
       "create_success": "Service exception saved successfully",
       "create_error": "Error saving service exception",

@@ -3,6 +3,7 @@ import { CalendarOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ServiceResource } from "@/modules/services/types";
 import CellChurch from "@/components/cell-chruch";
+import { ServiceAudienceBadge } from "./service-audience-badge";
 
 const DAY_KEYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
 
@@ -41,6 +42,17 @@ export const getServiceColumns = (
     accessorKey: "attributes.description",
     header: t("services.table.description"),
     cell: ({ row }) => <p className="text-sm text-gray-500">{row.original.attributes.description ?? "—"}</p>,
+  },
+  {
+    accessorKey: "attributes.target_audience",
+    header: t("services.table.audience"),
+    cell: ({ row }) => (
+      <ServiceAudienceBadge
+        audience={row.original.attributes.target_audience}
+        recipients={row.original.attributes.notification_recipients}
+        t={t}
+      />
+    ),
   },
   {
     accessorKey: "attributes.church.data.name",

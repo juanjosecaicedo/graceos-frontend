@@ -11,6 +11,9 @@
   "breadcrumbs": "Servicios",
   "table": {
     "name": "Nombre del servicio",
+    "audience": "Audiencia",
+    "segmented": "Segmentado",
+    "segmented_count": "{count} seg.",
     "description": "Descripción",
     "church": "Iglesia",
     "day": "Día",
@@ -36,9 +39,22 @@
     "end_time": "Hora de finalización",
     "church": "Iglesia",
     "select_church": "Selecciona una iglesia",
+    "audience_section": "Audiencia y segmentación",
+    "audience_section_description": "Define a quién está dirigido este servicio y qué miembros lo verán y recibirán recordatorios.",
+    "target_audience": "Audiencia objetivo",
+    "target_audience_placeholder": "Selecciona la audiencia",
     "saving": "Guardando...",
     "create_button": "Crear Servicio",
     "update_button": "Actualizar Servicio"
+  },
+  "target_audience": {
+    "general": "General (Toda la iglesia)",
+    "youth": "Jóvenes",
+    "kids": "Niños",
+    "men": "Caballeros",
+    "women": "Damas",
+    "couples": "Parejas",
+    "seniors": "Adultos mayores"
   },
   "messages": {
     "create_error": "Error al crear el servicio",
@@ -92,7 +108,16 @@
       "update_button": "Actualizar",
       "save_button": "Guardar excepción"
     },
-    "messages": {
+    "target_audience": {
+    "general": "General (Toda la iglesia)",
+    "youth": "Jóvenes",
+    "kids": "Niños",
+    "men": "Caballeros",
+    "women": "Damas",
+    "couples": "Parejas",
+    "seniors": "Adultos mayores"
+  },
+  "messages": {
       "load_error": "Error al obtener las excepciones de servicio",
       "create_success": "Excepción de servicio guardada correctamente",
       "create_error": "Error al guardar la excepción de servicio",

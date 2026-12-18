@@ -4,15 +4,13 @@ import { useMemo, useState } from "react";
 import { CalendarOff } from "lucide-react";
 import { PermissionGuard, usePermissions } from "@/components/auth/permission-guard";
 import { Button } from "@/components/ui/button";
-import { DAYS_OF_WEEK } from "@/lib/utils";
-import { DataTable, DataTableFilter } from "@/components/data-table";
+import { DataTable } from "@/components/data-table";
 import { ServiceResource } from "../types";
 import { getServiceColumns } from "./service-columns";
 import { ServiceFormDialog } from "./service-form-dialog";
 import { ServiceExceptionsDialog } from "./service-exceptions-dialog";
 import { useServicesContentState } from "../hooks/useServicesContentState";
-
-const DAY_KEYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
+import { useServiceTableFilters } from "../hooks/useServiceTableFilters";
 
 export default function ServicesContent() {
   const state = useServicesContentState();
@@ -23,22 +21,13 @@ export default function ServicesContent() {
   const [exceptionsService, setExceptionsService] = useState<ServiceResource | null>(null);
 
   const columns = useMemo(() => getServiceColumns(state.t), [state.t]);
-
-  const filters: DataTableFilter[] = [
-    {
-      key: "day",
-      label: state.t("services.table.day"),
-      onChange: (value: string) => urlState.setFilter("day", value),
-      value: urlState.filters.day,
-      options: [
-        { label: state.t("common.all"), value: "all" },
-        ...DAYS_OF_WEEK.map((day) => ({
-          label: state.t(`common.days.${DAY_KEYS[day.value - 1] ?? "monday"}`),
-          value: day.value.toString(),
-        })),
-      ],
-    },
-  ];
+  const filters = useServiceTableFilters({
+    day: urlState.filters.day,
+    targetAudience: urlState.filters.target_audience,
+    onChangeDay: (value) => urlState.setFilter("day", value),
+    onChangeTargetAudience: (value) => urlState.setFilter("target_audience", value),
+    t: state.t,
+  });
 
   return (
     <>
