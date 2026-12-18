@@ -274,7 +274,8 @@
     "defaults_restored": "Valores por defecto restaurados",
     "cache_cleared": "Cache limpiado",
     "cache_success": "El cache ha sido limpiado exitosamente.",
-    "smtp_save_success": "La configuración SMTP ha sido guardada correctamente."
+    "smtp_save_success": "La configuración SMTP ha sido guardada correctamente.",
+    "chat_updated": "Las opciones del chat se guardaron."
   },
   "saved_success": "Configuración guardada exitosamente",
   "sections": {
@@ -347,6 +348,11 @@
       "title": "Seguridad y sesiones",
       "description": "Duración de sesión, intentos de acceso, contraseñas y auditoría.",
       "keywords": "sesión, intentos, contraseña, auditoría, retención"
+    },
+    "chat": {
+      "title": "Chat",
+      "description": "Qué pueden hacer los miembros entre sí en el chat de la app.",
+      "keywords": "chat, mensajes, canales, miembros, congregaciones"
     }
   },
   "nav": {
@@ -380,5 +386,16 @@
     "loading": "Cargando...",
     "spanish": "Español",
     "english": "Inglés"
+  },
+  "chat": {
+    "members_title": "Chat entre miembros (app)",
+    "members_description": "Los canales de equipos y de programaciones no dependen de estas opciones.",
+    "direct_label": "Mensajes uno a uno",
+    "direct_description": "Los miembros pueden escribirse de forma privada. Cada uno puede desactivarlo en su perfil.",
+    "channels_label": "Crear canales",
+    "channels_description": "Cualquier miembro crea grupos con quien elija, y los líderes crean canales extra para su equipo.",
+    "cross_church_label": "Con miembros de otras congregaciones",
+    "cross_church_description": "Permite escribir a miembros de otras iglesias de la red y agregarlos a canales.",
+    "off_note": "Al desactivar una opción, los chats que ya existen se ocultan sin borrarse y vuelven si la activas de nuevo."
   }
 }

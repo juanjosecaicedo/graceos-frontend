@@ -13,6 +13,7 @@ import { DashboardSection } from "../components/sections/dashboard-section"
 import { BillingSection } from "../components/sections/billing-section"
 import { NotificationsSection } from "../components/sections/notifications-section"
 import { SecuritySection } from "../components/sections/security-section"
+import { ChatSection } from "../components/sections/chat-section"
 import type { SettingsSectionSlug } from "./settings-sections"
 
 /** Only the active section is mounted, so only its settings are fetched. */
@@ -30,5 +31,6 @@ export const SETTINGS_SECTION_COMPONENTS: Record<SettingsSectionSlug, ComponentT
   absences: AbsencesSettingsTab,
   "daily-challenge": DailyChallengeSettingsTab,
   "daily-verses": DailyVerseSettingsContent,
+  chat: ChatSection,
   security: SecuritySection,
 }

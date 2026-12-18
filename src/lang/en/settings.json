@@ -274,7 +274,8 @@
     "defaults_restored": "Default values restored",
     "cache_cleared": "Cache cleared",
     "cache_success": "The cache has been successfully cleared.",
-    "smtp_save_success": "SMTP configuration has been saved correctly."
+    "smtp_save_success": "SMTP configuration has been saved correctly.",
+    "chat_updated": "The chat options were saved."
   },
   "saved_success": "Settings saved successfully",
   "sections": {
@@ -347,6 +348,11 @@
       "title": "Security and sessions",
       "description": "Session length, sign-in attempts, passwords and audit log.",
       "keywords": "session, attempts, password, audit, retention"
+    },
+    "chat": {
+      "title": "Chat",
+      "description": "What members can do among themselves in the app's chat.",
+      "keywords": "chat, messages, channels, members, congregations"
     }
   },
   "nav": {
@@ -380,5 +386,16 @@
     "loading": "Loading...",
     "spanish": "Spanish",
     "english": "English"
+  },
+  "chat": {
+    "members_title": "Chat between members (app)",
+    "members_description": "Team and schedule channels do not depend on these options.",
+    "direct_label": "One-to-one messages",
+    "direct_description": "Members can write to each other privately. Each one can turn it off in their profile.",
+    "channels_label": "Create channels",
+    "channels_description": "Any member creates groups with whoever they choose, and leaders create extra channels for their team.",
+    "cross_church_label": "With members of other congregations",
+    "cross_church_description": "Allows writing to members of other churches in the network and adding them to channels.",
+    "off_note": "Turning an option off hides the existing chats without deleting them; they come back if you turn it on again."
   }
 }
