@@ -11,6 +11,7 @@ export function getAttachmentLabel(
 }
 
 export function getMessageExcerpt(message: ChatMessage, t: TranslationFn): string {
+  if (message.is_deleted) return t("chat.delete.notice_other");
   return message.body || getAttachmentLabel(message.attachments?.[0], t);
 }
 

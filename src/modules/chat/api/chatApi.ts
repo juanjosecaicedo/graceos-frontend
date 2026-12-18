@@ -1,4 +1,4 @@
-import type { ChatMessage, ChatUser, Conversation, SendMessagePayload } from "../types";
+import type { ChatMessage, ChatUser, Conversation, DeleteScope, SendMessagePayload } from "../types";
 
 export const chatApi = {
   async getContacts(search?: string): Promise<ChatUser[]> {
@@ -66,6 +66,19 @@ export const chatApi = {
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || "Error sending message");
+    }
+    return res.json();
+  },
+
+  async deleteMessage(conversationId: number, messageId: number, scope: DeleteScope): Promise<{ message: string }> {
+    const res = await fetch(`/api/chat/conversations/${conversationId}/messages/${messageId}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ for: scope }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || "Error deleting message");
     }
     return res.json();
   },

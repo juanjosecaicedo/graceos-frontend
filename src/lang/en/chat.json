@@ -123,5 +123,21 @@
     "readers_note": "The team sees in the app who else reads its channel.",
     "composer": "Write to the team as Administration",
     "no_messages": "No messages yet"
+  },
+  "delete": {
+    "action": "Delete",
+    "more": "More options",
+    "more_for": "More options for: {text}",
+    "title": "Delete this message?",
+    "description_everyone": "If you delete it for everyone, nobody will be able to see it and the notice “This message was deleted” will remain.",
+    "description_me": "It will disappear only for you. Everyone else will still see it.",
+    "for_me": "Delete for me",
+    "for_everyone": "Delete for everyone",
+    "cancel": "Cancel",
+    "notice_mine": "You deleted this message",
+    "notice_other": "This message was deleted",
+    "done_everyone": "Message deleted for everyone",
+    "done_me": "Message deleted for you",
+    "failed": "The message could not be deleted"
   }
 }
