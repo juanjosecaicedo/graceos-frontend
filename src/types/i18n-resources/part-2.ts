@@ -2,6 +2,7 @@
 import type ns_incomes from "@/lang/es/incomes.json";
 import type ns_inventories from "@/lang/es/inventories.json";
 import type ns_invoices from "@/lang/es/invoices.json";
+import type ns_kids_checkin from "@/lang/es/kids_checkin.json";
 import type ns_login from "@/lang/es/login.json";
 import type ns_members from "@/lang/es/members.json";
 import type ns_news from "@/lang/es/news.json";
@@ -43,12 +44,12 @@ import type ns_validate_code from "@/lang/es/validate_code.json";
 import type ns_validation from "@/lang/es/validation.json";
 import type ns_volunteering from "@/lang/es/volunteering.json";
 import type ns_word_search from "@/lang/es/word_search.json";
-import type ns_worship from "@/lang/es/worship.json";
 
 export type Part2 = {
   "incomes": typeof ns_incomes;
   "inventories": typeof ns_inventories;
   "invoices": typeof ns_invoices;
+  "kids_checkin": typeof ns_kids_checkin;
   "login": typeof ns_login;
   "members": typeof ns_members;
   "news": typeof ns_news;
@@ -90,5 +91,4 @@ export type Part2 = {
   "validation": typeof ns_validation;
   "volunteering": typeof ns_volunteering;
   "word_search": typeof ns_word_search;
-  "worship": typeof ns_worship;
 };

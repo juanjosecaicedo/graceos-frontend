@@ -1,0 +1,235 @@
+{
+  "breadcrumb": "Check-in infantil",
+  "age": "{years} a {months} m",
+  "allergy": "Alergia: {allergies}",
+  "alert_reason": {
+    "crying": "Está llorando",
+    "diaper": "Necesita cambio de pañal",
+    "feeling_sick": "Se siente mal",
+    "other": "Otro motivo"
+  },
+  "alert_status": {
+    "sent": "Avisado, sin respuesta",
+    "on_my_way": "Va en camino",
+    "unavailable": "No puede ir"
+  },
+  "live": {
+    "title": "Check-in infantil",
+    "description": "Lo que pasa hoy en los salones de niños, en vivo.",
+    "open_station": "Abrir estación",
+    "rooms": "Salones",
+    "settings": "Ajustes",
+    "stats": {
+      "in_rooms": "Niños en salones",
+      "families": "Familias",
+      "checked_out": "Entregados"
+    },
+    "rooms_title": "Salones",
+    "no_rooms": "Aún no hay salones. Créalos para empezar.",
+    "occupancy": "{count} / {capacity}",
+    "occupancy_label": "Ocupación del salón",
+    "teachers_needed": "Maestros necesarios: {count}",
+    "allergies": "{count} con alergias",
+    "pending_title": "Entregas por aprobar",
+    "pending_empty": "No hay entregas pendientes.",
+    "pending_text": "{person} quiere recoger a {child}.",
+    "approve": "Aprobar",
+    "reject": "Rechazar",
+    "approved": "Entrega aprobada",
+    "rejected": "Entrega rechazada",
+    "decide_error": "No se pudo registrar la decisión",
+    "alerts_title": "Avisos sin respuesta",
+    "alerts_empty": "Todos los avisos tienen respuesta."
+  },
+  "station": {
+    "title": "Estación de check-in",
+    "description": "Escanea el QR de los padres o busca la familia.",
+    "breadcrumb": "Estación",
+    "service": "Servicio",
+    "no_services": "No hay servicios hoy",
+    "no_services_hint": "El check-in se registrará sin servicio.",
+    "scan_label": "Código QR",
+    "scan_hint": "Con un lector de QR basta con escanear: el código se escribe solo.",
+    "scan_button": "Buscar QR",
+    "scan_error": "No encontramos ese QR",
+    "search_placeholder": "Familia, apellido, teléfono o documento",
+    "no_results": "No hay familias con esa búsqueda.",
+    "children_list": "Niños: {names}",
+    "no_children": "Esta familia no tiene niños registrados.",
+    "back": "Volver",
+    "prechecked_hint": "Los padres hicieron pre-check-in desde la app.",
+    "room": "Salón",
+    "room_placeholder": "Elegir salón",
+    "note_placeholder": "Nota para el maestro (opcional)",
+    "confirm": "Hacer check-in",
+    "checkin_success": "Check-in registrado",
+    "checkin_error": "No se pudo hacer el check-in"
+  },
+  "label": {
+    "title": "Listo, {family}",
+    "code": "Código de recogida",
+    "code_hint": "Los padres lo ven en la app; lo pedirán al recoger.",
+    "no_room": "Sin salón",
+    "printing_pending": "La impresión de etiquetas llegará más adelante; por ahora la etiqueta es digital.",
+    "next_family": "Siguiente familia"
+  },
+  "rooms": {
+    "title": "Salones",
+    "description": "Salones por edad, cupo y maestros.",
+    "breadcrumb": "Salones",
+    "new": "Nuevo salón",
+    "empty": "Aún no hay salones.",
+    "open": "Ver salón",
+    "edit": "Editar salón",
+    "delete": "Eliminar",
+    "inactive": "Inactivo",
+    "in_room": "{count} en el salón",
+    "age_range": "De {from} a {to}",
+    "delete_title": "¿Eliminar el salón {name}?",
+    "delete_description": "Los check-ins anteriores se conservan, pero ya no se podrá asignar este salón.",
+    "created": "Salón creado",
+    "updated": "Salón actualizado",
+    "deleted": "Salón eliminado",
+    "save_error": "No se pudo guardar el salón",
+    "delete_error": "No se pudo eliminar el salón",
+    "create_title": "Nuevo salón",
+    "create_description": "Define el rango de edad y el cupo.",
+    "create_breadcrumb": "Nuevo",
+    "edit_title": "Editar salón",
+    "edit_description": "Cambia el rango de edad, el cupo o la ubicación.",
+    "edit_breadcrumb": "Editar",
+    "form": {
+      "name": "Nombre",
+      "location": "Ubicación",
+      "is_active": "Activo",
+      "min_age": "Edad mínima",
+      "max_age": "Edad máxima",
+      "years": "Años",
+      "months": "Meses",
+      "capacity": "Cupo (vacío = sin límite)",
+      "kids_per_teacher": "Niños por maestro",
+      "create": "Crear salón",
+      "save": "Guardar cambios"
+    }
+  },
+  "room": {
+    "title": "Salón",
+    "description": "Niños presentes ahora, con alergias y notas.",
+    "count": "{count} niños en el salón",
+    "empty": "No hay niños en este salón ahora.",
+    "call_parents": "Avisar a los padres",
+    "hand_over": "Entregar",
+    "alert_title": "{name} necesita a sus padres",
+    "alert_description": "Les llegará una notificación al celular. Si uno no puede venir, avisamos al otro.",
+    "alert_message": "Mensaje",
+    "alert_send": "Enviar aviso",
+    "alert_sent": "Avisamos a los padres",
+    "alert_error": "No se pudo enviar el aviso"
+  },
+  "checkout": {
+    "page_title": "Entrega segura",
+    "page_description": "Confirma el código y quién recoge.",
+    "breadcrumb": "Entrega",
+    "title": "Entregar a {name}",
+    "not_in_room": "Este niño ya no está en el salón.",
+    "code": "Código de la etiqueta",
+    "code_ok": "Código correcto",
+    "code_wrong": "El código no coincide",
+    "who": "¿Quién lo recoge?",
+    "no_people": "La familia no tiene personas autorizadas.",
+    "guardian": "Acudiente",
+    "authorized": "Autorizado",
+    "document": "Documento terminado en {last4}",
+    "no_photo": "Sin foto",
+    "unlisted": "Otra persona",
+    "unlisted_hint": "Si no está en la lista, un líder debe aprobar la entrega.",
+    "submit": "Entregar",
+    "success": "Niño entregado",
+    "pending": "Un líder debe aprobar esta entrega",
+    "error": "No se pudo entregar"
+  },
+  "settings": {
+    "title": "Ajustes del check-in",
+    "description": "Reglas de seguridad, check-in y etiquetas.",
+    "breadcrumb": "Ajustes",
+    "save": "Guardar ajustes",
+    "save_success": "Ajustes guardados",
+    "save_error": "No se pudieron guardar los ajustes",
+    "sections": {
+      "security": {
+        "title": "Seguridad",
+        "description": "Cómo se entrega a cada niño."
+      },
+      "checkin": {
+        "title": "Check-in",
+        "description": "Pre-check-in y asignación de salones."
+      },
+      "labels": {
+        "title": "Etiquetas",
+        "description": "La impresión llegará más adelante; hoy la etiqueta es digital."
+      }
+    },
+    "fields": {
+      "require_code": {
+        "label": "Exigir código al entregar",
+        "description": "El acudiente muestra el código de su etiqueta o de la app."
+      },
+      "show_pickup_photo": {
+        "label": "Mostrar foto al entregar",
+        "description": "El maestro compara la cara con la foto que subieron los padres."
+      },
+      "leader_approves_unlisted": {
+        "label": "Un líder aprueba a quien no está en la lista",
+        "description": "Si se desactiva, cualquiera con el código puede recoger."
+      },
+      "notify_family_on_checkout": {
+        "label": "Avisar a la familia al entregar",
+        "description": "Notificación con quién recogió y a qué hora."
+      },
+      "allow_precheckin": {
+        "label": "Pre-check-in desde la app",
+        "description": "Los padres llegan con el QR listo."
+      },
+      "auto_assign_room": {
+        "label": "Asignar salón por edad",
+        "description": "La estación sugiere el salón según la edad."
+      },
+      "block_when_full": {
+        "label": "Bloquear salón lleno",
+        "description": "No permite check-in cuando se alcanza el cupo."
+      },
+      "open_minutes_before": {
+        "label": "Abrir check-in (minutos antes)",
+        "description": "Cuánto antes del servicio se puede hacer check-in."
+      },
+      "print_allergy_on_label": {
+        "label": "Alergias en la etiqueta",
+        "description": "Destaca las alergias en la etiqueta del niño."
+      },
+      "print_guardian_label": {
+        "label": "Etiqueta para el acudiente",
+        "description": "Con el código de recogida."
+      },
+      "send_digital_label": {
+        "label": "Etiqueta digital en la app",
+        "description": "Los padres ven el código y el salón en la app."
+      }
+    }
+  },
+  "validation": {
+    "number": "Ingresa un número.",
+    "positive": "Debe ser mayor que cero.",
+    "name_required": "El nombre es obligatorio.",
+    "name_max": "Máximo 150 caracteres.",
+    "location_max": "Máximo 150 caracteres.",
+    "age_range": "La edad máxima debe ser mayor o igual a la mínima.",
+    "open_minutes": "Entre 0 y 240 minutos.",
+    "code_length": "El código tiene 4 caracteres.",
+    "person_required": "Elige quién recoge o escribe su nombre.",
+    "message_max": "Máximo 255 caracteres.",
+    "message_required": "Escribe el motivo.",
+    "note_max": "Máximo 500 caracteres.",
+    "qr_required": "Escanea o escribe el código.",
+    "select_child": "Selecciona al menos un niño."
+  }
+}

@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  Baby,
   BookUser,
   CalendarCog,
   Grid3x3,
@@ -23,6 +24,7 @@ export const pastoralCareGroup = navGroup("pastoral_care", Heart, [
 export const communityGroup = navGroup("community", HeartHandshake, [
   navSubItem("small_groups", "/small-groups", Users2, ["view_small_groups"]),
   navSubItem("prayer_requests", "/prayer-requests", HeartHandshake, ["view_prayer_requests"]),
+  navSubItem("kids_checkin", "/kids-checkin", Baby, ["view_kids_checkin", "operate_kids_checkin"]),
   navSubItem("testimonies", "/testimonies", MessageSquare, ["view_testimonies"]),
   navSubItem("volunteering", "/volunteering", HeartHandshake, ["view_volunteer_opportunities"]),
 ]);
