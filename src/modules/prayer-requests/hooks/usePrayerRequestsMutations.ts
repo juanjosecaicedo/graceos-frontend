@@ -18,6 +18,7 @@ export const usePrayerRequestsMutations = () => {
       queryClient.invalidateQueries({ queryKey: prayerRequestKeys.detail(id) });
     }
     queryClient.invalidateQueries({ queryKey: prayerRequestKeys.lists() });
+    queryClient.invalidateQueries({ queryKey: prayerRequestKeys.statistics() });
   };
 
   const create = useMutation<{ data: PrayerRequestResource }, ApiError, CreatePrayerRequestData>({
@@ -48,7 +49,7 @@ export const usePrayerRequestsMutations = () => {
   });
 
   const answer = useMutation<{ data: PrayerRequestResource }, ApiError, { id: string | number } & AnswerPrayerRequestData>({
-    mutationFn: ({ id, answered_note }) => prayerRequestsApi.answer(id, { answered_note }),
+    mutationFn: ({ id, ...data }) => prayerRequestsApi.answer(id, data),
     onError: (err) => toast.error(t("prayer_requests.messages.answer_error"), { description: err.message }),
     onSuccess: (_data, vars) => { toast.success(t("prayer_requests.messages.answer_success")); invalidate(vars.id); },
   });

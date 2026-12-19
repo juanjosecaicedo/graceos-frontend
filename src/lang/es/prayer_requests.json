@@ -12,7 +12,11 @@
     "all": "Todos",
     "status_label": "Estado",
     "visibility_label": "Visibilidad",
-    "search_placeholder": "Buscar por título o descripción..."
+    "search_placeholder": "Buscar por título o descripción...",
+    "category_label": "Categoría",
+    "attention_label": "Atención",
+    "only_urgent": "Solo urgentes",
+    "only_needs_renewal": "Por renovar"
   },
   "status": {
     "active": "Activa",
@@ -31,7 +35,9 @@
     "visibility": "Visibilidad",
     "status": "Estado",
     "prayers_count": "Oraciones",
-    "created_at": "Fecha"
+    "created_at": "Fecha",
+    "category": "Categoría",
+    "encouragements_count": "Ánimo"
   },
   "actions": {
     "view": "Ver detalle",
@@ -61,7 +67,10 @@
     "description": "Agrega una nota opcional de testimonio o agradecimiento.",
     "note_label": "Nota de respuesta (opcional)",
     "note_placeholder": "Ej. Dios respondió esta petición...",
-    "submit": "Confirmar respuesta"
+    "submit": "Confirmar respuesta",
+    "share_label": "Compartir como testimonio",
+    "share_help": "Se crea un testimonio pendiente de aprobación en Testimonios.",
+    "anonymous_label": "Publicar el testimonio de forma anónima"
   },
   "create": {
     "title": "Nueva Petición de Oración",
@@ -77,14 +86,18 @@
     "visibility_label": "Visibilidad",
     "description_label": "Descripción",
     "description_placeholder": "Describe el motivo de oración...",
-    "submit_create": "Crear petición"
+    "submit_create": "Crear petición",
+    "category_label": "Categoría",
+    "urgent_label": "Es urgente",
+    "urgent_help": "Avisa de inmediato por push al equipo de intercesores de la iglesia."
   },
   "validation": {
     "member_required": "Debes seleccionar un miembro.",
     "title_min": "El título debe tener al menos 3 caracteres.",
     "title_max": "El título no puede superar 255 caracteres.",
     "description_min": "La descripción debe tener al menos 5 caracteres.",
-    "answered_note_max": "La nota no puede superar 2000 caracteres."
+    "answered_note_max": "La nota no puede superar 2000 caracteres.",
+    "answered_note_required_for_testimony": "Escribe cómo fue respondida para compartirla como testimonio."
   },
   "messages": {
     "create_success": "Petición de oración creada.",
@@ -99,5 +112,100 @@
     "moderate_unarchive_success": "Petición desarchivada.",
     "answer_success": "Petición marcada como respondida.",
     "answer_error": "Error al marcar la petición como respondida."
+  },
+  "category": {
+    "health": "Salud",
+    "family": "Familia",
+    "provision": "Finanzas",
+    "work_studies": "Trabajo y estudios",
+    "salvation": "Salvación",
+    "spiritual_life": "Vida espiritual",
+    "other": "Otra"
+  },
+  "stats": {
+    "active": "Activas",
+    "urgent": "Urgentes",
+    "answered_this_month": "Respondidas este mes",
+    "pending_encouragements": "Mensajes por revisar"
+  },
+  "urgency": {
+    "urgent": "Urgente",
+    "urgent_notified": "Urgente · intercesores avisados",
+    "needs_renewal": "Por renovar"
+  },
+  "activity": {
+    "encouragements": "Mensajes de ánimo ({count})",
+    "updates": "Actualizaciones ({count})",
+    "prayers": "Quiénes oran ({count})"
+  },
+  "encouragements": {
+    "unknown_member": "Miembro",
+    "status": {
+      "published": "Publicado",
+      "pending": "Por revisar",
+      "hidden": "Oculto"
+    },
+    "hidden_by": "Ocultado por {name}",
+    "approve": "Aprobar",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "empty": "Aún no hay mensajes de ánimo.",
+    "moderate_error": "No se pudo moderar el mensaje",
+    "approve_success": "Mensaje publicado",
+    "hide_success": "Mensaje ocultado"
+  },
+  "updates": {
+    "empty": "El autor aún no ha publicado actualizaciones."
+  },
+  "prayers": {
+    "empty": "Nadie ha marcado que está orando todavía."
+  },
+  "wall_card": {
+    "title": "Muro de oración",
+    "renewal": "Renovación",
+    "renewal_requested": "Se pidió renovar el {date}",
+    "renewed_on": "Renovada el {date}",
+    "renewal_none": "Aún no se ha pedido renovar",
+    "view_testimony": "Ver en testimonios",
+    "mark_urgent": "Marcar como urgente",
+    "remove_urgent": "Quitar urgencia"
+  },
+  "settings": {
+    "open_button": "Ajustes del muro",
+    "title": "Ajustes del muro de oración",
+    "description": "Se aplican a la iglesia seleccionada.",
+    "breadcrumb": "Ajustes",
+    "intercessors_title": "Equipo de intercesores",
+    "intercessors_help": "Reciben un push cuando alguien marca su petición como urgente.",
+    "team_label": "Equipo",
+    "team_placeholder": "Selecciona un equipo",
+    "team_search": "Buscar equipo…",
+    "team_empty": "No hay equipos",
+    "team_none": "Ningún equipo",
+    "notify_pastors": "Avisar también a los pastores de la iglesia",
+    "renewal_title": "Renovación",
+    "renewal_help": "Mantiene el muro vigente sin que nadie tenga que limpiarlo.",
+    "renewal_days": "Pedir renovación después de",
+    "archive_after_days": "Archivar si el autor no responde en",
+    "days_active": "días activa",
+    "days": "días",
+    "encouragements_title": "Mensajes de ánimo",
+    "encouragements_help": "Mensajes cortos que los miembros dejan en una petición.",
+    "encouragements_enabled": "Permitir mensajes de ánimo",
+    "encouragements_require_review": "Revisar cada mensaje antes de publicarlo",
+    "encouragements_require_review_help": "Quedan pendientes hasta que un líder los apruebe.",
+    "encouragement_max_length": "Largo máximo",
+    "characters": "caracteres",
+    "categories_title": "Categorías visibles",
+    "categories_help": "Oculta las que tu iglesia no use. Las peticiones existentes no cambian.",
+    "save": "Guardar ajustes",
+    "save_success": "Ajustes guardados",
+    "save_error": "No se pudieron guardar los ajustes",
+    "validation": {
+      "number": "Escribe un número.",
+      "renewal_days": "Entre 1 y 365 días.",
+      "archive_after_days": "Entre 1 y 90 días.",
+      "max_length": "Entre 20 y 500 caracteres."
+    }
   }
 }

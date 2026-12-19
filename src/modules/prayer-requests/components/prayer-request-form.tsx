@@ -5,12 +5,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import MemberComboboxField from "@/components/member-field";
 import { useTranslation } from "@/context/i18n-context";
 import { CreatePrayerRequestData } from "../types";
 import { CreatePrayerRequestFormValues, createPrayerRequestSchema } from "../validations";
+import { PrayerRequestWallFields } from "./prayer-request-wall-fields";
 
 interface Props {
   isPending: boolean;
@@ -24,7 +24,9 @@ export function PrayerRequestForm({ isPending, onCancel, onSubmit }: Props) {
 
   const form = useForm<CreatePrayerRequestFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { member_id: 0, title: "", description: "", visibility: "public" },
+    defaultValues: {
+      member_id: 0, title: "", description: "", visibility: "public", category: "other", is_urgent: false,
+    },
   });
 
   const handleSubmit = form.handleSubmit(async (values) => {
@@ -59,23 +61,6 @@ export function PrayerRequestForm({ isPending, onCancel, onSubmit }: Props) {
           )}
         />
         <Controller
-          control={form.control} name="visibility"
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel>{t("prayer_requests.form.visibility_label")}</FieldLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="public">{t("prayer_requests.visibility.public")}</SelectItem>
-                  <SelectItem value="anonymous">{t("prayer_requests.visibility.anonymous")}</SelectItem>
-                  <SelectItem value="pastoral_only">{t("prayer_requests.visibility.pastoral_only")}</SelectItem>
-                </SelectContent>
-              </Select>
-              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-            </Field>
-          )}
-        />
-        <Controller
           control={form.control} name="description"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
@@ -85,6 +70,7 @@ export function PrayerRequestForm({ isPending, onCancel, onSubmit }: Props) {
             </Field>
           )}
         />
+        <PrayerRequestWallFields control={form.control} />
       </FieldGroup>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" onClick={onCancel}>{t("common.cancel")}</Button>

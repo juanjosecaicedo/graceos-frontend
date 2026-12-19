@@ -12,6 +12,8 @@ import { usePrayerRequestsMutations } from "../hooks/usePrayerRequestsMutations"
 import { PrayerRequestDetailMainCard } from "./prayer-request-detail-main-card";
 import { PrayerRequestDetailSidebar } from "./prayer-request-detail-sidebar";
 import { PrayerRequestAnswerDialog } from "./prayer-request-answer-dialog";
+import { PrayerRequestActivityTabs } from "./prayer-request-activity-tabs";
+import { PrayerRequestWallCard } from "./prayer-request-wall-card";
 
 export function PrayerRequestDetailContent({
   request,
@@ -27,7 +29,7 @@ export function PrayerRequestDetailContent({
   const canDelete = hasPermission(PERMISSIONS.PRAYER_REQUESTS.DELETE);
 
   const [answerOpen, setAnswerOpen] = useState(false);
-  const { destroy, moderate, answer, isLoading } = usePrayerRequestsMutations();
+  const { destroy, moderate, answer, update, isLoading } = usePrayerRequestsMutations();
   const dateFnsLocale = locale === "es" ? es : enUS;
 
   const formatDate = (val: string | null | undefined): string => {
@@ -42,9 +44,11 @@ export function PrayerRequestDetailContent({
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
           <PrayerRequestDetailMainCard request={request} formatDate={formatDate} t={t} />
+          <PrayerRequestActivityTabs request={request} formatDate={formatDate} />
         </div>
+        <div className="space-y-4">
         <PrayerRequestDetailSidebar
           request={request}
           canEdit={canEdit}
@@ -60,6 +64,11 @@ export function PrayerRequestDetailContent({
           formatDate={formatDate}
           t={t}
         />
+        <PrayerRequestWallCard
+          request={request} canEdit={canEdit} isMutating={isLoading} formatDate={formatDate}
+          onToggleUrgent={(is_urgent) => update.mutate({ id: request.id, is_urgent })}
+        />
+        </div>
       </div>
 
       <PrayerRequestAnswerDialog
@@ -67,8 +76,8 @@ export function PrayerRequestDetailContent({
         onOpenChange={setAnswerOpen}
         request={request}
         isPending={answer.isPending}
-        onConfirm={async (id, answered_note) => {
-          await answer.mutateAsync({ id, answered_note });
+        onConfirm={async (id, data) => {
+          await answer.mutateAsync({ id, ...data });
         }}
       />
     </>
