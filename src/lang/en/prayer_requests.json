@@ -12,7 +12,11 @@
     "all": "All",
     "status_label": "Status",
     "visibility_label": "Visibility",
-    "search_placeholder": "Search by title or description..."
+    "search_placeholder": "Search by title or description...",
+    "category_label": "Category",
+    "attention_label": "Attention",
+    "only_urgent": "Urgent only",
+    "only_needs_renewal": "To renew"
   },
   "status": {
     "active": "Active",
@@ -31,7 +35,9 @@
     "visibility": "Visibility",
     "status": "Status",
     "prayers_count": "Prayers",
-    "created_at": "Date"
+    "created_at": "Date",
+    "category": "Category",
+    "encouragements_count": "Encouragement"
   },
   "actions": {
     "view": "View detail",
@@ -61,7 +67,10 @@
     "description": "Add an optional testimony or gratitude note.",
     "note_label": "Answered note (optional)",
     "note_placeholder": "E.g. God answered this prayer...",
-    "submit": "Confirm answered"
+    "submit": "Confirm answered",
+    "share_label": "Share as testimony",
+    "share_help": "Creates a testimony waiting for approval in Testimonies.",
+    "anonymous_label": "Publish the testimony anonymously"
   },
   "create": {
     "title": "New Prayer Request",
@@ -77,14 +86,18 @@
     "visibility_label": "Visibility",
     "description_label": "Description",
     "description_placeholder": "Describe the prayer request...",
-    "submit_create": "Create request"
+    "submit_create": "Create request",
+    "category_label": "Category",
+    "urgent_label": "Urgent",
+    "urgent_help": "Sends a push right away to the church's intercessor team."
   },
   "validation": {
     "member_required": "Please select a member.",
     "title_min": "Title must be at least 3 characters.",
     "title_max": "Title cannot exceed 255 characters.",
     "description_min": "Description must be at least 5 characters.",
-    "answered_note_max": "Note cannot exceed 2000 characters."
+    "answered_note_max": "Note cannot exceed 2000 characters.",
+    "answered_note_required_for_testimony": "Describe how it was answered to share it as a testimony."
   },
   "messages": {
     "create_success": "Prayer request created.",
@@ -99,5 +112,100 @@
     "moderate_unarchive_success": "Prayer request unarchived.",
     "answer_success": "Prayer request marked as answered.",
     "answer_error": "Failed to mark prayer request as answered."
+  },
+  "category": {
+    "health": "Health",
+    "family": "Family",
+    "provision": "Finances",
+    "work_studies": "Work and studies",
+    "salvation": "Salvation",
+    "spiritual_life": "Spiritual life",
+    "other": "Other"
+  },
+  "stats": {
+    "active": "Active",
+    "urgent": "Urgent",
+    "answered_this_month": "Answered this month",
+    "pending_encouragements": "Messages to review"
+  },
+  "urgency": {
+    "urgent": "Urgent",
+    "urgent_notified": "Urgent · intercessors notified",
+    "needs_renewal": "To renew"
+  },
+  "activity": {
+    "encouragements": "Encouragements ({count})",
+    "updates": "Updates ({count})",
+    "prayers": "Praying ({count})"
+  },
+  "encouragements": {
+    "unknown_member": "Member",
+    "status": {
+      "published": "Published",
+      "pending": "Pending review",
+      "hidden": "Hidden"
+    },
+    "hidden_by": "Hidden by {name}",
+    "approve": "Approve",
+    "hide": "Hide",
+    "show": "Show",
+    "empty": "No encouragements yet.",
+    "moderate_error": "Could not moderate the message",
+    "approve_success": "Message published",
+    "hide_success": "Message hidden"
+  },
+  "updates": {
+    "empty": "The author has not posted updates yet."
+  },
+  "prayers": {
+    "empty": "Nobody has marked that they are praying yet."
+  },
+  "wall_card": {
+    "title": "Prayer wall",
+    "renewal": "Renewal",
+    "renewal_requested": "Renewal asked on {date}",
+    "renewed_on": "Renewed on {date}",
+    "renewal_none": "Renewal not asked yet",
+    "view_testimony": "View in testimonies",
+    "mark_urgent": "Mark as urgent",
+    "remove_urgent": "Remove urgency"
+  },
+  "settings": {
+    "open_button": "Wall settings",
+    "title": "Prayer wall settings",
+    "description": "They apply to the selected church.",
+    "breadcrumb": "Settings",
+    "intercessors_title": "Intercessor team",
+    "intercessors_help": "They get a push when someone marks their request as urgent.",
+    "team_label": "Team",
+    "team_placeholder": "Select a team",
+    "team_search": "Search team…",
+    "team_empty": "No teams",
+    "team_none": "No team",
+    "notify_pastors": "Also notify the church's pastors",
+    "renewal_title": "Renewal",
+    "renewal_help": "Keeps the wall current without anyone cleaning it up.",
+    "renewal_days": "Ask to renew after",
+    "archive_after_days": "Archive if the author does not answer in",
+    "days_active": "days active",
+    "days": "days",
+    "encouragements_title": "Encouragement messages",
+    "encouragements_help": "Short messages members leave on a request.",
+    "encouragements_enabled": "Allow encouragement messages",
+    "encouragements_require_review": "Review each message before publishing it",
+    "encouragements_require_review_help": "They stay pending until a leader approves them.",
+    "encouragement_max_length": "Maximum length",
+    "characters": "characters",
+    "categories_title": "Visible categories",
+    "categories_help": "Hide the ones your church does not use. Existing requests do not change.",
+    "save": "Save settings",
+    "save_success": "Settings saved",
+    "save_error": "Could not save the settings",
+    "validation": {
+      "number": "Enter a number.",
+      "renewal_days": "Between 1 and 365 days.",
+      "archive_after_days": "Between 1 and 90 days.",
+      "max_length": "Between 20 and 500 characters."
+    }
   }
 }

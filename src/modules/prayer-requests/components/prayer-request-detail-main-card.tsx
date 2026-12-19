@@ -6,6 +6,8 @@ import { CheckCircle2, Heart, Mail, Phone, ShieldAlert, User } from "lucide-reac
 import { PrayerRequestResource } from "../types";
 import { PrayerRequestStatusBadge } from "./prayer-request-status-badge";
 import { PrayerRequestVisibilityBadge } from "./prayer-request-visibility-badge";
+import { PrayerRequestCategoryBadge } from "./prayer-request-category-badge";
+import { PrayerRequestUrgencyBadge } from "./prayer-request-urgency-badge";
 
 interface Props {
   request: PrayerRequestResource;
@@ -27,6 +29,8 @@ export function PrayerRequestDetailMainCard({ request, formatDate, t }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <PrayerRequestStatusBadge status={attrs.status} />
             <PrayerRequestVisibilityBadge visibility={attrs.visibility} />
+            <PrayerRequestCategoryBadge category={attrs.category} />
+            <PrayerRequestUrgencyBadge isUrgent={attrs.is_urgent} needsRenewal={attrs.needs_renewal} notified={Boolean(attrs.urgent_notified_at)} />
             {attrs.is_moderated && (
               <Badge variant="secondary">{t("prayer_requests.detail.moderated_badge")}</Badge>
             )}
