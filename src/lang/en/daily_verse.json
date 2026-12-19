@@ -51,7 +51,9 @@
     "approve": "Approve",
     "request_changes": "Request changes",
     "publish": "Publish",
-    "resend_link": "Resend link"
+    "resend_link": "Resend link",
+    "delete_verse": "Delete verse",
+    "remove_video": "Disapprove video"
   },
   "statuses": {
     "scheduled": "Scheduled",
@@ -102,6 +104,17 @@
     "cancel_prompt": "Enter cancellation reason (optional):",
     "request_changes_prompt": "Describe the changes requested from the member:",
     "reason_placeholder": "Write the reason or instructions for the member..."
+  },
+  "moderation": {
+    "delete_verse_title": "Delete daily verse",
+    "delete_verse_description": "This will permanently delete the daily verse, its video, thumbnail, views, reactions, and comments, and cancel the assignment so the date can be reassigned.",
+    "delete_verse_confirm": "Yes, delete verse",
+    "remove_video_title": "Disapprove and remove video",
+    "remove_video_description": "This will permanently delete the video and thumbnail from storage while keeping the daily verse text and summary intact.",
+    "remove_video_confirm": "Yes, remove video",
+    "reason_label": "Reason (optional)",
+    "reason_placeholder": "E.g. Inappropriate video or violates community guidelines...",
+    "reason_max": "The reason may not exceed 1000 characters."
   },
   "form": {
     "assigned_date": "Assigned date",

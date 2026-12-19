@@ -411,6 +411,7 @@ export const PERMISSIONS = {
     REASSIGN: 'daily_verses.reassign',
     SETTINGS: 'daily_verses.settings',
     STATS: 'daily_verses.stats',
+    DELETE: 'daily_verses.delete',
   },
 
   // Prayer Requests entity

@@ -9,6 +9,8 @@ import {
   Pencil,
   RefreshCw,
   Send,
+  Trash2,
+  VideoOff,
   XCircle,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -21,12 +23,15 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { cn } from "cn";
 import { useDailyVerseAssignment } from "../hooks/useDailyVerseAssignments";
 import { useDailyVerseAssignmentMutations } from "../hooks/useDailyVerseAssignmentMutations";
+import { useDailyVerseModerationMutations } from "../hooks/useDailyVerseModerationMutations";
 import { useSingleDailyVerseStats } from "../hooks/useDailyVerseStats";
 import { getAssignmentStatusStyle } from "../utils/status-styles";
+import type { ModerationActionMode } from "../validations/moderation";
 import { AssignmentStatusTimeline } from "./AssignmentStatusTimeline";
 import { DailyVerseCardPreview } from "./DailyVerseCardPreview";
 import { DailyVerseStoryPreview } from "./DailyVerseStoryPreview";
 import { VerseMetricsPanel } from "./VerseMetricsPanel";
+import { VerseModerationDialog } from "./VerseModerationDialog";
 import { VerseEngagementSection } from "./engagement/VerseEngagementSection";
 import { VerseSummaryCard } from "./engagement/VerseSummaryCard";
 
@@ -35,9 +40,11 @@ export function AssignmentDetailContent({ id }: { id: string }) {
   const { isSystem, hasPermission } = usePermissions();
   const { data, isLoading } = useDailyVerseAssignment(id);
   const mutations = useDailyVerseAssignmentMutations();
+  const moderation = useDailyVerseModerationMutations(id);
 
   const [actionPanel, setActionPanel] = useState<"none" | "cancel" | "changes">("none");
   const [reasonText, setReasonText] = useState("");
+  const [moderationMode, setModerationMode] = useState<ModerationActionMode | null>(null);
 
   const attrs = data?.data?.attributes;
   const verse = attrs?.daily_verse?.attributes;
@@ -56,8 +63,19 @@ export function AssignmentDetailContent({ id }: { id: string }) {
   const canAssign = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.ASSIGN);
   const canReassign = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.REASSIGN);
   const canApprove = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.APPROVE);
+  const canDelete = isSystem || hasPermission(PERMISSIONS.DAILY_VERSES.DELETE);
+  const canModerateVideo = canApprove || canDelete;
   const isPublished = attrs.status === "published";
   const isActive = Boolean(attrs.active_date);
+
+  const handleConfirmModeration = async (reason?: string) => {
+    if (!verseId || !moderationMode) return;
+    if (moderationMode === "delete_verse") {
+      await moderation.deleteVerse.mutateAsync({ dailyVerseId: verseId, reason });
+    } else {
+      await moderation.removeVideo.mutateAsync({ dailyVerseId: verseId, reason });
+    }
+  };
 
   const handleConfirmPanel = async () => {
     if (actionPanel === "cancel") {
@@ -151,6 +169,16 @@ export function AssignmentDetailContent({ id }: { id: string }) {
                 {t("common.cancel")}
               </Button>
             )}
+            {canDelete && verseId && (
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => setModerationMode("delete_verse")}
+              >
+                <Trash2 className="size-4 mr-1.5" />
+                {t("daily_verse.actions.delete_verse")}
+              </Button>
+            )}
           </div>
         </CardHeader>
 
@@ -211,9 +239,21 @@ export function AssignmentDetailContent({ id }: { id: string }) {
 
             {verse.video_url && (
               <Card>
-                <CardHeader className="flex flex-row items-center justify-between">
+                <CardHeader className="flex flex-row items-center justify-between gap-2">
                   <CardTitle className="text-base">{t("daily_verse.detail.video_player")}</CardTitle>
-                  <Badge variant="outline">{verse.video_transcode_status}</Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant="outline">{verse.video_transcode_status}</Badge>
+                    {canModerateVideo && verseId && (
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                        onClick={() => setModerationMode("remove_video")}
+                      >
+                        <VideoOff className="size-4 mr-1.5" />
+                        {t("daily_verse.actions.remove_video")}
+                      </Button>
+                    )}
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <video
@@ -276,6 +316,13 @@ export function AssignmentDetailContent({ id }: { id: string }) {
 
       <AssignmentStatusTimeline
         logs={(attrs.status_logs ?? []).map((log) => log)}
+      />
+
+      <VerseModerationDialog
+        mode={moderationMode}
+        isPending={moderation.deleteVerse.isPending || moderation.removeVideo.isPending}
+        onClose={() => setModerationMode(null)}
+        onConfirm={handleConfirmModeration}
       />
     </div>
   );
