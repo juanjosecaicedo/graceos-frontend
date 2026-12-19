@@ -12,7 +12,7 @@ type Roster = { data: KidCheckinResource[] };
 
 const pendingAlert = (checkinId: number, data: KidAlertData): KidGuardianAlert => ({
   id: 0, kid_checkin_id: checkinId, reason: data.reason, reason_label: "", message: data.message ?? null,
-  status: "sent", status_label: "", responded_at: null, created_at: new Date().toISOString(),
+  status: "sent", status_label: "", responded_by: null, responded_at: null, created_at: new Date().toISOString(),
 });
 type Live = { data: KidsCheckinLive };
 

@@ -29,7 +29,7 @@ export interface KidGuardianAlert {
   message: string | null;
   status: "sent" | "on_my_way" | "unavailable";
   status_label: string;
-  responded_by?: string;
+  responded_by: string | null;
   responded_at: string | null;
   created_at: string | null;
 }
@@ -37,16 +37,16 @@ export interface KidGuardianAlert {
 export interface KidCheckinAttributes {
   member_id: number;
   child: { id: number; first_name: string; last_name: string; full_name: string; age_months: number | null } | null;
-  room?: { id: number; name: string; location: string | null };
+  room: { id: number; name: string; location: string | null } | null;
   status: KidCheckinStatus;
   status_label: string;
   note: string | null;
-  allergies?: string | null;
-  medical_notes?: string | null;
+  allergies: string | null;
+  medical_notes: string | null;
   checked_in_at: string | null;
   checked_out_at: string | null;
   picked_up_by_name: string | null;
-  open_alert?: KidGuardianAlert | null;
+  open_alert: KidGuardianAlert | null;
 }
 export type KidCheckinResource = ApiResource<KidCheckinAttributes>;
 
