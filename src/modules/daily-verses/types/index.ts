@@ -315,6 +315,7 @@ export interface PresignedUploadData {
   expires_in_seconds: number;
 }
 
+export type DailyVerseResource = ApiResource<DailyVerseAttributes>;
 export type DailyVerseAssignmentResource = ApiResource<DailyVerseAssignmentAttributes>;
 export type DailyVerseAssignmentCollection = ApiCollection<DailyVerseAssignmentAttributes>;
 export type DailyVerseFallbackResource = ApiResource<DailyVerseFallbackAttributes>;

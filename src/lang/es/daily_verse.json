@@ -51,7 +51,9 @@
     "approve": "Aprobar",
     "request_changes": "Solicitar cambios",
     "publish": "Publicar",
-    "resend_link": "Reenviar enlace"
+    "resend_link": "Reenviar enlace",
+    "delete_verse": "Eliminar versículo",
+    "remove_video": "Desaprobar video"
   },
   "statuses": {
     "scheduled": "Programado",
@@ -102,6 +104,17 @@
     "cancel_prompt": "Ingresa el motivo de cancelación (opcional):",
     "request_changes_prompt": "Describe qué cambios debe realizar el miembro:",
     "reason_placeholder": "Escribe el motivo o indicaciones para el miembro..."
+  },
+  "moderation": {
+    "delete_verse_title": "Eliminar versículo diario",
+    "delete_verse_description": "Esta acción eliminará permanentemente el versículo diario, su video, miniatura, vistas, reacciones y comentarios, y cancelará la asignación liberando la fecha para reasignarla.",
+    "delete_verse_confirm": "Sí, eliminar versículo",
+    "remove_video_title": "Desaprobar y eliminar video",
+    "remove_video_description": "Esta acción eliminará permanentemente el video y su miniatura de almacenamiento, pero mantendrá el texto y resumen del versículo diario.",
+    "remove_video_confirm": "Sí, eliminar video",
+    "reason_label": "Motivo (opcional)",
+    "reason_placeholder": "Ej. Video inapropiado o incumple las normas de la comunidad...",
+    "reason_max": "El motivo no puede superar los 1000 caracteres."
   },
   "form": {
     "assigned_date": "Fecha asignada",
