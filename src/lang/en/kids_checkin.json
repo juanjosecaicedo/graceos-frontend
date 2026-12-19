@@ -1,0 +1,235 @@
+{
+  "breadcrumb": "Kids check-in",
+  "age": "{years} y {months} m",
+  "allergy": "Allergy: {allergies}",
+  "alert_reason": {
+    "crying": "Is crying",
+    "diaper": "Needs a diaper change",
+    "feeling_sick": "Feels sick",
+    "other": "Other reason"
+  },
+  "alert_status": {
+    "sent": "Notified, no answer",
+    "on_my_way": "On the way",
+    "unavailable": "Can't come"
+  },
+  "live": {
+    "title": "Kids check-in",
+    "description": "What is happening in the kids' rooms today, live.",
+    "open_station": "Open station",
+    "rooms": "Rooms",
+    "settings": "Settings",
+    "stats": {
+      "in_rooms": "Kids in rooms",
+      "families": "Families",
+      "checked_out": "Picked up"
+    },
+    "rooms_title": "Rooms",
+    "no_rooms": "No rooms yet. Create them to get started.",
+    "occupancy": "{count} / {capacity}",
+    "occupancy_label": "Room occupancy",
+    "teachers_needed": "Teachers needed: {count}",
+    "allergies": "{count} with allergies",
+    "pending_title": "Pickups to approve",
+    "pending_empty": "No pickups waiting.",
+    "pending_text": "{person} wants to pick up {child}.",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "Pickup approved",
+    "rejected": "Pickup rejected",
+    "decide_error": "Could not record the decision",
+    "alerts_title": "Unanswered calls",
+    "alerts_empty": "Every call has an answer."
+  },
+  "station": {
+    "title": "Check-in station",
+    "description": "Scan the parents' QR or search for the family.",
+    "breadcrumb": "Station",
+    "service": "Service",
+    "no_services": "No services today",
+    "no_services_hint": "The check-in will be recorded without a service.",
+    "scan_label": "QR code",
+    "scan_hint": "With a QR reader just scan: the code types itself.",
+    "scan_button": "Find QR",
+    "scan_error": "That QR was not found",
+    "search_placeholder": "Family, last name, phone or document",
+    "no_results": "No families match that search.",
+    "children_list": "Kids: {names}",
+    "no_children": "This family has no children registered.",
+    "back": "Back",
+    "prechecked_hint": "The parents pre-checked in from the app.",
+    "room": "Room",
+    "room_placeholder": "Choose a room",
+    "note_placeholder": "Note for the teacher (optional)",
+    "confirm": "Check in",
+    "checkin_success": "Check-in recorded",
+    "checkin_error": "Could not check in"
+  },
+  "label": {
+    "title": "Done, {family}",
+    "code": "Pickup code",
+    "code_hint": "Parents see it in the app; it will be asked at pickup.",
+    "no_room": "No room",
+    "printing_pending": "Label printing is coming later; for now the label is digital.",
+    "next_family": "Next family"
+  },
+  "rooms": {
+    "title": "Rooms",
+    "description": "Rooms by age, capacity and teachers.",
+    "breadcrumb": "Rooms",
+    "new": "New room",
+    "empty": "No rooms yet.",
+    "open": "Open room",
+    "edit": "Edit room",
+    "delete": "Delete",
+    "inactive": "Inactive",
+    "in_room": "{count} in the room",
+    "age_range": "From {from} to {to}",
+    "delete_title": "Delete the {name} room?",
+    "delete_description": "Past check-ins are kept, but this room can no longer be assigned.",
+    "created": "Room created",
+    "updated": "Room updated",
+    "deleted": "Room deleted",
+    "save_error": "Could not save the room",
+    "delete_error": "Could not delete the room",
+    "create_title": "New room",
+    "create_description": "Set the age range and capacity.",
+    "create_breadcrumb": "New",
+    "edit_title": "Edit room",
+    "edit_description": "Change the age range, capacity or location.",
+    "edit_breadcrumb": "Edit",
+    "form": {
+      "name": "Name",
+      "location": "Location",
+      "is_active": "Active",
+      "min_age": "Minimum age",
+      "max_age": "Maximum age",
+      "years": "Years",
+      "months": "Months",
+      "capacity": "Capacity (empty = no limit)",
+      "kids_per_teacher": "Kids per teacher",
+      "create": "Create room",
+      "save": "Save changes"
+    }
+  },
+  "room": {
+    "title": "Room",
+    "description": "Kids here now, with allergies and notes.",
+    "count": "{count} kids in the room",
+    "empty": "No kids in this room right now.",
+    "call_parents": "Call the parents",
+    "hand_over": "Hand over",
+    "alert_title": "{name} needs their parents",
+    "alert_description": "They will get a notification on their phone. If one can't come, we tell the other.",
+    "alert_message": "Message",
+    "alert_send": "Send",
+    "alert_sent": "The parents were notified",
+    "alert_error": "Could not send the call"
+  },
+  "checkout": {
+    "page_title": "Secure pickup",
+    "page_description": "Confirm the code and who is picking up.",
+    "breadcrumb": "Pickup",
+    "title": "Hand over {name}",
+    "not_in_room": "This child is no longer in the room.",
+    "code": "Label code",
+    "code_ok": "Code is correct",
+    "code_wrong": "The code does not match",
+    "who": "Who is picking up?",
+    "no_people": "The family has no authorized people.",
+    "guardian": "Guardian",
+    "authorized": "Authorized",
+    "document": "Document ending in {last4}",
+    "no_photo": "No photo",
+    "unlisted": "Someone else",
+    "unlisted_hint": "If they are not on the list, a leader must approve the pickup.",
+    "submit": "Hand over",
+    "success": "Child handed over",
+    "pending": "A leader must approve this pickup",
+    "error": "Could not hand over"
+  },
+  "settings": {
+    "title": "Check-in settings",
+    "description": "Security, check-in and label rules.",
+    "breadcrumb": "Settings",
+    "save": "Save settings",
+    "save_success": "Settings saved",
+    "save_error": "Could not save the settings",
+    "sections": {
+      "security": {
+        "title": "Security",
+        "description": "How each child is handed over."
+      },
+      "checkin": {
+        "title": "Check-in",
+        "description": "Pre-check-in and room assignment."
+      },
+      "labels": {
+        "title": "Labels",
+        "description": "Printing is coming later; today the label is digital."
+      }
+    },
+    "fields": {
+      "require_code": {
+        "label": "Require the code at pickup",
+        "description": "The guardian shows the code on their label or in the app."
+      },
+      "show_pickup_photo": {
+        "label": "Show photo at pickup",
+        "description": "The teacher compares the face with the photo the parents uploaded."
+      },
+      "leader_approves_unlisted": {
+        "label": "A leader approves people not on the list",
+        "description": "If off, anyone with the code can pick up."
+      },
+      "notify_family_on_checkout": {
+        "label": "Tell the family at pickup",
+        "description": "Notification with who picked up and when."
+      },
+      "allow_precheckin": {
+        "label": "Pre-check-in from the app",
+        "description": "Parents arrive with the QR ready."
+      },
+      "auto_assign_room": {
+        "label": "Assign room by age",
+        "description": "The station suggests the room by age."
+      },
+      "block_when_full": {
+        "label": "Block full rooms",
+        "description": "No check-in once capacity is reached."
+      },
+      "open_minutes_before": {
+        "label": "Open check-in (minutes before)",
+        "description": "How early before the service check-in opens."
+      },
+      "print_allergy_on_label": {
+        "label": "Allergies on the label",
+        "description": "Highlights allergies on the child's label."
+      },
+      "print_guardian_label": {
+        "label": "Guardian label",
+        "description": "With the pickup code."
+      },
+      "send_digital_label": {
+        "label": "Digital label in the app",
+        "description": "Parents see the code and the room in the app."
+      }
+    }
+  },
+  "validation": {
+    "number": "Enter a number.",
+    "positive": "Must be greater than zero.",
+    "name_required": "The name is required.",
+    "name_max": "At most 150 characters.",
+    "location_max": "At most 150 characters.",
+    "age_range": "The maximum age must be greater than or equal to the minimum.",
+    "open_minutes": "Between 0 and 240 minutes.",
+    "code_length": "The code has 4 characters.",
+    "person_required": "Choose who is picking up or type their name.",
+    "message_max": "At most 255 characters.",
+    "message_required": "Write the reason.",
+    "note_max": "At most 500 characters.",
+    "qr_required": "Scan or type the code.",
+    "select_child": "Select at least one child."
+  }
+}
