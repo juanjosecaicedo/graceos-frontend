@@ -22,6 +22,7 @@ export function useChatConversationSocket(
 ) {
   const { user } = useAuth();
   const userId = user?.id;
+  const userName = user?.name;
   const queryClient = useQueryClient();
   const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
   const typingTimer = useRef<NodeJS.Timeout | null>(null);
@@ -91,9 +92,9 @@ export function useChatConversationSocket(
   const sendTypingWhisper = useCallback((isTyping: boolean) => {
     if (!convId || !userId || typeof window === "undefined") return;
     try {
-      getEcho()?.private(`chat.conversation.${convId}`).whisper("typing", { userId, isTyping });
+      getEcho()?.private(`chat.conversation.${convId}`).whisper("typing", { userId, name: userName, isTyping });
     } catch {}
-  }, [convId, userId]);
+  }, [convId, userId, userName]);
 
   return { isOtherUserTyping, sendTypingWhisper };
 }
