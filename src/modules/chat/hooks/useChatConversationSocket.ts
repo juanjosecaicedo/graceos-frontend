@@ -91,9 +91,9 @@ export function useChatConversationSocket(
   const sendTypingWhisper = useCallback((isTyping: boolean) => {
     if (!convId || !userId || typeof window === "undefined") return;
     try {
-      getEcho()?.private(`chat.conversation.${convId}`).whisper("typing", { userId, isTyping });
+      getEcho()?.private(`chat.conversation.${convId}`).whisper("typing", { userId, name: user?.name, isTyping });
     } catch {}
-  }, [convId, userId]);
+  }, [convId, userId, user?.name]);
 
   return { isOtherUserTyping, sendTypingWhisper };
 }
