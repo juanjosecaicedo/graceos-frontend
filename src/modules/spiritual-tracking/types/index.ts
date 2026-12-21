@@ -19,6 +19,7 @@ export interface SpiritualTrackingAttributes {
   status: "active" | "inactive" | "transferred";
   spiritual_level?: string | null;
   color?: string | null;
+  avatar_url?: string | null;
   membership_date: string | null;
   baptized: boolean;
   is_pastor: boolean;

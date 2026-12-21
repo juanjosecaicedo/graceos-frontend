@@ -24,7 +24,7 @@ export function createAppointmentColumns(t: TFn, locale: string): ColumnDef<Appo
         const fullName = `${member.first_name} ${member.last_name}`;
         return (
           <div className="flex items-center gap-2">
-            <UserAvatar name={fullName} color={member.color} />
+            <UserAvatar name={fullName} color={member.color} avatar={member.avatar_url ?? undefined} />
             <div className="flex flex-col">
               <span className="text-sm font-medium leading-none">{fullName}</span>
               <span className="text-xs text-muted-foreground">{member.email}</span>

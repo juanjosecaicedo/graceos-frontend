@@ -33,6 +33,7 @@ export const MembersContent = () => {
     () => ({
       page: urlState.page, perPage: urlState.perPage,
       status: urlState.filters.status, spiritual_level: urlState.filters.spiritual_level,
+      avatar_type: urlState.filters.avatar_type,
       church_id: urlState.filters.church_id, search: urlState.search || undefined,
       sortBy: urlState.sortKey || undefined,
       sortOrder: urlState.sortKey ? urlState.sortDirection : undefined,
@@ -58,6 +59,8 @@ export const MembersContent = () => {
           spiritualLevel: urlState.filters.spiritual_level,
           onStatusChange: (v) => urlState.setFilter("status", v),
           onSpiritualLevelChange: (v) => urlState.setFilter("spiritual_level", v),
+          avatarType: urlState.filters.avatar_type,
+          onAvatarTypeChange: (v) => urlState.setFilter("avatar_type", v),
           t,
         })}
         onResetFilters={urlState.resetFilters} loading={isLoading}

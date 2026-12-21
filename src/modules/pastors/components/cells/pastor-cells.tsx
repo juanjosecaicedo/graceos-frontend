@@ -17,7 +17,8 @@ export function PastorMemberCell({ pastor }: { pastor: PastorResource }) {
   const member = pastor.attributes.member?.data
   const fullName = member?.full_name ?? `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()
   const color = member?.color ?? "#94a3b8"
-  const avatarUrl = (member as { avatar?: string } | undefined)?.avatar
+  const avatarUrl = (member as { avatar?: string; avatar_url?: string | null } | undefined)?.avatar_url
+    ?? (member as { avatar?: string } | undefined)?.avatar
 
   return (
     <div className="flex items-center gap-3">

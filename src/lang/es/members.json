@@ -60,7 +60,8 @@
     "phone": "Teléfono",
     "spiritual_level": "Nivel Espiritual",
     "baptism": "Bautismo",
-    "position": "Cargo / Puesto"
+    "position": "Cargo / Puesto",
+    "avatar": "Imagen"
   },
   "filters": {
     "search": "Buscar miembros...",
@@ -78,7 +79,9 @@
     "type": "Tipo",
     "all_types": "Todos",
     "employees": "Empleados",
-    "only_members": "Solo Miembros"
+    "only_members": "Solo Miembros",
+    "avatar": "Imagen",
+    "all_avatars": "Todas las imágenes"
   },
   "status": {
     "active": "Activo",
@@ -386,5 +389,39 @@
     "last_name_required": "El apellido es obligatorio.",
     "church_required": "Debes seleccionar una iglesia.",
     "invalid_email": "Ingresa un correo electrónico válido."
+  },
+  "avatar": {
+    "types": {
+      "photo": "Foto",
+      "preset": "Avatar",
+      "initials": "Iniciales"
+    },
+    "change": "Cambiar imagen del miembro",
+    "dialog_title": "Imagen de perfil",
+    "dialog_description": "Elige un avatar del pack o sube una foto de {name}.",
+    "tab_pack": "Avatares",
+    "tab_photo": "Foto",
+    "pack_label": "Pack de avatares",
+    "photo_hint": "JPG, PNG o WebP de hasta 5 MB. Usa una foto cuadrada con el rostro centrado.",
+    "choose_photo": "Elegir foto",
+    "choose_other_photo": "Elegir otra foto",
+    "save": "Guardar imagen",
+    "remove_photo": "Retirar foto (moderación)",
+    "remove_avatar": "Volver a las iniciales",
+    "remove_photo_title": "¿Retirar la foto de este miembro?",
+    "remove_photo_description": "El miembro volverá a mostrar sus iniciales y recibirá una notificación en la app.",
+    "remove_avatar_title": "¿Volver a las iniciales?",
+    "remove_avatar_description": "El miembro mostrará sus iniciales hasta que elija otra imagen.",
+    "remove_confirm": "Retirar",
+    "messages": {
+      "updated": "Imagen de perfil actualizada",
+      "error": "No se pudo actualizar la imagen"
+    },
+    "validation": {
+      "preset_required": "Elige un avatar del pack.",
+      "photo_required": "Elige una foto.",
+      "photo_type": "La foto debe ser JPG, PNG o WebP.",
+      "photo_size": "La foto no puede pesar más de 5 MB."
+    }
   }
 }

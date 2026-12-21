@@ -10,6 +10,7 @@ export interface TeamMemberAttributes {
       last_name: string
       email: string | null
       phone?: string | null
+      avatar_url?: string | null
       color: string
     }
   }
