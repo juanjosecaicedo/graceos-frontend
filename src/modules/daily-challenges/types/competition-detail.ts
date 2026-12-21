@@ -34,6 +34,7 @@ export interface CompetitionUnitVotes {
 }
 
 export interface CompetitionCandidate {
+  avatar_url?: string | null;
   id: number;
   member_id: number;
   name: string;

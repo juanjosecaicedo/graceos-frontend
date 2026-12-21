@@ -2,6 +2,7 @@ export type LessonCommentType = "question" | "comment" | "suggestion";
 export type LessonCommentStatus = "unanswered" | "resolved" | "hidden";
 
 export interface LessonCommentAuthor {
+  avatar_url?: string | null;
   member_id: number | null;
   user_id: number | null;
   name: string;

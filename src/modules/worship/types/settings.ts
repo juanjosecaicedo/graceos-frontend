@@ -48,6 +48,7 @@ export interface SaveWorshipPositionPayload {
 }
 
 export interface WorshipOrganizerAttributes {
+  avatar_url?: string | null;
   church_id: number;
   member_id: number;
   full_name: string;

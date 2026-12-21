@@ -10,7 +10,7 @@ export interface PrayerEncouragementAttributes {
   status: PrayerEncouragementStatus;
   status_label?: string;
   member_id: number;
-  member?: { id: number; first_name: string; last_name: string; full_name: string } | null;
+  member?: { id: number; first_name: string; last_name: string; full_name: string; avatar_url?: string | null } | null;
   moderated_by?: number | null;
   moderated_by_name?: string | null;
   moderated_at?: string | null;
@@ -25,7 +25,7 @@ export interface PrayerRequestUpdateAttributes {
 
 export interface PrayerInteractionAttributes {
   member_id: number;
-  member?: { id: number; full_name: string } | null;
+  member?: { id: number; full_name: string; avatar_url?: string | null } | null;
   prayed_at: string;
 }
 

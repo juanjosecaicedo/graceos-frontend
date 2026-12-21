@@ -6,6 +6,7 @@ import type {
 } from "react-hook-form";
 
 export interface MemberMultiSelectItem {
+  avatar_url?: string | null;
   id: number;
   full_name: string;
   color?: string;

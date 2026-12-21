@@ -21,7 +21,7 @@ export function PublicMemberProfileHeader({ member, onLogout, t }: Props) {
       <CardContent className="p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <UserAvatar name={name} color={member.color || undefined} className="h-16 w-16 text-xl shadow-md border-2 border-background" />
+            <UserAvatar name={name} color={member.color || undefined} avatar={member.avatar_url ?? undefined} className="h-16 w-16 text-xl shadow-md border-2 border-background" />
             <div className="space-y-1">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">{name}</h2>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

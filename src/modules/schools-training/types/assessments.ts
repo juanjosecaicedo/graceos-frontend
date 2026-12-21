@@ -59,6 +59,7 @@ export type SaveCourseAssessmentData = Omit<
 > & { questions?: AssessmentQuestionAttributes[] };
 
 export interface AssessmentMemberResult {
+  member_avatar_url?: string | null;
   member_id: number;
   member_name: string;
   member_color: string | null;

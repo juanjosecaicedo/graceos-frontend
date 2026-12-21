@@ -22,10 +22,10 @@ export const getChurchResponsiblesColumns = (t: TFunction): ColumnDef<ChurchResp
     accessorKey: "fullName",
     header: t("churches.responsibles.table.columns.responsible"),
     cell: ({ row }) => {
-      const { firstName, lastName, fullName, color } = row.original
+      const { firstName, lastName, fullName, color, avatarUrl } = row.original
       return (
         <div className="flex items-center gap-2">
-          <UserAvatar name={`${firstName} ${lastName}`} color={color ?? undefined} className="h-9 w-9" />
+          <UserAvatar name={`${firstName} ${lastName}`} color={color ?? undefined} avatar={avatarUrl || undefined} className="h-9 w-9" />
           <div>
             <div className="font-semibold">{fullName}</div>
             <div className="text-xs text-muted-foreground">{t("churches.responsibles.table.columns.person")}</div>

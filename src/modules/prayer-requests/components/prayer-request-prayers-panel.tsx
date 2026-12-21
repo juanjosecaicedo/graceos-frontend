@@ -28,7 +28,7 @@ export function PrayerRequestPrayersPanel({ requestId, formatDate }: Props) {
         const name = item.attributes.member?.full_name ?? "—";
         return (
           <li key={item.id} className="flex items-center gap-3 py-2">
-            <UserAvatar name={name} />
+            <UserAvatar name={name} avatar={item.attributes.member?.avatar_url ?? undefined} />
             <span className="flex-1 text-sm font-medium">{name}</span>
             <span className="text-xs text-muted-foreground">{formatDate(item.attributes.prayed_at)}</span>
           </li>
