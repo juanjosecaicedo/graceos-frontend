@@ -31,3 +31,21 @@ La revisión corre todos los días a las 8:00 (zona horaria del sistema).
 ## Categorías visibles
 
 Permite ocultar categorías que la iglesia no use. Las peticiones existentes con esa categoría no cambian; solo deja de ofrecerse al crear peticiones nuevas.
+
+## Peticiones de otras iglesias (configuración del sistema)
+
+Esta opción no está en los ajustes del muro, sino en **Configuración › Muro de oración** (`/settings/prayer-wall`), porque afecta a todas las iglesias a la vez. Cambiarla requiere acceso a *Configuración*.
+
+| Opción | Por defecto | Efecto |
+|---|---|---|
+| Mostrar peticiones de otras iglesias | No | El muro de la app, *Orar ahora*, el detalle, *Estoy orando* y los mensajes de ánimo incluyen las peticiones **públicas y anónimas** de todas las iglesias. La app indica de qué iglesia es cada una. |
+
+Reglas que no cambian aunque esté activa:
+
+- Las peticiones *Solo equipo pastoral* nunca salen de su iglesia.
+- Las anónimas siguen sin mostrar el nombre del autor.
+- Los avisos de urgencia van solo a los intercesores y pastores de la iglesia de la petición.
+- Los mensajes de ánimo siguen las reglas de la iglesia de la petición (si se permiten, si se revisan y su largo máximo).
+- El panel sigue mostrando a cada usuario solo las peticiones de sus iglesias.
+
+Al desactivarla, cada miembro vuelve a ver solo su iglesia; no se borra nada.

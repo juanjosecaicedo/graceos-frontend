@@ -7,4 +7,5 @@ export const settingsKeys = {
   notifications: () => [...settingsKeys.all, 'notifications'] as const,
   security: () => [...settingsKeys.all, 'security'] as const,
   chat: () => [...settingsKeys.all, 'chat'] as const,
+  prayerWall: () => [...settingsKeys.all, 'prayer-wall'] as const,
 }

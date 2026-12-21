@@ -32,6 +32,7 @@ Proxies (`src/app/api/prayer-requests/**`):
 
 - Modelos: `PrayerRequest`, `PrayerRequestUpdate`, `PrayerEncouragement`, `PrayerWallSetting`. Enums `PrayerRequestCategory` y `PrayerEncouragementStatus`.
 - Servicios en `app/Services/PrayerWall/`: `UrgentPrayerNotifier`, `PrayerRenewalService`, `PrayerEncouragementService`, `PrayerRequestAnswerer`, `PrayerTestimonyPublisher`, `PrayerWallSettingsService`, `PrayerWallAccess`.
+- Configuración del sistema `prayer_wall_cross_church_enabled` (trait `HasPrayerWallConfigKeys`, por defecto `false`). `PrayerWallAccess::scopeWall()` y `canSee()` la aplican al muro, *Orar ahora*, detalle, orar y ánimo; `GET /settings` la devuelve como `cross_church`. En el panel: `src/modules/settings/components/prayer-wall-settings-tab.tsx`.
 - Tarea programada: `CheckPrayerRequestRenewalsJob`, diaria a las 08:00 (`routes/console.php`). Primero archiva las que no respondieron a tiempo y luego pide las renovaciones nuevas.
 - Notificaciones (extienden `BaseNotification`, canal FCM): `UrgentPrayerRequestNotification`, `PrayerEncouragementReceivedNotification`, `PrayerRenewalRequestedNotification`, más la existente `PrayerReceivedNotification`.
 

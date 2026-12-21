@@ -2,6 +2,8 @@
 
 El miembro entra desde el menú lateral, *Oración*. Si la app aún no sabe quién es, le pide su número de documento.
 
+Si la opción del sistema *Mostrar peticiones de otras iglesias* está activa, el muro y *Orar ahora* incluyen también las peticiones públicas y anónimas de las demás iglesias, con el nombre de su iglesia.
+
 ## Publicar una petición
 
 Título, descripción, categoría, visibilidad y si es urgente. Las categorías ocultas en los ajustes de la iglesia no aparecen. Una petición urgente avisa a los intercesores de inmediato.
