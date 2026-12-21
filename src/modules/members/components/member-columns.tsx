@@ -8,6 +8,7 @@ import CellChurch from "@/components/cell-chruch"
 import type { TFunction } from "@/context/i18n-context"
 import { cn } from "cn"
 import { MemberNameCell } from "./cells/MemberNameCell"
+import { getMemberAvatarColumn } from "./avatar/member-avatar-column"
 import { MemberDocumentCell } from "./cells/MemberDocumentCell"
 import { MemberContactCell } from "./cells/MemberContactCell"
 import { MemberBaptismBadge } from "./cells/MemberBaptismBadge"
@@ -20,6 +21,7 @@ export const getColumns = (t: TFunction): ColumnDef<MemberResource>[] => [
     header: t("members.columns.member"),
     cell: ({ row }) => <MemberNameCell attrs={row.original.attributes} t={t} />,
   },
+  getMemberAvatarColumn(t),
   {
     accessorKey: "attributes.document_type",
     header: t("members.columns.document"),

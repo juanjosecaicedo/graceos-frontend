@@ -60,7 +60,8 @@
     "phone": "Phone",
     "spiritual_level": "Spiritual Level",
     "baptism": "Baptism",
-    "position": "Position / Job"
+    "position": "Position / Job",
+    "avatar": "Picture"
   },
   "filters": {
     "search": "Search members...",
@@ -78,7 +79,9 @@
     "type": "Type",
     "all_types": "All",
     "employees": "Employees",
-    "only_members": "Members Only"
+    "only_members": "Members Only",
+    "avatar": "Picture",
+    "all_avatars": "All pictures"
   },
   "status": {
     "active": "Active",
@@ -386,5 +389,39 @@
     "last_name_required": "Last name is required.",
     "church_required": "You must select a church.",
     "invalid_email": "Enter a valid email address."
+  },
+  "avatar": {
+    "types": {
+      "photo": "Photo",
+      "preset": "Avatar",
+      "initials": "Initials"
+    },
+    "change": "Change member picture",
+    "dialog_title": "Profile picture",
+    "dialog_description": "Pick an avatar from the pack or upload a photo of {name}.",
+    "tab_pack": "Avatars",
+    "tab_photo": "Photo",
+    "pack_label": "Avatar pack",
+    "photo_hint": "JPG, PNG or WebP up to 5 MB. Use a square photo with the face centered.",
+    "choose_photo": "Choose photo",
+    "choose_other_photo": "Choose another photo",
+    "save": "Save picture",
+    "remove_photo": "Remove photo (moderation)",
+    "remove_avatar": "Back to initials",
+    "remove_photo_title": "Remove this member's photo?",
+    "remove_photo_description": "The member will show their initials again and get a notification in the app.",
+    "remove_avatar_title": "Go back to initials?",
+    "remove_avatar_description": "The member will show their initials until they pick another picture.",
+    "remove_confirm": "Remove",
+    "messages": {
+      "updated": "Profile picture updated",
+      "error": "Could not update the picture"
+    },
+    "validation": {
+      "preset_required": "Pick an avatar from the pack.",
+      "photo_required": "Choose a photo.",
+      "photo_type": "The photo must be JPG, PNG or WebP.",
+      "photo_size": "The photo cannot be larger than 5 MB."
+    }
   }
 }

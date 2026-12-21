@@ -11,6 +11,7 @@ export interface WorshipPlanAssignment {
   member_id: number;
   full_name: string;
   color: string | null;
+  avatar_url?: string | null;
   worship_position_id: number;
   position_name: string;
   group_name: string | null;

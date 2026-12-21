@@ -18,13 +18,13 @@ interface Props {
 export function TeamRosterItem({ item, canEdit, onToggleLeader, onRemove }: Props) {
   const { t } = useTranslation();
   const name = memberName(item);
-  const { email, phone, color } = item.attributes.member.data;
+  const { email, phone, color, avatar_url } = item.attributes.member.data;
   const leader = item.attributes.is_leader;
   const contact = [email, phone].filter(Boolean).join(" · ") || t("teams.roster.no_contact");
 
   return (
     <li className="flex items-center gap-3 px-5 py-2.5 border-t first:border-t-0 hover:bg-muted/40">
-      <UserAvatar name={name} color={color} className={cn("size-9", leader && "ring-2 ring-amber-300")} />
+      <UserAvatar name={name} color={color} avatar={avatar_url ?? undefined} className={cn("size-9", leader && "ring-2 ring-amber-300")} />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium truncate">{name}</p>
         <p className="text-xs text-muted-foreground truncate">{contact}</p>

@@ -71,7 +71,7 @@ export function MemberFamilyPreferencesTab({ memberId }: { memberId: string }) {
                   return (
                     <div key={fm.id} className="flex items-center justify-between rounded-lg border p-2.5">
                       <div className="flex items-center gap-2.5">
-                        <UserAvatar name={name} color={fm.member?.color} />
+                        <UserAvatar name={name} color={fm.member?.color} avatar={fm.member?.avatar_url ?? undefined} />
                         <div>
                           <p className="text-sm font-medium">{name}</p>
                           <p className="text-xs text-muted-foreground flex items-center gap-1">

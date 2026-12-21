@@ -4,12 +4,15 @@ import type { TFunction } from "@/context/i18n-context";
 export const MEMBERS_TABLE_SCHEMA = {
   status: { type: "string", defaultValue: "all", allowedValues: ["all", "active", "inactive", "transferred"] },
   spiritual_level: { type: "string", defaultValue: "all", allowedValues: ["all", "new_believer", "growing", "mature", "leader"] },
+  avatar_type: { type: "string", defaultValue: "all", allowedValues: ["all", "photo", "preset", "initials"] },
   church_id: { type: "number" },
 } as const;
 
 interface MemberFilterHandlers {
   status: string;
   spiritualLevel: string;
+  avatarType: string;
+  onAvatarTypeChange: (value: string) => void;
   onStatusChange: (value: string) => void;
   onSpiritualLevelChange: (value: string) => void;
   t: TFunction;
@@ -18,6 +21,8 @@ interface MemberFilterHandlers {
 export function buildMemberTableFilters({
   status,
   spiritualLevel,
+  avatarType,
+  onAvatarTypeChange,
   onStatusChange,
   onSpiritualLevelChange,
   t,
@@ -46,6 +51,18 @@ export function buildMemberTableFilters({
         { label: t("members.filters.growing"), value: "growing" },
         { label: t("members.filters.mature"), value: "mature" },
         { label: t("members.filters.leader"), value: "leader" },
+      ],
+    },
+    {
+      key: "avatar_type",
+      label: t("members.filters.avatar"),
+      value: avatarType || "all",
+      onChange: onAvatarTypeChange,
+      options: [
+        { label: t("members.filters.all_avatars"), value: "all" },
+        { label: t("members.avatar.types.photo"), value: "photo" },
+        { label: t("members.avatar.types.preset"), value: "preset" },
+        { label: t("members.avatar.types.initials"), value: "initials" },
       ],
     },
   ];

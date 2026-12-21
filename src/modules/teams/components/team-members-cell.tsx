@@ -23,7 +23,7 @@ export function TeamMembersCell({ team }: { team: TeamResource }) {
           {preview.map((m) => (
             <Tooltip key={m.id}>
               <TooltipTrigger asChild>
-                <UserAvatar name={memberName(m)} color={m.attributes.member.data.color} className="size-7" initialsClassName="text-[10px]" />
+                <UserAvatar name={memberName(m)} color={m.attributes.member.data.color} avatar={m.attributes.member.data.avatar_url ?? undefined} className="size-7" initialsClassName="text-[10px]" />
               </TooltipTrigger>
               <TooltipContent>{memberName(m)}</TooltipContent>
             </Tooltip>

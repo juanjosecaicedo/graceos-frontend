@@ -19,6 +19,7 @@ export const getAttendanceColumns = (
           <UserAvatar
             name={`${member.first_name} ${member.last_name}`}
             color={member.color}
+            avatar={member.avatar_url ?? undefined}
           />
           <div>
             <p className="font-medium">
