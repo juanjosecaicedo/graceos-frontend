@@ -1,6 +1,6 @@
 import {
   Bell, BookOpen, Calendar, CalendarCog, CalendarOff, Church, CreditCard, HeartHandshake,
-  LayoutDashboard, LucideIcon, Mail, MessagesSquare, Shield, Sparkles, Trophy, Users,
+  HandHeart, LayoutDashboard, LucideIcon, Mail, MessagesSquare, Shield, Sparkles, Trophy, Users,
 } from "lucide-react"
 import { PERMISSIONS } from "@/lib/permissions"
 
@@ -8,7 +8,7 @@ export type SettingsSectionSlug =
   | "church" | "membership" | "dashboard" | "ai"
   | "billing" | "notifications" | "smtp"
   | "events" | "appointments" | "volunteering" | "absences" | "daily-challenge"
-  | "daily-verses" | "chat" | "security"
+  | "daily-verses" | "chat" | "prayer-wall" | "security"
 
 export interface SettingsSection {
   slug: SettingsSectionSlug
@@ -60,6 +60,7 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
         allowSystem: true,
       },
       { slug: "chat", icon: MessagesSquare, key: "chat" },
+      { slug: "prayer-wall", icon: HandHeart, key: "prayer_wall" },
       { slug: "security", icon: Shield, key: "security" },
     ],
   },

@@ -7,7 +7,7 @@ El muro de oración reúne las peticiones de oración de la iglesia. Los miembro
 | Documento | De qué trata |
 |---|---|
 | [Peticiones en el panel](peticiones.md) | Listado, filtros, tarjetas de resumen, crear una petición, detalle, moderación y marcar como respondida. |
-| [Ajustes del muro](ajustes.md) | Equipo de intercesores, renovación automática, mensajes de ánimo y categorías visibles. |
+| [Ajustes del muro](ajustes.md) | Equipo de intercesores, renovación automática, mensajes de ánimo, categorías visibles y la opción del sistema para ver peticiones de otras iglesias. |
 | [El muro en la app](app.md) | Lo que ve y hace el miembro: publicar, *Orar ahora*, ánimo, actualizaciones, renovación y testimonio. |
 | [Referencia técnica](referencia-tecnica.md) | Estructura del módulo, endpoints, tarea programada, notificaciones push y traducciones. |
 
@@ -19,6 +19,7 @@ El muro de oración reúne las peticiones de oración de la iglesia. Los miembro
 | Nueva petición | `/prayer-requests/create` | Registrar una petición en nombre de un miembro. |
 | Detalle | `/prayer-requests/{id}` | Petición, tarjeta del muro (urgencia, renovación, testimonio), mensajes de ánimo, actualizaciones y quiénes oran. |
 | Ajustes del muro | `/prayer-requests/settings` | Reglas del muro para la iglesia seleccionada. |
+| Configuración › Muro de oración | `/settings/prayer-wall` | Si el muro de la app muestra también las peticiones de otras iglesias (para todo el sistema). |
 
 El menú lo muestra en **Comunidad › Peticiones de Oración**.
 
