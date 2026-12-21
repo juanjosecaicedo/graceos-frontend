@@ -35,6 +35,7 @@ export const DOC_APP_PATHS: Partial<Record<string, string>> = {
   "planes-lectura": "/reading-plans",
   "predicas-series": "/sermons",
   "reto-diario": "/daily-challenges",
+  "check-in-infantil": "/kids-checkin",
   finanzas: "/finances",
   facturacion: "/finances/invoices",
   comunicaciones: "/news",
