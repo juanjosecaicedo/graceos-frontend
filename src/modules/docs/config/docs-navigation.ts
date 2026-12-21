@@ -46,6 +46,7 @@ export const DOCS_MODULES: readonly DocModuleConfig[] = [
   m("grupos-pequenos", "Grupos Pequeños y Células", "Directorio de células, aprobación de miembros y sesiones semanales con asistencia.", "ministry", "estable"),
   m("planes-lectura", "Planes de Lectura y Devocionales", "Planes bíblicos por días, racha diaria de lectura y notas personales.", "ministry", "estable"),
   m("predicas-series", "Biblioteca de Prédicas y Series", "Catálogo multimedia de prédicas, series, audio, video y guías de estudio.", "ministry", "estable"),
+  m("check-in-infantil", "Check-in Infantil Seguro", "Pre-check-in desde la app, estación, salones por edad, aviso a los padres y entrega segura con código y foto.", "ministry", "estable"),
   m("reto-diario", "Reto Diario", "Preguntas bíblicas diarias con puntos, rachas y ranking de miembros.", "ministry", "estable"),
   m("finanzas", "Finanzas y Donaciones", "Ingresos, gastos, ofrendas en línea con Stripe y certificados anuales de donación.", "finances", "estable"),
   m("facturacion", "Facturación", "Emisión de facturas, reglas contables, terceros e integración con Siigo.", "finances", "beta"),

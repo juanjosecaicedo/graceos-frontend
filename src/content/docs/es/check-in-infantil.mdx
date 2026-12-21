@@ -1,0 +1,226 @@
+---
+title: Check-in Infantil Seguro
+description: Pre-check-in desde la app, estación de check-in, salones por edad, aviso a los padres y entrega segura con código y foto.
+status: estable
+category: ministry
+order: 11
+roles: [ADMIN, Pastor]
+---
+
+## Resumen y para qué sirve
+
+El **Check-in Infantil** (`/kids-checkin`) registra a los niños que entran a los salones durante un servicio y garantiza que solo los recoja quien debe:
+
+- **App móvil (Mis niños)**: los padres hacen el **pre-check-in** y llegan con un **QR** y un **código de recogida**. Además gestionan las alergias de sus hijos y la lista de **personas autorizadas con foto**, y responden cuando un maestro los necesita.
+- **Estación**: los voluntarios escanean el QR o buscan a la familia, confirman a los niños y su salón, y muestran la **etiqueta digital**.
+- **Salón**: los maestros ven a los niños presentes con sus **alergias primero**, avisan a los padres y hacen la **entrega segura**.
+- **Panel en vivo**: los líderes ven la ocupación de cada salón, los maestros necesarios, las entregas por aprobar y los avisos sin respuesta.
+
+<Callout type="info" title="Etiquetas impresas">
+  La impresión de etiquetas aún no está disponible. Por ahora la etiqueta es **digital**: se ve en la pantalla de la estación y en la app de los padres.
+</Callout>
+
+---
+
+## Quién puede usarlo
+
+<Permissions
+  roles={["ADMIN", "Pastor"]}
+  permissions={[
+    "view_kids_checkin",
+    "operate_kids_checkin",
+    "approve_kids_pickups",
+    "manage_kids_checkin",
+  ]}
+/>
+
+- **Ver (`view_kids_checkin`)**: panel en vivo y lista de salones.
+- **Operar (`operate_kids_checkin`)**: estación, vista de cada salón con alergias, avisar a los padres y entregar niños. Es el permiso de **voluntarios y maestros**.
+- **Aprobar entregas (`approve_kids_pickups`)**: aprobar o rechazar que recoja a un niño alguien que no está en la lista de la familia.
+- **Administrar (`manage_kids_checkin`)**: crear, editar y eliminar salones y cambiar los ajustes.
+
+Los permisos se asignan al rol **ADMIN** al instalar el módulo. Para voluntarios, maestros y líderes, asígnalos en [Usuarios y Roles](/es/docs/usuarios-roles).
+
+En la app, solo los **acudientes** de una familia pueden usar *Mis niños*: la cabeza de familia, el cónyuge y quien esté marcado como contacto principal.
+
+<Callout type="warning" title="Antes de empezar: las familias">
+  El check-in usa las familias del módulo [Miembros y Visitantes](/es/docs/miembros). Cada familia debe tener a sus acudientes (cabeza, cónyuge o contacto principal) y a sus hijos (parentesco **hijo/a**, miembros activos con fecha de nacimiento). La app no crea familias: si un padre no pertenece a una o no es acudiente, verá *Solo los acudientes de la familia pueden hacer esto*.
+</Callout>
+
+---
+
+## Flujo principal paso a paso
+
+### 1. Preparar salones y ajustes
+
+<Steps>
+  <Step title="Crear los salones">
+    En **Check-in infantil › Salones** (`/kids-checkin/rooms`) toca **Nuevo salón**. Define el nombre, la **edad mínima y máxima** (en años y meses), el **cupo**, los **niños por maestro** y la ubicación.
+  </Step>
+  <Step title="Revisar los ajustes">
+    En **Ajustes** (`/kids-checkin/settings`) decide si se exige el código al entregar, si un líder aprueba a quien no está en la lista, si se permite el pre-check-in desde la app, etc. Ver [Campos y opciones](#campos-y-opciones).
+  </Step>
+</Steps>
+
+### 2. Pre-check-in desde la app (opcional)
+
+<Steps>
+  <Step title="Abrir Mis niños">
+    El acudiente entra a **Mis niños** en el menú lateral de la app. Allí ve a sus hijos con su edad, alergias y el salón que les toca.
+  </Step>
+  <Step title="Elegir servicio y niños">
+    Toca **Pre-check-in**, elige el servicio de hoy y marca a los niños que van. Toca **Generar código QR**.
+  </Step>
+  <Step title="Llegar con el QR">
+    La app muestra el **QR** para la estación y el **código de recogida** de 4 caracteres.
+  </Step>
+</Steps>
+
+### 3. Check-in en la estación
+
+<Steps>
+  <Step title="Abrir la estación">
+    En `/kids-checkin` toca **Abrir estación** (`/kids-checkin/station`). Arriba se elige el **servicio de hoy**.
+  </Step>
+  <Step title="Encontrar a la familia">
+    **Escanea el QR** con un lector de mano (el campo ya tiene el foco y el lector presiona Enter solo) o **busca** por nombre de familia, apellido, teléfono o documento.
+  </Step>
+  <Step title="Confirmar a los niños">
+    Marca a los niños que entran, revisa el **salón sugerido por edad** (puedes cambiarlo) y escribe una **nota para el maestro** si hace falta. Toca **Hacer check-in**.
+  </Step>
+  <Step title="Mostrar la etiqueta digital">
+    La pantalla muestra el **código de recogida** en grande, y cada niño con su salón y su alergia. Toca **Siguiente familia**.
+  </Step>
+</Steps>
+
+<ScreenshotPlaceholder
+  src="/docs/screenshots/check-in-infantil-estacion.png"
+  title="Estación de check-in"
+  description="Escaneo del QR, búsqueda de familia, selección de niños con salón sugerido y etiqueta digital con el código de recogida."
+/>
+
+### 4. En el salón: avisar a los padres
+
+<Steps>
+  <Step title="Abrir el salón">
+    Desde el panel en vivo o desde **Salones**, abre el salón (`/kids-checkin/rooms/[id]`). Verás a los niños presentes, con las **alergias primero**, sus notas médicas y la nota de la estación. La lista se actualiza cada 15 segundos.
+  </Step>
+  <Step title="Avisar a los padres">
+    Toca **Avisar a los padres** y elige el motivo: *Está llorando*, *Necesita cambio de pañal*, *Se siente mal* u *Otro motivo* (con mensaje). Los acudientes reciben un push **«{niño} te necesita»**.
+  </Step>
+  <Step title="Ver la respuesta">
+    En la app, el acudiente responde **Voy en camino** o **No puedo ir**. Si responde que no puede, el aviso se reenvía a los demás acudientes. El maestro ve la respuesta en la tarjeta del niño.
+  </Step>
+</Steps>
+
+### 5. Entrega segura
+
+<Steps>
+  <Step title="Abrir la entrega">
+    En la tarjeta del niño toca **Entregar** (`/kids-checkin/check-ins/[id]/checkout`).
+  </Step>
+  <Step title="Escribir el código">
+    Escribe el **código de la etiqueta** que muestra el acudiente. Al escribir el cuarto carácter se valida: check verde o cruz roja. No distingue mayúsculas de minúsculas.
+  </Step>
+  <Step title="Elegir quién recoge">
+    Elige a la persona entre las **autorizadas** de la familia, comparando su cara con la **foto que subieron los padres** desde la app. Si no está en la lista, escribe su nombre en **Otra persona**.
+  </Step>
+  <Step title="Entregar">
+    Toca **Entregar**. Con una persona de la lista y el código correcto, el niño queda **Entregado**. Con *Otra persona*, la entrega queda **pendiente**: los padres reciben un push y un líder la aprueba o rechaza desde el panel en vivo.
+  </Step>
+</Steps>
+
+### 6. Panel en vivo
+
+En `/kids-checkin` los líderes ven, actualizado cada 15 segundos:
+
+- Niños en salones, familias con check-in hoy y niños entregados.
+- Por salón: ocupación sobre el cupo, **maestros necesarios** (niños ÷ niños por maestro, redondeado hacia arriba) y niños con alergias.
+- **Entregas por aprobar**, con los botones **Aprobar** y **Rechazar**.
+- **Avisos sin respuesta** con más de 5 minutos.
+
+### 7. Personas autorizadas en la app
+
+<Steps>
+  <Step title="Abrir la lista">
+    En **Mis niños › Personas autorizadas** el acudiente ve quién puede recoger a sus hijos. Los acudientes están siempre en la lista.
+  </Step>
+  <Step title="Agregar con foto">
+    **Agregar persona**: nombre completo, parentesco, últimos 4 dígitos del documento y **foto de la cara** (obligatoria), tomada con la cámara o elegida de la galería.
+  </Step>
+  <Step title="Mantener la lista">
+    Desde el menú de cada persona se puede **cambiar o subir la foto** (también la de los acudientes) o **quitarla** de la lista.
+  </Step>
+</Steps>
+
+---
+
+## Campos y opciones
+
+### Salón
+
+| Campo | Obligatorio | Descripción y reglas |
+| :--- | :--- | :--- |
+| **Nombre** | Sí | Nombre del salón. |
+| **Edad mínima / máxima** | Sí | Se escriben en años + meses y se guardan en meses. La máxima debe ser mayor o igual a la mínima. |
+| **Cupo** | No | Vacío = sin límite. |
+| **Niños por maestro** | No | Para calcular los maestros necesarios en el panel en vivo. |
+| **Ubicación** | No | Texto libre, por ejemplo «Segundo piso». |
+| **Activo** | — | Los salones inactivos no se sugieren ni se ofrecen en la estación. |
+
+### Ajustes (`/kids-checkin/settings`)
+
+| Opción | Por defecto | Efecto |
+| :--- | :--- | :--- |
+| **Exigir código al entregar** | Sí | El maestro debe escribir el código de recogida. |
+| **Mostrar foto al entregar** | Sí | Se guarda, pero **aún no se aplica**: la entrega siempre muestra las fotos. |
+| **Un líder aprueba a quien no está en la lista** | Sí | Si se apaga, cualquiera con el código puede recoger. |
+| **Avisar a la familia al entregar** | Sí | Push con quién recogió al niño y a qué hora. |
+| **Pre-check-in desde la app** | Sí | Los padres pueden generar el QR desde *Mis niños*. |
+| **Asignar salón por edad** | Sí | La estación y la app sugieren el salón según la edad. |
+| **Bloquear salón lleno** | No | La estación rechaza el check-in cuando el salón llegó a su cupo. |
+| **Abrir check-in (minutos antes)** | 45 | Se guarda, pero **aún no se aplica**. |
+| **Alergias en la etiqueta / Etiqueta para el acudiente / Etiqueta digital en la app** | Sí | Se guardan para cuando se integre la impresora; hoy la etiqueta digital siempre muestra el código y las alergias. |
+
+---
+
+## Reglas de negocio y datos importantes
+
+- **Código de recogida**: 4 caracteres sin 0, O, 1 ni I para evitar confusiones. Es único por iglesia y día y es el mismo para todos los niños de la familia en ese servicio.
+- **Estados del niño**: *Pre-check-in* (desde la app), *En salón* (confirmado en la estación) y *Entregado* (con quién lo recogió y a qué hora).
+- **Privacidad de la información de cuidado**: las alergias y notas médicas solo las ven los maestros en el salón, la estación, la entrega y la propia familia.
+- **Fotos privadas**: las fotos de las personas autorizadas se guardan en almacenamiento privado. Solo se ven en la app de la propia familia y en el panel con `operate_kids_checkin`, y nunca tienen una URL pública.
+- **Aislamiento por iglesia**: todo se limita a la iglesia seleccionada. Las personas autorizadas pueden tener fecha de vencimiento; las vencidas no aparecen al entregar.
+
+### Notificaciones push (app)
+
+| Tipo | Cuándo llega |
+| :--- | :--- |
+| `kids_checkin_alert` | Un maestro avisa que el niño necesita a sus padres, o el aviso se reenvía porque otro acudiente no puede ir. |
+| `kids_checkin_pickup_requested` | Alguien que no está en la lista quiere recoger al niño. |
+| `kids_checkin_checked_out` | El niño fue entregado (si está activado). |
+
+Todas abren *Mis niños* en la app.
+
+---
+
+## Errores comunes y solución
+
+| Situación | Causa probable | Cómo resolverlo |
+| :--- | :--- | :--- |
+| **En la app sale «Solo los acudientes de la familia pueden hacer esto»** | El miembro no pertenece a una familia o no es cabeza, cónyuge ni contacto principal. | Crea la familia en el módulo de miembros y agrega al padre como cabeza o cónyuge. |
+| **Un niño no aparece en la estación ni en la app** | No está en la familia con parentesco *hijo/a* o no está activo. | Revisa la familia y el estado del miembro. |
+| **No hay salón sugerido** | Ningún salón activo cubre la edad del niño, falta la fecha de nacimiento o *Asignar salón por edad* está apagado. | Revisa los rangos de edad de los salones y la fecha de nacimiento. |
+| **«No encontramos un pre-check-in de hoy con este código QR»** | El QR es de otro día o el pre-check-in no se completó. | Busca a la familia por nombre en la estación. |
+| **No aparece el botón Pre-check-in en la app** | El ajuste está apagado, no hay servicios hoy o la familia no tiene niños. | Revisa los ajustes y los servicios del día. |
+| **No puedo aprobar una entrega pendiente** | Falta el permiso `approve_kids_pickups`. | Pide al administrador que lo asigne en Usuarios y Roles. |
+| **La persona autorizada aparece «Sin foto»** | Los padres aún no la subieron. | El acudiente la sube desde *Personas autorizadas › Subir foto* (app 1.55.1 o superior). |
+
+---
+
+## Módulos relacionados
+
+- [Miembros y Visitantes](/es/docs/miembros): familias, acudientes e hijos.
+- [Asistencia y Servicios](/es/docs/asistencia-servicios): los servicios del día que usa la estación.
+- [Usuarios y Roles](/es/docs/usuarios-roles): permisos de voluntarios, maestros y líderes.
+- [App Móvil, Notificaciones Push y Seguridad](/es/docs/app-movil-seguridad): notificaciones FCM y endpoints de miembros.
