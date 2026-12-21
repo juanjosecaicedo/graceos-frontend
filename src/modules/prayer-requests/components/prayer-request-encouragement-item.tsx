@@ -21,7 +21,7 @@ export function PrayerRequestEncouragementItem({ item, canModerate, disabled, fo
 
   return (
     <div className="flex items-start gap-3 border-t py-3 first:border-t-0">
-      <UserAvatar name={name} />
+      <UserAvatar name={name} avatar={member?.avatar_url ?? undefined} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium">{name}</span>

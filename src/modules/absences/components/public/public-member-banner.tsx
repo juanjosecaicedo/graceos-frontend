@@ -22,7 +22,7 @@ export function PublicMemberBanner({ member, isStaff, balance, onLogout }: Props
   return (
     <div className="p-5 rounded-2xl border bg-gradient-to-r from-primary/5 via-muted/30 to-background flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div className="flex items-start sm:items-center gap-4">
-        <UserAvatar name={name} color={member.color ?? undefined} className="size-12 font-bold text-base shadow-inner shrink-0" />
+        <UserAvatar name={name} color={member.color ?? undefined} avatar={member.avatar_url ?? undefined} className="size-12 font-bold text-base shadow-inner shrink-0" />
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="font-bold text-lg text-foreground">{name}</h3>

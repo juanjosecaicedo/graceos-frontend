@@ -40,7 +40,7 @@ export function createPrayerRequestColumns(
         const fullName = member.full_name || `${member.first_name} ${member.last_name}`;
         return (
           <div className="flex items-center gap-2">
-            <UserAvatar name={fullName} />
+            <UserAvatar name={fullName} avatar={member.avatar_url ?? undefined} />
             <div className="flex flex-col">
               <span className="text-sm font-medium leading-none">{fullName}</span>
               {visibility === "anonymous" && (

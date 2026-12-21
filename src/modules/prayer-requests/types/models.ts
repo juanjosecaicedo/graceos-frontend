@@ -11,6 +11,7 @@ export const PRAYER_REQUEST_CATEGORIES: PrayerRequestCategory[] = [
 ];
 
 export interface PrayerRequestMember {
+  avatar_url?: string | null;
   id: number;
   first_name: string;
   last_name: string;

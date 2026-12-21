@@ -9,6 +9,7 @@ export interface CourseCertificateSummary {
 }
 
 export interface CourseEnrollmentAttributes {
+  member_avatar_url?: string | null;
   enrolled_at: string;
   status: EnrollmentStatus;
   progress: string;

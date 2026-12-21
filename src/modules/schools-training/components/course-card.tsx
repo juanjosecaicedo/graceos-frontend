@@ -52,7 +52,7 @@ export function CourseCard({ course, metrics = DEFAULT_METRICS, onEdit, onDelete
         <div className="pt-3 border-t border-border/60 space-y-3">
           <div className="flex items-center gap-2.5 min-w-0">
             {primaryTutor ? (
-              <UserAvatar name={primaryTutor.full_name} color={primaryTutor.color || undefined} className="size-7 shrink-0" initialsClassName="text-[11px]" />
+              <UserAvatar name={primaryTutor.full_name} color={primaryTutor.color || undefined} avatar={primaryTutor.avatar_url ?? undefined} className="size-7 shrink-0" initialsClassName="text-[11px]" />
             ) : (
               <div className="size-7 rounded-full border border-dashed border-muted-foreground/50 flex items-center justify-center text-xs text-muted-foreground shrink-0">?</div>
             )}

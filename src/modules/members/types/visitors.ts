@@ -50,6 +50,7 @@ export type VisitorFollowUpResource = ApiResource<VisitorFollowUpAttributes>;
 export type VisitorFollowUpsCollection = ApiCollection<VisitorFollowUpAttributes>;
 
 export interface MemberLookupData {
+  avatar_url?: string | null;
   id: number | string;
   first_name: string;
   last_name: string;

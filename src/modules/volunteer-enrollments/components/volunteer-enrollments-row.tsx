@@ -38,7 +38,7 @@ export function VolunteerEnrollmentsRow({
     <TableRow>
       <TableCell>
         <div className="flex items-center gap-2.5">
-          <UserAvatar name={memberName ?? "—"} className="size-8 shrink-0" />
+          <UserAvatar name={memberName ?? "—"} avatar={member?.avatar_url ?? undefined} className="size-8 shrink-0" />
           <div className="flex flex-col min-w-0">
             <p className="font-medium text-sm text-foreground truncate">{memberName ?? "—"}</p>
             <p className="text-xs text-muted-foreground truncate">{member?.email ?? "—"}</p>

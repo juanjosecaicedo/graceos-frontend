@@ -33,6 +33,7 @@ export function InventoryResponsiblesBadges({
           <UserAvatar
             name={member.attributes.full_name}
             color={member.attributes.color}
+            avatar={member.attributes.avatar_url ?? undefined}
             className="size-4"
             initialsClassName="text-[8px]"
           />

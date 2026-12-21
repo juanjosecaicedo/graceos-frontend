@@ -41,7 +41,7 @@ export function CompetitionCandidatesTable({ competitionId, candidates, canManag
               <TableRow key={c.id}>
                 <TableCell>
                   <div className="flex items-center gap-2.5">
-                    <UserAvatar name={c.name} className="size-8" />
+                    <UserAvatar name={c.name} avatar={c.avatar_url ?? undefined} className="size-8" />
                     <span className="font-medium">{c.name}</span>
                   </div>
                 </TableCell>
