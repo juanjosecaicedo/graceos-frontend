@@ -2,6 +2,10 @@ export interface UserChurch {
   id: number
   name: string
   members_count: number
+  type: string
+  city: string | null
+  district_id: number | null
+  district_name: string | null
 }
 
 export interface UserChurches {
