@@ -27,6 +27,7 @@ COPY . .
 # Variables que Next.js fija durante el build.
 # Los secretos del servidor se configuran solo en runtime.
 ARG NEXT_APP_NAME
+ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_LARAVEL_API_URL
 ARG NEXT_PUBLIC_REVERB_APP_KEY
 ARG NEXT_PUBLIC_REVERB_HOST

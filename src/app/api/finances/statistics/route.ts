@@ -1,8 +1,11 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { HTTP_STATUS } from "@/lib/http-status";
 import api from "@/lib/api";
 
 export async function GET() {
+  // Depende de la sesión: evita que el build la prerenderice y reciba un 401.
+  await connection();
+
   try {
     const { data: raw } = await api.get("/statistics");
     const st = raw?.data ?? {};
