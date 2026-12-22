@@ -1,12 +1,12 @@
 import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
 
 export interface DonationMemberData {
+  avatar_url?: string | null;
+  color?: string | null;
   first_name: string;
   last_name: string;
   email: string;
   phone: string;
-  color?: string;
-  avatar_url?: string | null;
 }
 
 export interface DonationAttributes {

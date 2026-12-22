@@ -21,7 +21,7 @@ export function DiscussionComment({ comment, isAccepted, canModerate }: Props) {
 
   return (
     <div className={cn("flex gap-3", comment.is_hidden && "opacity-60")}>
-      <UserAvatar name={comment.author.name} avatar={comment.author.avatar_url} color={comment.author.color ?? undefined} className={isRoot ? "size-9" : "size-7"} />
+      <UserAvatar name={comment.author.name} color={comment.author.color ?? undefined} avatar={comment.author.avatar_url ?? undefined} className={isRoot ? "size-9" : "size-7"} />
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-sm font-semibold">{comment.author.name}</span>

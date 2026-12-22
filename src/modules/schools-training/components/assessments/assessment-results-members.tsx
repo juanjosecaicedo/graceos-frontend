@@ -39,7 +39,7 @@ export function AssessmentResultsMembers({ members, canReset, onReset }: Props) 
             <TableRow key={m.member_id}>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <UserAvatar name={m.member_name} avatar={m.member_avatar_url} color={m.member_color ?? undefined} className="size-8" />
+                  <UserAvatar name={m.member_name} color={m.member_color ?? undefined} avatar={m.member_avatar_url ?? undefined} className="size-8" />
                   <span className="font-medium">{m.member_name}</span>
                 </div>
               </TableCell>

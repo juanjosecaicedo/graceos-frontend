@@ -60,14 +60,14 @@ export function MemberMultiSelectList({
             <CommandGroup>
               {members.map((member) => {
                 const memberId = Number(member.id);
-                const { full_name, color, avatar_url, document_number } = member.attributes;
+                const { full_name, color, document_number, avatar_url } = member.attributes;
                 return (
                   <CommandItem
                     key={member.id}
                     value={String(member.id)}
-                    onSelect={() => onToggle({ id: memberId, full_name, color, avatar_url, document_number })}
+                    onSelect={() => onToggle({ id: memberId, full_name, color, document_number, avatar_url })}
                   >
-                    <UserAvatar name={full_name} avatar={avatar_url} color={color} className="size-6 shrink-0" initialsClassName="text-[10px]" />
+                    <UserAvatar name={full_name} color={color} avatar={avatar_url ?? undefined} className="size-6 shrink-0" initialsClassName="text-[10px]" />
                     <div className="flex flex-col min-w-0">
                       <span className="truncate">{full_name}</span>
                       {document_number && (

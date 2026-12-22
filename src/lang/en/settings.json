@@ -275,7 +275,9 @@
     "cache_cleared": "Cache cleared",
     "cache_success": "The cache has been successfully cleared.",
     "smtp_save_success": "SMTP configuration has been saved correctly.",
-    "chat_updated": "The chat options were saved."
+    "chat_updated": "The chat options were saved.",
+    "prayer_wall_updated": "The prayer wall options were saved.",
+    "testimonies_updated": "The testimonies wall options were saved."
   },
   "saved_success": "Settings saved successfully",
   "sections": {
@@ -353,6 +355,16 @@
       "title": "Chat",
       "description": "What members can do among themselves in the app's chat.",
       "keywords": "chat, messages, channels, members, congregations"
+    },
+    "prayer_wall": {
+      "title": "Prayer wall",
+      "description": "Whether the app's prayer wall belongs to each church or to the whole network.",
+      "keywords": "prayer, requests, wall, churches, network, congregations"
+    },
+    "testimonies": {
+      "title": "Testimonies wall",
+      "description": "Whether testimonies are shared between churches and whether they skip moderation.",
+      "keywords": "testimonies, wall, churches, network, moderation, approve, auto approve"
     }
   },
   "nav": {
@@ -397,5 +409,22 @@
     "cross_church_label": "With members of other congregations",
     "cross_church_description": "Allows writing to members of other churches in the network and adding them to channels.",
     "off_note": "Turning an option off hides the existing chats without deleting them; they come back if you turn it on again."
+  },
+  "prayer_wall": {
+    "network_title": "Prayer wall in the app",
+    "network_description": "Applies to every church. Each church's own rules (intercessors, renewal, encouragement) are in Prayer requests › Wall settings.",
+    "cross_church_label": "Show requests from other churches",
+    "cross_church_description": "Members see, pray for and encourage the public and anonymous requests of every church in the network. The app shows which church each one comes from.",
+    "privacy_note": "\"Pastoral team only\" requests never leave their church, and anonymous ones still hide the name. Turning it off brings each member back to their own church; nothing is deleted."
+  },
+  "testimonies": {
+    "network_title": "Testimonies from other churches",
+    "network_description": "Applies to every church.",
+    "cross_church_label": "Show testimonies from other churches",
+    "cross_church_description": "In the app, members see and say \"Amen\" to the approved testimonies of every church in the network. Each testimony shows its church. Anonymous ones still hide the name.",
+    "moderation_title": "Moderation",
+    "moderation_description": "How the testimonies members share from the app are published.",
+    "auto_approve_label": "Approve testimonies automatically",
+    "auto_approve_description": "New testimonies, including those from an answered prayer, are published at once without moderation. They can still be rejected or deleted later from Testimonies. Those already pending do not change."
   }
 }

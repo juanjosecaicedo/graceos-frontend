@@ -11,9 +11,9 @@ roles: [ADMIN, Pastor]
 
 El módulo de **Muro de Testimonios** (`/testimonies`) ofrece un espacio seguro y moderado para que los miembros de la iglesia compartan cómo Dios ha obrado en sus vidas (sanidad, provisión, salvación, restauración familiar, oraciones contestadas):
 
-- **Moderación previa en el Panel Administrativo (`/testimonies`)**: todo testimonio enviado desde la aplicación móvil ingresa inicialmente en estado **Pendiente (`pending`)**. Los administradores o pastores con permiso de moderación revisan el contenido y deciden **Aprobar (`approve`)** o **Rechazar (`reject`)** la publicación antes de que sea visible para toda la iglesia.
+- **Moderación en el Panel Administrativo (`/testimonies`)**: por defecto, todo testimonio enviado desde la aplicación móvil entra como **Pendiente (`pending`)**. Los administradores o pastores con permiso de moderación lo **Aprueban (`approve`)** o lo **Rechazan (`reject`)** antes de que sea visible. Si se activa **Aprobar testimonios automáticamente** en la configuración del sistema, se publican al instante (ver [Configuración del sistema](#configuracion-del-sistema)).
 - **Soporte de anonimato protegido**: el miembro puede marcar su testimonio como **Anónimo (`is_anonymous`)**. En el panel administrativo se indica con una insignia que es anónimo (mostrando el autor al pastor/administrador para cuidado pastoral), mientras que en el muro público de la aplicación móvil se ocultan por completo los datos del miembro (`member_id` y `member` se entregan como `null`).
-- **Interacción y edificación en App Móvil**: los miembros leen los testimonios aprobados de su iglesia, filtran por categoría y pulsan el botón de reacción **«¡Gloria a Dios! / Me edifica»** (`encourage`), que incrementa el contador de reacciones y envía una notificación Push FCM al autor.
+- **Interacción y edificación en App Móvil**: los miembros leen los testimonios aprobados de su iglesia (o de todas las iglesias, si está activo **Mostrar testimonios de otras iglesias**), filtran por categoría y pulsan el botón de reacción **«¡Gloria a Dios! / Me edifica»** (`encourage`), que incrementa el contador de reacciones y envía una notificación Push FCM al autor.
 
 ---
 
@@ -60,10 +60,10 @@ El módulo de **Muro de Testimonios** (`/testimonies`) ofrece un espacio seguro 
 
 <Steps>
   <Step title="Compartir un nuevo testimonio">
-    En la app móvil, el miembro entra a **Testimonios** y pulsa **Compartir Testimonio**. Escribe el **Título**, el **Contenido**, elige la **Categoría** (*Sanidad*, *Provisión*, *Salvación*, *Familia*, *Oración contestada* u *Otro*) y decide si desea publicarlo de forma **Anónima**. Al enviar, queda en estado **Pendiente de aprobación** (visible para el propio autor en su pestaña **Mis Testimonios**).
+    En la app móvil, el miembro entra a **Testimonios** y pulsa **Compartir Testimonio**. Escribe el **Título**, el **Contenido**, elige la **Categoría** (*Sanidad*, *Provisión*, *Salvación*, *Familia*, *Oración contestada* u *Otro*) y decide si desea publicarlo de forma **Anónima**. Al enviar, queda **Pendiente de aprobación** (visible solo para el autor en **Mis Testimonios**, con la marca *En revisión*). Si la aprobación automática está activa, se publica de inmediato.
   </Step>
   <Step title="Edificar a otros miembros">
-    En el muro de testimonios aprobados, cualquier miembro de la iglesia puede pulsar el botón de reacción (`POST /api/v1/public/member/testimonies/{id}/encourage`). Si aún no había reaccionado, suma `+1` a `encouragements_count` y envía una notificación Push FCM (`TestimonyEncouragedNotification`) al autor del testimonio.
+    En el muro de testimonios aprobados, cualquier miembro que pueda verlo (de su iglesia o, con el muro compartido, de cualquier iglesia) puede pulsar el botón de reacción (`POST /api/v1/public/member/testimonies/{id}/encourage`). Si aún no había reaccionado, suma `+1` a `encouragements_count` y envía una notificación Push FCM (`TestimonyEncouragedNotification`) al autor del testimonio.
   </Step>
 </Steps>
 
@@ -77,14 +77,24 @@ El módulo de **Muro de Testimonios** (`/testimonies`) ofrece un espacio seguro 
 | **Contenido (`content`)** | Texto largo | Sí | Relato completo del testimonio (máximo 5000 caracteres). |
 | **Categoría (`category`)** | `healing`, `provision`, `salvation`, `family`, `answered_prayer`, `other` | No (por defecto `other`) | Clasificación temática: **Sanidad**, **Provisión**, **Salvación**, **Familia**, **Oración contestada** u **Otro**. |
 | **Anónimo (`is_anonymous`)** | Interruptor (`true` / `false`) | No (por defecto `false`) | Oculta la identidad del miembro en las rutas públicas de la aplicación móvil. |
-| **Estado (`status`)** | `pending`, `approved`, `rejected` | Automático / Moderación | Todo testimonio nuevo nace como `pending` hasta ser moderado. |
+| **Estado (`status`)** | `pending`, `approved`, `rejected` | Automático / Moderación | Nace como `pending` hasta ser moderado, o como `approved` si la aprobación automática está activa. |
 | **Reacciones (`encouragements_count`)** | Número entero | Automático | Total de miembros que han reaccionado al testimonio. |
+
+### Configuración del sistema
+
+En **Configuración › Muro de testimonios** (`/settings/testimonies`), para todas las iglesias a la vez:
+
+| Opción | Por defecto | Efecto |
+| :--- | :--- | :--- |
+| **Mostrar testimonios de otras iglesias** | No | En la app, el muro muestra los testimonios **aprobados** de todas las iglesias, con el nombre de su iglesia (app 1.59.0 o superior), y los miembros pueden reaccionar a ellos. Los anónimos siguen sin mostrar el autor. |
+| **Aprobar testimonios automáticamente** | No | Los testimonios nuevos que comparten los miembros, también los que nacen de una [oración respondida](/es/docs/peticiones-oracion), se publican al instante con estado `approved`. Siguen apareciendo en `/testimonies` y se pueden rechazar o eliminar después. Los que ya estaban pendientes no cambian. |
 
 ---
 
 ## Reglas de negocio y datos importantes
 
-- **Moderación obligatoria antes de publicar**: ningún testimonio enviado desde la app móvil se muestra a otros miembros mientras permanezca en estado `pending` o `rejected`; únicamente el autor puede verlo en su filtro personal (`mine=true`) para conocer su estado de revisión.
+- **Moderación antes de publicar**: mientras la aprobación automática esté apagada, ningún testimonio enviado desde la app se muestra a otros miembros si está `pending` o `rejected`. Solo el autor lo ve en su filtro personal (`mine=true`) para conocer su estado de revisión.
+- **Muro entre iglesias**: con la opción activa solo se comparten los testimonios aprobados. *Mis Testimonios* siempre muestra los del propio autor, y el panel sigue limitado a las iglesias de cada usuario.
 - **Anonimato en capa de serialización pública**: en las rutas públicas (`v1.public.*`), cuando `is_anonymous = true`, el recurso JSON:API transforma `member_id` y `member` en `null` para impedir que cualquier cliente externo conozca quién lo escribió, pero conserva el indicador booleano `is_owner` para que el propio autor reconozca su publicación.
 
 ---

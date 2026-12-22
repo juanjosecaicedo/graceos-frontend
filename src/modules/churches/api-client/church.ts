@@ -72,7 +72,7 @@ class Church extends CrudApi<{ data: ChurchResource }, ChurchesCollection, Filte
         const churchName = attr.church?.data?.name?.trim() || attr.churches?.trim() || "-";
         return {
           id: item.id, fullName, churches: churchName, firstName: attr.first_name || "", lastName: attr.last_name || "",
-          phone: attr.phone || "", email: attr.email || "", color: attr.color || "", avatarUrl: attr.avatar_url ?? null, status: attr.status || "inactive",
+          phone: attr.phone || "", email: attr.email || "", color: attr.color || "", avatarUrl: attr.avatar_url || "", status: attr.status || "inactive",
           churchName, churchAddress: attr.church?.data?.address?.trim() || "", churchEmail: attr.church?.data?.email?.trim() || "",
         };
       }),

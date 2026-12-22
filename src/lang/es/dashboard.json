@@ -238,7 +238,29 @@
     "summary": "{churches} sedes · {members} miembros",
     "members": "{members} miembros",
     "search": "Buscar sede...",
-    "empty": "Sin resultados"
+    "empty": "Sin resultados",
+    "picker": {
+      "title": "Elige una sede",
+      "description": "Este módulo trabaja sobre una sede concreta. Puedes cambiarla cuando quieras desde la barra lateral.",
+      "switch_description": "El panel muestra los datos de la sede que elijas.",
+      "open": "Elegir sede",
+      "search": "Buscar por nombre o ciudad…",
+      "type_label": "Tipo de sede",
+      "all_types": "Todos los tipos",
+      "district_label": "Distrito",
+      "all_districts": "Todos",
+      "no_district": "Sin distrito",
+      "recents": "Recientes",
+      "current": "Actual",
+      "empty_title": "No hay sedes con esos filtros",
+      "empty_description": "Prueba con otra palabra o quita el filtro de distrito.",
+      "clear": "Limpiar filtros",
+      "count": "{shown} de {total} sedes",
+      "selected": "Seleccionada: {name}",
+      "none_selected": "Ninguna sede seleccionada",
+      "cancel": "Cancelar",
+      "confirm": "Usar esta sede"
+    }
   },
   "activity": {
     "title": "Actividad reciente",

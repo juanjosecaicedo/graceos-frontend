@@ -423,6 +423,14 @@ export const PERMISSIONS = {
     MODERATE: 'moderate_prayer_requests',
   },
 
+  // Kids check-in
+  KIDS_CHECKIN: {
+    VIEW: 'view_kids_checkin',
+    OPERATE: 'operate_kids_checkin',
+    APPROVE: 'approve_kids_pickups',
+    MANAGE: 'manage_kids_checkin',
+  },
+
   // Small Groups entity
   SMALL_GROUPS: {
     VIEW: 'view_small_groups',

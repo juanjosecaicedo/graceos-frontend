@@ -81,7 +81,7 @@ export function CourseBatchMemberPicker({ selectedIds, onChange, existingEnrollm
             return (
               <div key={m.id} onClick={() => !isEnrolled && toggleMember(id, m.attributes.full_name)} className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${isEnrolled ? "opacity-55 cursor-not-allowed" : isChecked ? "bg-emerald-500/10 cursor-pointer" : "hover:bg-muted/50 cursor-pointer"}`}>
                 <Checkbox checked={isChecked || isEnrolled} disabled={isEnrolled} className="data-[state=checked]:bg-emerald-700 data-[state=checked]:border-emerald-700" />
-                <UserAvatar name={m.attributes.full_name} avatar={m.attributes.avatar_url} color={m.attributes.color || undefined} className="size-8 shrink-0" initialsClassName="text-xs" />
+                <UserAvatar name={m.attributes.full_name} color={m.attributes.color || undefined} avatar={m.attributes.avatar_url ?? undefined} className="size-8 shrink-0" initialsClassName="text-xs" />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-foreground truncate">{m.attributes.full_name}</p>
                   <p className="text-[11px] text-muted-foreground truncate">

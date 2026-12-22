@@ -1,5 +1,6 @@
 import { ChurchAttributes } from "@/modules/churches/types";
 import { ApiCollection, ApiResource, BaseFilters } from "@/types/Api";
+import type { MemberAvatarType } from "./avatar";
 
 export interface MemberAttributes {
   first_name: string;
@@ -26,10 +27,10 @@ export interface MemberAttributes {
   status: string;
   notes: string | null;
   color: string;
-  avatar_type?: "initials" | "preset" | "photo";
-  avatar_url?: string | null;
-  avatar_preset?: string | null;
-  avatar_updated_at?: string | null;
+  avatar_type: MemberAvatarType;
+  avatar_url: string | null;
+  avatar_preset: string | null;
+  avatar_updated_at: string | null;
   church_id: number | null;
   church: { data: Pick<ChurchAttributes, "name" | "address" | "email"> };
   is_visitor: boolean;
@@ -58,6 +59,7 @@ export interface Filters extends BaseFilters {
   church_id?: number;
   is_visitor?: boolean;
   is_pastor?: boolean;
+  avatar_type?: string;
 }
 
 export interface CreateData {
@@ -98,7 +100,6 @@ export interface AvailableMember {
   full_name?: string;
   email: string | null;
   color?: string;
-  avatar_url?: string | null;
 }
 
 export * from "./visitors";

@@ -6,13 +6,13 @@ export type CourseStatus = "active" | "inactive";
 export type CourseSortOption = "recent" | "name" | "students" | "completion";
 
 export interface CourseTutorSummary {
+  avatar_url?: string | null;
   id: number;
   first_name: string;
   last_name: string;
   full_name: string;
   email?: string | null;
   color?: string | null;
-  avatar_url?: string | null;
 }
 
 export interface CourseAttributes {

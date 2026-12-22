@@ -3,11 +3,13 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
-import { Heart, ShieldCheck } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 import UserAvatar from "@/components/user-avatar";
 import { Badge } from "@/components/ui/badge";
 import { PrayerRequestResource } from "../types";
+import { PrayerRequestCategoryBadge } from "./prayer-request-category-badge";
 import { PrayerRequestStatusBadge } from "./prayer-request-status-badge";
+import { PrayerRequestTitleCell } from "./prayer-request-title-cell";
 import { PrayerRequestVisibilityBadge } from "./prayer-request-visibility-badge";
 
 type TFn = (key: string) => string;
@@ -22,22 +24,12 @@ export function createPrayerRequestColumns(
     {
       accessorKey: "attributes.title",
       header: t("prayer_requests.columns.request"),
-      cell: ({ row }) => {
-        const attrs = row.original.attributes;
-        return (
-          <div className="flex flex-col max-w-[300px]">
-            <div className="flex items-center gap-1.5">
-              <span className="font-medium text-sm truncate">{attrs.title}</span>
-              {attrs.is_moderated && (
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-              )}
-            </div>
-            <span className="text-xs text-muted-foreground line-clamp-1">
-              {attrs.description}
-            </span>
-          </div>
-        );
-      },
+      cell: ({ row }) => <PrayerRequestTitleCell request={row.original} />,
+    },
+    {
+      accessorKey: "attributes.category",
+      header: t("prayer_requests.columns.category"),
+      cell: ({ row }) => <PrayerRequestCategoryBadge category={row.original.attributes.category} />,
     },
     {
       id: "member",
@@ -48,7 +40,7 @@ export function createPrayerRequestColumns(
         const fullName = member.full_name || `${member.first_name} ${member.last_name}`;
         return (
           <div className="flex items-center gap-2">
-            <UserAvatar name={fullName} avatar={member.avatar_url} color={member.color} />
+            <UserAvatar name={fullName} avatar={member.avatar_url ?? undefined} />
             <div className="flex flex-col">
               <span className="text-sm font-medium leading-none">{fullName}</span>
               {visibility === "anonymous" && (
@@ -78,6 +70,16 @@ export function createPrayerRequestColumns(
         <div className="flex items-center gap-1 text-sm">
           <Heart className="h-3.5 w-3.5 text-rose-500" />
           <span>{row.original.attributes.prayers_count}</span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "attributes.encouragements_count",
+      header: t("prayer_requests.columns.encouragements_count"),
+      cell: ({ row }) => (
+        <div className="flex items-center gap-1 text-sm">
+          <MessageCircle className="h-3.5 w-3.5 text-muted-foreground" />
+          <span>{row.original.attributes.encouragements_count ?? 0}</span>
         </div>
       ),
     },

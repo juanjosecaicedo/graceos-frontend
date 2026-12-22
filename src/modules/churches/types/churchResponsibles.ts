@@ -7,13 +7,13 @@ export interface ChurchResponsibleChurchData {
 }
 
 export interface ChurchResponsibleAttributes {
+  avatar_url?: string | null;
   first_name?: string | null;
   last_name?: string | null;
   full_name?: string | null;
   email?: string | null;
   phone?: string | null;
   color?: string | null;
-  avatar_url?: string | null;
   status?: string | null;
   church_id?: number | null;
   churches?: string | null;
@@ -31,7 +31,7 @@ export interface ChurchResponsible {
   phone: string;
   email: string;
   color: string;
-  avatarUrl?: string | null;
+  avatarUrl: string;
   status: string;
   churchName: string;
   churchAddress: string;

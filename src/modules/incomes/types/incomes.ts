@@ -7,14 +7,14 @@ export interface IncomesMetaExtras {
 }
 
 export interface IncomeMemberData {
+  avatar_url?: string | null;
+  color?: string | null;
   first_name: string;
   last_name: string;
   document_number?: string;
   email: string;
   phone: string;
   address: string;
-  color?: string;
-  avatar_url?: string | null;
 }
 
 export interface IncomeCategoryAttributes {

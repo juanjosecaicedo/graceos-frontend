@@ -238,7 +238,29 @@
     "summary": "{churches} campuses · {members} members",
     "members": "{members} members",
     "search": "Search campus...",
-    "empty": "No results"
+    "empty": "No results",
+    "picker": {
+      "title": "Pick a campus",
+      "description": "This module works on one specific campus. You can change it anytime from the sidebar.",
+      "switch_description": "The panel shows data for the campus you pick.",
+      "open": "Pick campus",
+      "search": "Search by name or city…",
+      "type_label": "Campus type",
+      "all_types": "All types",
+      "district_label": "District",
+      "all_districts": "All",
+      "no_district": "No district",
+      "recents": "Recent",
+      "current": "Current",
+      "empty_title": "No campuses match these filters",
+      "empty_description": "Try another word or clear the district filter.",
+      "clear": "Clear filters",
+      "count": "{shown} of {total} campuses",
+      "selected": "Selected: {name}",
+      "none_selected": "No campus selected",
+      "cancel": "Cancel",
+      "confirm": "Use this campus"
+    }
   },
   "activity": {
     "title": "Recent activity",

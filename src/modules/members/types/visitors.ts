@@ -50,6 +50,7 @@ export type VisitorFollowUpResource = ApiResource<VisitorFollowUpAttributes>;
 export type VisitorFollowUpsCollection = ApiCollection<VisitorFollowUpAttributes>;
 
 export interface MemberLookupData {
+  avatar_url?: string | null;
   id: number | string;
   first_name: string;
   last_name: string;
@@ -60,7 +61,6 @@ export interface MemberLookupData {
   document_number: string;
   church_id: number | string | null;
   color?: string | null;
-  avatar_url?: string | null;
   is_employee?: boolean;
   employee_id?: number | null;
   is_pastor?: boolean;

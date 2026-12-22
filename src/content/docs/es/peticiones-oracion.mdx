@@ -1,6 +1,6 @@
 ---
 title: Peticiones de Oración y Muro de Intercesión
-description: Gestión pastoral de motivos de oración, moderación, seguimiento de respuestas y muro interactivo de intercesión en la aplicación móvil.
+description: Muro de oración con categorías, urgencia con aviso a intercesores, mensajes de ánimo, actualizaciones, renovación automática, respuestas convertidas en testimonio y muro entre iglesias.
 status: estable
 category: ministry
 order: 6
@@ -9,16 +9,14 @@ roles: [ADMIN, Pastor]
 
 ## Resumen y para qué sirve
 
-El módulo de **Peticiones de Oración y Muro de Intercesión** (`/prayer-requests`) permite a la congregación compartir sus necesidades espirituales y acompañar en oración a otros miembros de su iglesia, combinando una vista comunitaria en la aplicación móvil con herramientas de cuidado y moderación en el panel administrativo:
+El módulo de **Peticiones de Oración** (`/prayer-requests`) reúne las necesidades de oración de la congregación:
 
-- **Panel Administrativo (`/prayer-requests`)**: permite al equipo pastoral y administrativo consultar todas las peticiones de su iglesia (incluyendo aquellas marcadas como **Solo Equipo Pastoral** o **Anónimas**), registrar motivos de oración en nombre de un miembro, moderar publicaciones (aprobar, archivar o restaurar) y marcar peticiones como **Respondidas** con una nota de testimonio o gratitud.
-- **Muro de Oración en App Móvil**: permite a los miembros explorar las peticiones activas y respondidas de su congregación, interactuar con el botón **«Estoy orando»** (que incrementa el contador en tiempo real y envía una notificación Push FCM al autor), consultar la pestaña **Mis Peticiones** y marcar sus propios motivos como respondidos.
+- **App móvil (Oración)**: los miembros publican peticiones con categoría y urgencia, oran por las de los demás (también en el modo **Orar ahora**), dejan **mensajes de ánimo**, publican **actualizaciones** de las suyas, las **renuevan** y cuentan cómo fueron **respondidas**, con la opción de compartirlo como testimonio.
+- **Panel administrativo**: el equipo pastoral modera el muro, registra peticiones en nombre de un miembro, marca o quita la urgencia, revisa los mensajes de ánimo y define las reglas del muro de cada iglesia.
 
 ---
 
 ## Quién puede usarlo
-
-El acceso al panel administrativo se controla mediante permisos granulares en **Usuarios y Roles**, mientras que los miembros activos de la iglesia pueden participar desde la aplicación móvil identificándose con su sesión de miembro.
 
 <Permissions
   roles={["ADMIN", "Pastor"]}
@@ -31,73 +29,100 @@ El acceso al panel administrativo se controla mediante permisos granulares en **
   ]}
 />
 
-- **Ver peticiones (`view_prayer_requests`)**: permite acceder al listado en `/prayer-requests`, filtrar por estado o visibilidad y abrir el detalle completo de cada petición.
-- **Crear peticiones (`create_prayer_requests`)**: habilita el formulario para registrar una nueva petición asociada a un miembro de la iglesia.
-- **Editar peticiones (`edit_prayer_requests`)**: permite actualizar el título, descripción, visibilidad y marcar peticiones como respondidas con nota de respuesta.
-- **Moderar peticiones (`moderate_prayer_requests`)**: permite aprobar (`approve`), archivar (`archive`) o desarchivar (`unarchive`) peticiones del muro.
-- **Eliminar peticiones (`delete_prayer_requests`)**: permite borrar permanentemente un registro.
+- **Ver (`view_prayer_requests`)**: listado, detalle, actividad (ánimo, actualizaciones y quiénes oran) y ajustes del muro.
+- **Crear (`create_prayer_requests`)**: registrar peticiones en nombre de un miembro.
+- **Editar (`edit_prayer_requests`)**: editar, marcar o quitar la urgencia y marcar como respondida.
+- **Moderar (`moderate_prayer_requests`)**: aprobar, archivar y desarchivar; aprobar, ocultar o mostrar mensajes de ánimo; cambiar los ajustes del muro; marcar como respondida.
+- **Eliminar (`delete_prayer_requests`)**: borrar una petición.
 
-<Callout type="info" title="Privacidad de peticiones anónimas y pastorales">
-  En la aplicación móvil, las peticiones con visibilidad **Anónima** ocultan por completo los datos del miembro (`member_id` y `member` se devuelven como `null` en la API pública), y las peticiones con visibilidad **Solo Equipo Pastoral** (`pastoral_only`) nunca aparecen en el muro público (solo son visibles para el propio autor en su pestaña **Mis Peticiones** y para los administradores/pastores autorizados en el panel web).
+<Callout type="info" title="Privacidad">
+  Las peticiones **Anónimas** salen en el muro sin el nombre del autor. Las de **Solo Equipo Pastoral** nunca salen en el muro: solo las ven su autor (en *Mis peticiones*) y el panel. Esto se mantiene aunque el muro se comparta entre iglesias.
 </Callout>
 
 ---
 
 ## Flujo principal paso a paso
 
-### 1. Consultar y filtrar peticiones en el panel web
+### 1. Consultar y filtrar en el panel
 
 <Steps>
-  <Step title="Abrir el listado de Peticiones de Oración">
-    En el menú lateral, dentro de la sección **Pastoral**, haz clic en **Peticiones de Oración** (`/prayer-requests`). Verás la tabla sincronizada con filtros en la URL.
+  <Step title="Abrir el listado">
+    En el menú lateral, sección **Comunidad**, entra a **Peticiones de Oración** (`/prayer-requests`).
   </Step>
-  <Step title="Filtrar por estado, visibilidad o texto">
-    Utiliza los selectores superiores para filtrar por **Estado** (**Activa**, **Respondida**, **Archivada**), por **Visibilidad** (**Pública**, **Solo Equipo Pastoral**, **Anónima**) o escribe en el buscador para localizar peticiones por título o contenido.
+  <Step title="Revisar el resumen">
+    Arriba verás las tarjetas **Activas**, **Urgentes**, **Respondidas este mes** y **Mensajes por revisar**.
   </Step>
-  <Step title="Revisar el detalle pastoral">
-    Haz clic sobre una petición para abrir `/prayer-requests/[id]`. En el panel principal verás la descripción completa, el contador de intercesiones (`prayers_count`), la nota de respuesta (si ya fue respondida) y, en la barra lateral, los datos del miembro solicitante y el estado de moderación.
+  <Step title="Filtrar">
+    Busca por título o descripción, o filtra por **Estado**, **Visibilidad**, **Categoría** y **Atención** (*Solo urgentes* o *Por renovar*). Los filtros se guardan en la URL.
   </Step>
 </Steps>
 
 <ScreenshotPlaceholder
   src="/docs/screenshots/peticiones-oracion-listado.png"
-  title="Listado y moderación de Peticiones de Oración"
-  description="Tabla administrativa con filtros de estado y visibilidad, contador de oraciones y acciones rápidas de moderación y respuesta."
+  title="Listado de Peticiones de Oración"
+  description="Tarjetas de resumen, filtros por estado, visibilidad, categoría y atención, y tabla con oraciones y mensajes de ánimo."
 />
 
-### 2. Crear una petición desde el panel administrativo
+### 2. Crear una petición desde el panel
 
 <Steps>
-  <Step title="Iniciar creación">
-    Haz clic en **Nueva Petición** (`/prayer-requests/create`).
+  <Step title="Iniciar">
+    Toca **Nueva petición** (`/prayer-requests/create`).
   </Step>
-  <Step title="Seleccionar miembro y visibilidad">
-    Elige al **Miembro** solicitante mediante el selector con búsqueda e infinite scroll, define el **Título**, la **Descripción** detallada del motivo y el nivel de **Visibilidad** (**Pública**, **Solo Equipo Pastoral** o **Anónima**).
+  <Step title="Completar">
+    Elige el **Miembro**, escribe el **Título** y la **Descripción**, y elige **Visibilidad** y **Categoría**. Marca **Es urgente** si debe avisar a los intercesores.
   </Step>
-  <Step title="Guardar registro">
-    Al confirmar, la petición queda activa en la iglesia correspondiente al miembro seleccionado.
+  <Step title="Guardar">
+    La petición queda activa en la iglesia del miembro. Si es urgente, el equipo de intercesores recibe un push de inmediato.
   </Step>
 </Steps>
 
-### 3. Moderar o marcar como respondida
+### 3. Revisar el detalle y moderar
 
 <Steps>
-  <Step title="Aprobar, archivar o restaurar">
-    Desde el menú de acciones de la fila o desde la vista de detalle, utiliza **Aprobar** para dejar constancia de revisión pastoral (`is_moderated = true`), **Archivar** para retirar una petición del muro activo o **Desarchivar** para reactivarla.
+  <Step title="Abrir el detalle">
+    Toca una petición (`/prayer-requests/[id]`). En el lateral, la tarjeta **Muro de oración** muestra la urgencia (con *Marcar como urgente* o *Quitar urgencia*), el estado de la renovación y, si aplica, el enlace **Ver en testimonios**.
   </Step>
-  <Step title="Marcar como respondida (Testimonio de respuesta)">
-    Haz clic en **Marcar como respondida**. Se abrirá un diálogo donde puedes escribir una **Nota de respuesta** opcional (por ejemplo, cómo obró Dios en esa necesidad). Al guardar, el estado cambia a **Respondida** (`answered`) y se registra la fecha `answered_at`.
+  <Step title="Revisar la actividad">
+    Las pestañas **Mensajes de ánimo**, **Actualizaciones** y **Quiénes oran** muestran lo que pasa alrededor de la petición. Con permiso de moderar, cada mensaje de ánimo se puede **aprobar**, **ocultar** o **volver a mostrar**.
+  </Step>
+  <Step title="Moderar la petición">
+    **Aprobar** deja constancia de la revisión. **Archivar** la saca del muro sin borrarla y **Desarchivar** la devuelve.
   </Step>
 </Steps>
 
-### 4. Participación desde la Aplicación Móvil
+### 4. Marcar como respondida y compartir como testimonio
 
 <Steps>
-  <Step title="Explorar el Muro de Oración e interceder">
-    En la app móvil, el miembro ingresa al acceso rápido **Oración**. En la pestaña **Muro de Oración** visualiza las peticiones públicas y anónimas de su iglesia. Al pulsar **«Estoy orando»**, el sistema registra o alterna su intercesión (`prayer_interactions`), actualiza el contador de oraciones de forma atómica y envía una notificación Push FCM (`PrayerReceivedNotification`) al autor de la petición.
+  <Step title="Abrir el diálogo">
+    Toca **Marcar como respondida**.
   </Step>
-  <Step title="Gestionar Mis Peticiones">
-    En la pestaña **Mis Peticiones**, el miembro consulta todas las peticiones que ha enviado (incluyendo las privadas para el equipo pastoral) y puede marcar cualquiera de ellas como **Respondida** agregando una nota de gratitud.
+  <Step title="Escribir la nota">
+    Escribe cómo fue respondida (opcional, hasta 2000 caracteres).
+  </Step>
+  <Step title="Compartir como testimonio (opcional)">
+    Activa **Compartir como testimonio** y, si quieres, **Publicar de forma anónima**. Se crea un testimonio en el [Muro de Testimonios](/es/docs/testimonios), **pendiente de aprobación** o ya publicado si está activa la aprobación automática de testimonios. En ese caso la nota es obligatoria.
+  </Step>
+</Steps>
+
+### 5. Configurar el muro de la iglesia
+
+En **Ajustes del muro** (`/prayer-requests/settings`) se definen las reglas de la iglesia seleccionada. Ver [Campos y opciones](#campos-y-opciones).
+
+### 6. Participación desde la app
+
+<Steps>
+  <Step title="Publicar">
+    En **Oración**, el miembro publica su petición con título, descripción, categoría, visibilidad y urgencia.
+  </Step>
+  <Step title="Orar ahora">
+    Un modo de una petición a la vez, con las urgentes primero y luego las que tienen menos oraciones. Al tocar **Estoy orando**, el autor recibe un aviso y se pasa a la siguiente.
+  </Step>
+  <Step title="Animar y actualizar">
+    Los miembros dejan **mensajes de ánimo** en las peticiones de otros. El autor publica **actualizaciones** sobre la suya.
+  </Step>
+  <Step title="Renovar o responder">
+    Cuando la app pregunta si la petición sigue vigente, el autor la **renueva**, la **archiva** o la marca como **respondida**, con la opción de compartirlo como testimonio.
   </Step>
 </Steps>
 
@@ -105,22 +130,57 @@ El acceso al panel administrativo se controla mediante permisos granulares en **
 
 ## Campos y opciones
 
-| Campo | Tipo / Opciones | Obligatorio | Descripción y reglas |
+### Petición
+
+| Campo | Opciones | Obligatorio | Descripción |
 | :--- | :--- | :--- | :--- |
-| **Miembro (`member_id`)** | Selector de miembro | Sí | Miembro de la iglesia que presenta la petición. |
-| **Título (`title`)** | Texto | Sí | Resumen breve del motivo de oración (máximo 255 caracteres). |
-| **Descripción (`description`)** | Texto largo | Sí | Detalle completo de la necesidad o motivo de intercesión. |
-| **Visibilidad (`visibility`)** | `public`, `pastoral_only`, `anonymous` | No (por defecto `public`) | **Pública** (visible con nombre), **Anónima** (visible en el muro sin mostrar el autor) o **Solo Equipo Pastoral** (exclusiva para pastores/administradores y el autor). |
-| **Estado (`status`)** | `active`, `answered`, `archived` | Automático / Editable | **Activa**, **Respondida** o **Archivada**. |
-| **Nota de respuesta (`answered_note`)** | Texto largo | No | Testimonio o comentario registrado al marcar la petición como respondida. |
+| **Miembro** | Selector | Sí (panel) | Autor de la petición. |
+| **Título** | Texto | Sí | Entre 3 y 255 caracteres. |
+| **Descripción** | Texto largo | Sí | Mínimo 5 caracteres. |
+| **Visibilidad** | Pública, Anónima, Solo Equipo Pastoral | No | Por defecto, Pública. |
+| **Categoría** | Salud, Familia, Finanzas, Trabajo y estudios, Salvación, Vida espiritual, Otra | No | Lista fija. Cada iglesia puede ocultar las que no use. |
+| **Es urgente** | Sí / No | No | Avisa una sola vez por push a los intercesores. |
+
+### Ajustes del muro (por iglesia)
+
+| Opción | Por defecto | Efecto |
+| :--- | :--- | :--- |
+| **Equipo de intercesores** | Ninguno | Equipo cuyos miembros reciben el push de las peticiones urgentes. |
+| **Avisar también a los pastores** | Sí | Suma a los pastores de la iglesia al aviso de urgencia. |
+| **Pedir renovación después de** | 30 días | Entre 1 y 365. Cuenta desde la creación o la última renovación. |
+| **Archivar si el autor no responde en** | 7 días | Entre 1 y 90. La petición se archiva sola. |
+| **Permitir mensajes de ánimo** | Sí | Si se apaga, la app no los ofrece. |
+| **Revisar cada mensaje antes de publicarlo** | No | Los mensajes quedan *Por revisar* hasta que un moderador los apruebe. |
+| **Largo máximo del mensaje** | 280 | Entre 20 y 500 caracteres. |
+| **Categorías visibles** | Todas | Oculta las que la iglesia no use; las peticiones existentes no cambian. |
+
+### Configuración del sistema
+
+En **Configuración › Muro de oración** (`/settings/prayer-wall`), para todas las iglesias a la vez:
+
+| Opción | Por defecto | Efecto |
+| :--- | :--- | :--- |
+| **Mostrar peticiones de otras iglesias** | No | El muro de la app, *Orar ahora*, el detalle, *Estoy orando* y los mensajes de ánimo incluyen las peticiones **públicas y anónimas** de todas las iglesias. La app indica de qué iglesia es cada una (app 1.58.0 o superior). |
 
 ---
 
 ## Reglas de negocio y datos importantes
 
-- **Aislamiento multi-iglesia**: cada petición pertenece a la iglesia del miembro (`church_id`). Tanto en el panel web (`FiltersByChurch`) como en la API pública móvil (`ResolveChurchContext`), los usuarios y miembros solo pueden interactuar con peticiones de su propia congregación.
-- **Conteo atómico de intercesiones**: cada miembro puede marcar **«Estoy orando»** una vez por petición (restricción única `prayer_request_id + member_id`). Si vuelve a pulsar el botón, se alterna su estado y se recalcula `prayers_count` sin duplicar registros.
-- **Notificación Push al autor**: cuando otro miembro de la iglesia se une en oración, el autor recibe una notificación Push vía **Firebase Cloud Messaging (`FcmChannel`)** siempre que no sea él mismo quien pulsó el botón.
+- **Una sola alerta de urgencia**: cada petición avisa a los intercesores y pastores una única vez, aunque se marque y desmarque varias veces. El aviso va solo a la iglesia de la petición, también con el muro compartido.
+- **Renovación automática**: todos los días a las 8:00 (hora del sistema), primero se archivan las peticiones cuyo autor no respondió a tiempo y luego se piden las renovaciones nuevas.
+- **Mensajes de ánimo**: siguen las reglas de la iglesia de la petición (si se permiten, si se revisan y su largo máximo). El autor recibe un push cuando se publican.
+- **Conteo de oraciones**: cada miembro cuenta una vez por petición. Si vuelve a tocar *Estoy orando*, se quita su oración.
+- **Solo el autor** actualiza, renueva, archiva o responde su petición desde la app.
+- **Muro entre iglesias**: con la opción del sistema activa, las peticiones *Solo Equipo Pastoral* siguen sin salir de su iglesia y las anónimas siguen sin nombre. El panel sigue mostrando a cada usuario solo las peticiones de sus iglesias. Al desactivarla no se borra nada.
+
+### Notificaciones push (app)
+
+| Tipo | Cuándo llega | Quién la recibe |
+| :--- | :--- | :--- |
+| `prayer_urgent` | Una petición se marca urgente. | Intercesores y, si está activado, pastores. |
+| `prayer_received` | Alguien marca que está orando. | El autor. |
+| `prayer_encouragement` | Se publica un mensaje de ánimo. | El autor. |
+| `prayer_renewal` | La petición cumple el plazo de renovación. | El autor. |
 
 ---
 
@@ -128,14 +188,18 @@ El acceso al panel administrativo se controla mediante permisos granulares en **
 
 | Situación | Causa probable | Cómo resolverlo |
 | :--- | :--- | :--- |
-| **Una petición creada en la app no aparece en el Muro de Oración público** | El miembro seleccionó la visibilidad **Solo Equipo Pastoral** (`pastoral_only`) o la petición fue **Archivada** por un moderador. | El autor puede verla en su pestaña **Mis Peticiones**, y el equipo pastoral puede consultarla en `/prayer-requests` filtrando por visibilidad. |
-| **No puedo archivar ni aprobar una petición en el panel** | Tu rol tiene permiso de lectura (`view_prayer_requests`) pero no el permiso `moderate_prayer_requests`. | Solicita a un administrador habilitar el permiso **Moderar peticiones de oración** en **Usuarios y Roles**. |
+| **Una petición no aparece en el muro de la app** | Es *Solo Equipo Pastoral* o fue archivada. | El autor la ve en *Mis peticiones* y el panel la muestra filtrando por visibilidad o estado. |
+| **Los intercesores no recibieron el aviso de urgencia** | No hay equipo de intercesores configurado, el equipo no tiene miembros con la app, o la petición ya había avisado antes. | Configura el equipo en *Ajustes del muro*. El aviso sale una sola vez por petición. |
+| **Los mensajes de ánimo no se ven en la app** | La iglesia revisa los mensajes y están *Por revisar*. | Apruébalos en la pestaña *Mensajes de ánimo* del detalle. |
+| **Una petición se archivó sola** | El autor no respondió a la renovación en el plazo configurado. | Desarchívala desde el panel o ajusta los plazos de renovación. |
+| **Los miembros no ven peticiones de otras iglesias** | La opción del sistema está apagada o la app es anterior a la 1.58.0. | Actívala en *Configuración › Muro de oración* y actualiza la app. |
+| **No puedo cambiar los ajustes del muro** | Falta el permiso `moderate_prayer_requests`. | Pide al administrador que lo asigne en Usuarios y Roles. |
 
 ---
 
 ## Módulos relacionados
 
-- [Miembros y Visitantes](/es/docs/miembros): directorio de miembros asociados a cada petición de oración.
-- [Cuidado Pastoral y Visitas Domiciliarias](/es/docs/visitas-pastorales): acompañamiento presencial o telefónico derivado de necesidades detectadas.
-- [Muro de Testimonios](/es/docs/testimonios): publicación de testimonios de gratitud por oraciones contestadas.
-- [App Móvil, Notificaciones Push y Seguridad](/es/docs/app-movil-seguridad): detalle de notificaciones FCM y seguridad en endpoints de miembros.
+- [Muro de Testimonios](/es/docs/testimonios): aprobación de los testimonios nacidos de oraciones respondidas.
+- [Equipos, Tareas y Voluntariado](/es/docs/equipos-voluntariado): el equipo de intercesores.
+- [Configuración](/es/docs/configuracion): opción del sistema para el muro entre iglesias.
+- [App Móvil, Notificaciones Push y Seguridad](/es/docs/app-movil-seguridad): notificaciones FCM y endpoints de miembros.

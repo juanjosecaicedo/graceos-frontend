@@ -12,6 +12,8 @@ import { PermissionGuard } from "@/components/auth/permission-guard";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { MemberAttributes } from "@/modules/members/types/members";
 import { useRegenerateMemberCard } from "../hooks/useRegenerateMemberCard";
+import { MemberAvatarActions } from "./avatar/member-avatar-actions";
+import { MemberAvatarTypeBadge } from "./avatar/member-avatar-type-badge";
 import {
   formatLongDate,
   getLevelLabel,
@@ -57,7 +59,8 @@ export function MemberDetailSidebar({
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-col items-center text-center gap-3">
-            <UserAvatar className="size-14" name={attrs.full_name} avatar={attrs.avatar_url} color={attrs.color} />
+            <UserAvatar className="size-24" initialsClassName="text-2xl" name={attrs.full_name} color={attrs.color} avatar={attrs.avatar_url ?? undefined} />
+            <MemberAvatarTypeBadge type={attrs.avatar_type} />
             <div className="space-y-1">
               <p className="font-bold text-lg leading-tight">{attrs.full_name}</p>
               <div className="flex flex-wrap justify-center gap-1.5">
@@ -84,6 +87,7 @@ export function MemberDetailSidebar({
               <div className="w-full space-y-2">
                 <Button className="w-full" variant="outline" size="sm" onClick={() => router.push(`/members/${memberId}/edit`)}><Pencil className="mr-2 h-3.5 w-3.5" />{t("members.detail.edit_member")}</Button>
                 <Button className="w-full" variant="outline" size="sm" disabled={regenerateCard.isPending} onClick={() => regenerateCard.mutate(memberId)}><QrCode className="mr-2 h-3.5 w-3.5" />{t("members.detail.regenerate_card")}</Button>
+                <MemberAvatarActions memberId={memberId} attrs={attrs} />
               </div>
             </PermissionGuard>
           </div>

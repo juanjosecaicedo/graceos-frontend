@@ -35,7 +35,7 @@ export function SpiritualMemberCard({ member, rank }: { member: SpiritualTrackin
           <div className={cn("shrink-0 size-8 rounded-full flex items-center justify-center text-xs font-bold border", rank === 1 ? "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700" : rank === 2 ? "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700" : rank === 3 ? "bg-orange-100 text-orange-800 border-orange-300 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-700" : "bg-muted text-muted-foreground border-border/50")}>
             {rank <= 3 ? <Trophy className="size-4" /> : rank}
           </div>
-          <UserAvatar name={attributes.full_name} avatar={attributes.avatar_url} color={attributes.color ?? undefined} className="size-9 shrink-0 mt-0.5" />
+          <UserAvatar name={attributes.full_name} color={attributes.color ?? undefined} avatar={attributes.avatar_url ?? undefined} className="size-9 shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap min-w-0">

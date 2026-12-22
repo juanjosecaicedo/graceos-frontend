@@ -12,6 +12,7 @@ const DOCS_ROUTE_MAP: ReadonlyArray<readonly [string, string]> = [
   ["/pastoral-visits", "/docs/visitas-pastorales"],
   ["/prayer-requests", "/docs/peticiones-oracion"],
   ["/storage-manager", "/docs/almacenamiento-qr"],
+  ["/kids-checkin", "/docs/check-in-infantil"],
   ["/reading-plans", "/docs/planes-lectura"],
   ["/qr-generator", "/docs/almacenamiento-qr"],
   ["/small-groups", "/docs/grupos-pequenos"],

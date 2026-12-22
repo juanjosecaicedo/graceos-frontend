@@ -25,7 +25,7 @@ export function TeamLeadersCell({ team }: { team: TeamResource }) {
   const name = memberName(first);
   return (
     <div className="flex items-center gap-2 min-w-0">
-      <UserAvatar name={name} avatar={first.attributes.member.data.avatar_url} color={first.attributes.member.data.color} className="size-7 ring-2 ring-amber-300" initialsClassName="text-[10px]" />
+      <UserAvatar name={name} color={first.attributes.member.data.color} avatar={first.attributes.member.data.avatar_url ?? undefined} className="size-7 ring-2 ring-amber-300" initialsClassName="text-[10px]" />
       <span className="truncate">{name}</span>
       {leaders.length > 1 && (
         <span className="text-xs text-muted-foreground">{t("teams.table.more", { count: leaders.length - 1 })}</span>

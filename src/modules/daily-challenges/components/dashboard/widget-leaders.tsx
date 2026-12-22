@@ -12,11 +12,11 @@ export function WidgetLeaders({ summary }: { summary: DailyChallengeSummary }) {
   const [tab, setTab] = useState<"points" | "streaks">("points");
   const rows =
     tab === "points"
-      ? summary.top_members.map((m) => ({ rank: m.rank, name: m.name, avatarUrl: m.avatar_url, value: `${m.points} pts` }))
+      ? summary.top_members.map((m) => ({ rank: m.rank, name: m.name, avatar_url: m.avatar_url, value: `${m.points} pts` }))
       : summary.top_streaks.map((m) => ({
           rank: m.rank,
           name: m.name,
-          avatarUrl: m.avatar_url,
+          avatar_url: m.avatar_url,
           value: t("daily_challenges.widget.days", { count: m.best_streak }),
         }));
 

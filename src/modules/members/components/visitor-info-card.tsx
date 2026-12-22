@@ -42,7 +42,7 @@ export function VisitorInfoCard({
           </div>
         ) : member ? (
           <div className="flex flex-col items-center text-center gap-3">
-            <UserAvatar className="size-16 text-xl" name={member.attributes.full_name} avatar={member.attributes.avatar_url} color={member.attributes.color} />
+            <UserAvatar className="size-16 text-xl" name={member.attributes.full_name} color={member.attributes.color} avatar={member.attributes.avatar_url ?? undefined} />
             <div>
               <p className="font-semibold text-lg">{member.attributes.full_name}</p>
               <Badge variant="secondary" className="mt-1">{t("members.detail.visitor")}</Badge>

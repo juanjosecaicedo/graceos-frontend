@@ -6,6 +6,7 @@ import { AppointmentStatusBadge } from "./appointment-status-badge";
 import { AppointmentTypeBadge } from "./appointment-type-badge";
 import { format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import UserAvatar from "@/components/user-avatar";
 
 type TFn = (key: string) => string;
@@ -23,7 +24,7 @@ export function createAppointmentColumns(t: TFn, locale: string): ColumnDef<Appo
         const fullName = `${member.first_name} ${member.last_name}`;
         return (
           <div className="flex items-center gap-2">
-            <UserAvatar name={fullName} avatar={member.avatar_url} color={member.color} />
+            <UserAvatar name={fullName} color={member.color} avatar={member.avatar_url ?? undefined} />
             <div className="flex flex-col">
               <span className="text-sm font-medium leading-none">{fullName}</span>
               <span className="text-xs text-muted-foreground">{member.email}</span>
@@ -74,11 +75,11 @@ export function createAppointmentColumns(t: TFn, locale: string): ColumnDef<Appo
       cell: ({ row }) => {
         const a = row.original.attributes.assignee?.data;
         if (!a) return <span className="text-muted-foreground text-xs">{t("appointments.columns.unassigned")}</span>;
-        const fullName = `${a.first_name} ${a.last_name}`;
+        const initials = `${a.first_name?.[0] ?? ""}${a.last_name?.[0] ?? ""}`.toUpperCase();
         return (
           <div className="flex items-center gap-1.5">
-            <UserAvatar name={fullName} avatar={a.avatar_url} color={a.color} className="size-6" initialsClassName="text-[10px]" />
-            <span className="text-sm">{fullName}</span>
+            <Avatar className="h-6 w-6"><AvatarFallback className="text-xs bg-secondary">{initials}</AvatarFallback></Avatar>
+            <span className="text-sm">{`${a.first_name} ${a.last_name}`}</span>
           </div>
         );
       },

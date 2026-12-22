@@ -10,13 +10,12 @@ export type VolunteerEnrollmentStatus =
   | "completed"
 
 export interface VolunteerEnrollmentMember {
+  avatar_url?: string | null;
   id: number
   first_name: string
   last_name: string
   email: string
   phone: string | null
-  color?: string | null
-  avatar_url?: string | null
 }
 
 export interface VolunteerEnrollmentAttributes {

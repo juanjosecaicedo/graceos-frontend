@@ -4,19 +4,13 @@ import { usePermissions } from "@/components/auth/permission-guard";
 import { useTranslation } from "@/context/i18n-context";
 import { useTableUrlState } from "@/hooks/use-table-url-state";
 import { PERMISSIONS } from "@/lib/permissions";
+import { PrayerRequestResource } from "../types";
 import {
-  PrayerRequestFilters,
-  PrayerRequestResource,
-  PrayerRequestStatus,
-  PrayerRequestVisibility,
-} from "../types";
+  PRAYER_REQUESTS_TABLE_SCHEMA,
+  prayerRequestFiltersFromUrl,
+} from "./prayerRequestFiltersFromUrl";
 import { usePrayerRequests } from "./usePrayerRequestsQueries";
 import { usePrayerRequestsMutations } from "./usePrayerRequestsMutations";
-
-const PRAYER_REQUESTS_TABLE_SCHEMA = {
-  status: { type: "string", defaultValue: "all" },
-  visibility: { type: "string", defaultValue: "all" },
-} as const;
 
 export const usePrayerRequestsContentState = () => {
   const router = useRouter();
@@ -37,26 +31,15 @@ export const usePrayerRequestsContentState = () => {
     defaultSortDirection: "desc",
   });
 
-  const filtersData: PrayerRequestFilters = useMemo(
-    () => ({
-      search: urlState.search || undefined,
-      status:
-        urlState.filters.status !== "all"
-          ? (urlState.filters.status as PrayerRequestStatus)
-          : undefined,
-      visibility:
-        urlState.filters.visibility !== "all"
-          ? (urlState.filters.visibility as PrayerRequestVisibility)
-          : undefined,
-      page: urlState.page,
-      per_page: urlState.perPage,
-      sort_by: (urlState.sortKey || "created_at") as PrayerRequestFilters["sort_by"],
-      sort_order: urlState.sortDirection,
-    }),
+  const filtersData = useMemo(
+    () => prayerRequestFiltersFromUrl(urlState),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       urlState.search,
       urlState.filters.status,
       urlState.filters.visibility,
+      urlState.filters.category,
+      urlState.filters.attention,
       urlState.page,
       urlState.perPage,
       urlState.sortKey,

@@ -14,8 +14,8 @@ export const MemberNameCell = ({ attrs, t }: MemberNameCellProps) => {
     <div className="flex items-center gap-3 py-1">
       <UserAvatar
         name={attrs.full_name}
-        avatar={attrs.avatar_url}
         color={attrs.color}
+        avatar={attrs.avatar_url ?? undefined}
         className="size-9 shrink-0"
       />
       <div className="flex flex-col gap-0.5 min-w-0">

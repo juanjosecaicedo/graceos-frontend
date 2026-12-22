@@ -67,7 +67,7 @@ export function CourseEnrollmentsTab({
               <div key={enr.id} className="p-4 rounded-2xl border border-border/70 bg-card space-y-3 min-w-0 shadow-2xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <UserAvatar name={name} avatar={enr.attributes.member_avatar_url} className="size-9 shrink-0" initialsClassName="text-xs" />
+                    <UserAvatar name={name} avatar={enr.attributes.member_avatar_url ?? undefined} className="size-9 shrink-0" initialsClassName="text-xs" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold text-foreground truncate">{name}</p>
                       <p className="text-xs text-muted-foreground">{t("schools.enrollments.enrolled_at")}: {enr.attributes.enrolled_at}</p>

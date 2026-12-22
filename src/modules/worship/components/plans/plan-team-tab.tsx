@@ -55,7 +55,7 @@ export function PlanTeamTab({ plan, canManage, onRemove, isRemoving }: Props) {
               {items.map((a) => (
                 <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                   <div className="flex items-center gap-3">
-                    <UserAvatar name={a.full_name} avatar={a.avatar_url} color={a.color ?? undefined} className="size-9" />
+                    <UserAvatar name={a.full_name} color={a.color ?? undefined} avatar={a.avatar_url ?? undefined} className="size-9" />
                     <div>
                       <p className="text-sm font-medium">{a.full_name}</p>
                       <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">

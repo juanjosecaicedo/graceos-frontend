@@ -40,7 +40,7 @@ export const getDonationColumns = (t: TFunction, locale?: string): ColumnDef<Don
         const fullName = `${inline.first_name} ${inline.last_name}`.trim();
         return (
           <div className="flex gap-2 items-center">
-            <UserAvatar name={fullName} avatar={inline.avatar_url} color={inline.color} />
+            <UserAvatar name={fullName} color={inline.color ?? undefined} avatar={inline.avatar_url ?? undefined} />
             <div>
               <div className="font-medium">{fullName}</div>
               <div className="text-xs text-muted-foreground">{inline.email}</div>

@@ -275,7 +275,9 @@
     "cache_cleared": "Cache limpiado",
     "cache_success": "El cache ha sido limpiado exitosamente.",
     "smtp_save_success": "La configuración SMTP ha sido guardada correctamente.",
-    "chat_updated": "Las opciones del chat se guardaron."
+    "chat_updated": "Las opciones del chat se guardaron.",
+    "prayer_wall_updated": "Las opciones del muro de oración se guardaron.",
+    "testimonies_updated": "Las opciones del muro de testimonios se guardaron."
   },
   "saved_success": "Configuración guardada exitosamente",
   "sections": {
@@ -353,6 +355,16 @@
       "title": "Chat",
       "description": "Qué pueden hacer los miembros entre sí en el chat de la app.",
       "keywords": "chat, mensajes, canales, miembros, congregaciones"
+    },
+    "prayer_wall": {
+      "title": "Muro de oración",
+      "description": "Si el muro de oración de la app es de cada iglesia o de toda la red.",
+      "keywords": "oración, peticiones, muro, iglesias, red, congregaciones"
+    },
+    "testimonies": {
+      "title": "Muro de testimonios",
+      "description": "Si los testimonios se ven entre iglesias y si se publican sin moderación.",
+      "keywords": "testimonios, muro, iglesias, red, moderación, aprobar, autoaprobar"
     }
   },
   "nav": {
@@ -397,5 +409,22 @@
     "cross_church_label": "Con miembros de otras congregaciones",
     "cross_church_description": "Permite escribir a miembros de otras iglesias de la red y agregarlos a canales.",
     "off_note": "Al desactivar una opción, los chats que ya existen se ocultan sin borrarse y vuelven si la activas de nuevo."
+  },
+  "prayer_wall": {
+    "network_title": "Muro de oración en la app",
+    "network_description": "Se aplica a todas las iglesias. Las reglas de cada iglesia (intercesores, renovación, ánimo) están en Peticiones de oración › Ajustes del muro.",
+    "cross_church_label": "Mostrar peticiones de otras iglesias",
+    "cross_church_description": "Los miembros ven, oran y dejan ánimo en las peticiones públicas y anónimas de todas las iglesias de la red. La app indica de qué iglesia es cada una.",
+    "privacy_note": "Las peticiones «Solo equipo pastoral» nunca salen de su iglesia, y las anónimas siguen sin mostrar el nombre. Al desactivarlo, cada miembro vuelve a ver solo su iglesia; no se borra nada."
+  },
+  "testimonies": {
+    "network_title": "Testimonios de otras iglesias",
+    "network_description": "Se aplica a todas las iglesias.",
+    "cross_church_label": "Mostrar testimonios de otras iglesias",
+    "cross_church_description": "En la app, los miembros ven y dicen «Amén» a los testimonios aprobados de todas las iglesias de la red. Cada testimonio indica de qué iglesia es. Los anónimos siguen sin mostrar el nombre.",
+    "moderation_title": "Moderación",
+    "moderation_description": "Cómo se publican los testimonios que comparten los miembros desde la app.",
+    "auto_approve_label": "Aprobar testimonios automáticamente",
+    "auto_approve_description": "Los testimonios nuevos, también los que nacen de una oración respondida, se publican al instante sin pasar por moderación. Se pueden rechazar o eliminar después desde Testimonios. Los que ya estaban pendientes no cambian."
   }
 }

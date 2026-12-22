@@ -2,16 +2,22 @@ import { ApiCollection, ApiMeta, ApiResource } from "@/types/Api";
 
 export type PrayerRequestVisibility = "public" | "pastoral_only" | "anonymous";
 export type PrayerRequestStatus = "active" | "answered" | "archived";
+export type PrayerRequestCategory =
+  | "health" | "family" | "provision" | "work_studies"
+  | "salvation" | "spiritual_life" | "other";
+
+export const PRAYER_REQUEST_CATEGORIES: PrayerRequestCategory[] = [
+  "health", "family", "provision", "work_studies", "salvation", "spiritual_life", "other",
+];
 
 export interface PrayerRequestMember {
+  avatar_url?: string | null;
   id: number;
   first_name: string;
   last_name: string;
   full_name: string;
   email?: string | null;
   phone?: string | null;
-  color?: string | null;
-  avatar_url?: string | null;
 }
 
 export interface PrayerRequestAttributes {
@@ -19,6 +25,17 @@ export interface PrayerRequestAttributes {
   description: string;
   visibility: PrayerRequestVisibility;
   visibility_label?: string;
+  category: PrayerRequestCategory;
+  category_label?: string;
+  is_urgent: boolean;
+  urgent_notified_at: string | null;
+  needs_renewal: boolean;
+  renewal_requested_at: string | null;
+  renewed_at: string | null;
+  testimony_id: number | null;
+  updates_count: number;
+  encouragements_count: number;
+  latest_update?: { id: number; body: string; created_at: string } | null;
   status: PrayerRequestStatus;
   status_label?: string;
   answered_at: string | null;
