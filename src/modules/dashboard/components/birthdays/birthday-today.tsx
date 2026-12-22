@@ -11,7 +11,7 @@ export function BirthdayToday({ member }: { member: MemberBirthdayAttributes }) 
 
   return (
     <div className="flex items-center gap-3 rounded-[10px] bg-primary/[0.07] p-3">
-      <UserAvatar name={member.full_name} color="var(--primary)" className="size-10" />
+      <UserAvatar name={member.full_name} avatar={member.avatar_url} color={member.color || "var(--primary)"} className="size-10" />
       <div className="min-w-0 flex-1">
         <p className="text-[11px] font-semibold text-primary uppercase">{t("dashboard.birthdays.today_label")}</p>
         <p className="truncate text-sm font-semibold">{member.full_name}</p>

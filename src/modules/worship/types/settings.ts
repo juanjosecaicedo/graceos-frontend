@@ -51,6 +51,7 @@ export interface WorshipOrganizerAttributes {
   church_id: number;
   member_id: number;
   full_name: string;
+  avatar_url?: string | null;
   role: WorshipOrganizerRole;
   role_label: string;
   abilities: string[];

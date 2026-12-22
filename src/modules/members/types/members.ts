@@ -26,6 +26,10 @@ export interface MemberAttributes {
   status: string;
   notes: string | null;
   color: string;
+  avatar_type?: "initials" | "preset" | "photo";
+  avatar_url?: string | null;
+  avatar_preset?: string | null;
+  avatar_updated_at?: string | null;
   church_id: number | null;
   church: { data: Pick<ChurchAttributes, "name" | "address" | "email"> };
   is_visitor: boolean;
@@ -94,6 +98,7 @@ export interface AvailableMember {
   full_name?: string;
   email: string | null;
   color?: string;
+  avatar_url?: string | null;
 }
 
 export * from "./visitors";

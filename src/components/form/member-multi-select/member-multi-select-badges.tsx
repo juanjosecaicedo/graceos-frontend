@@ -46,7 +46,7 @@ export function MemberMultiSelectBadges({
         return (
           <Badge key={val} variant="outline" className="flex items-center gap-1.5 py-0.5 px-1">
             {member && (
-              <UserAvatar name={member.full_name} color={member.color} className="size-4" initialsClassName="text-[8px]" />
+              <UserAvatar name={member.full_name} avatar={member.avatar_url} color={member.color} className="size-4" initialsClassName="text-[8px]" />
             )}
             <span className="max-w-[140px] truncate">{member?.full_name || t("common.loading")}</span>
             {!disabled && (

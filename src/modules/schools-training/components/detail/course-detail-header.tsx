@@ -69,7 +69,7 @@ export function CourseDetailHeader({ course, lessons, enrollments, onStudentView
                 </p>
               )}
               <div className="flex items-center gap-2.5 pt-1 min-w-0">
-                {primaryTutor ? <UserAvatar name={primaryTutor.full_name} color={primaryTutor.color || undefined} className="size-7 shrink-0" initialsClassName="text-[11px]" /> : <div className="size-7 rounded-full border border-dashed border-muted-foreground/50 flex items-center justify-center text-xs text-muted-foreground shrink-0">?</div>}
+                {primaryTutor ? <UserAvatar name={primaryTutor.full_name} avatar={primaryTutor.avatar_url} color={primaryTutor.color || undefined} className="size-7 shrink-0" initialsClassName="text-[11px]" /> : <div className="size-7 rounded-full border border-dashed border-muted-foreground/50 flex items-center justify-center text-xs text-muted-foreground shrink-0">?</div>}
                 <div className="min-w-0">
                   <p className="text-[11px] text-muted-foreground leading-none">{t("schools.card.instructor_label")}</p>
                   <p className={`text-xs font-semibold truncate mt-0.5 ${primaryTutor ? "text-foreground" : "text-amber-600 dark:text-amber-400"}`}>{primaryTutor ? tutorNames : t("schools.card.unassigned_instructor")}</p>

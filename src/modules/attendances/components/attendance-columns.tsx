@@ -18,6 +18,7 @@ export const getAttendanceColumns = (
         <div className="flex items-center gap-2">
           <UserAvatar
             name={`${member.first_name} ${member.last_name}`}
+            avatar={member.avatar_url}
             color={member.color}
           />
           <div>

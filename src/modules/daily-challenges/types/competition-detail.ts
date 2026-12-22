@@ -37,6 +37,7 @@ export interface CompetitionCandidate {
   id: number;
   member_id: number;
   name: string;
+  avatar_url?: string | null;
   pitch: string | null;
   votes: number;
   points: number;

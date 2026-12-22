@@ -3,12 +3,12 @@ import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import { COLORS, DEFAULT_COLOR, getInitials } from "@/lib/utils";
 import { cn } from "cn";
 
-interface UserAvatarProps extends React.ComponentProps<typeof Avatar> {
+interface UserAvatarProps extends Omit<React.ComponentProps<typeof Avatar>, "color"> {
   name: string;
-  avatar?: string;
+  avatar?: string | null;
   className?: string;
   initialsClassName?: string;
-  color?: string;
+  color?: string | null;
 }
 
 const UserAvatar = React.forwardRef<
@@ -41,16 +41,13 @@ const UserAvatar = React.forwardRef<
 
     return (
       <Avatar ref={ref} className={cn("h-8 w-8", className)} {...props}>
-        {avatar ? (
-          <AvatarImage src={avatar} alt={name} />
-        ) : (
-          <AvatarFallback
-            className={cn("font-medium", initialsClassName)}
-            style={{ backgroundColor, color: textColor }}
-          >
-            {initials}
-          </AvatarFallback>
-        )}
+        {avatar ? <AvatarImage src={avatar} alt={name} /> : null}
+        <AvatarFallback
+          className={cn("font-medium", initialsClassName)}
+          style={{ backgroundColor, color: textColor }}
+        >
+          {initials}
+        </AvatarFallback>
       </Avatar>
     );
   },

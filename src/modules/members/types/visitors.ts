@@ -60,6 +60,7 @@ export interface MemberLookupData {
   document_number: string;
   church_id: number | string | null;
   color?: string | null;
+  avatar_url?: string | null;
   is_employee?: boolean;
   employee_id?: number | null;
   is_pastor?: boolean;

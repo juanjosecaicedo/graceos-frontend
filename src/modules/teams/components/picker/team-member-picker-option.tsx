@@ -15,7 +15,7 @@ interface Props {
 
 export function TeamMemberPickerOption({ member, checked, inTeam, onToggle }: Props) {
   const { t } = useTranslation();
-  const { full_name, color, email, document_number } = member.attributes;
+  const { full_name, color, avatar_url, email, document_number } = member.attributes;
   const sub = [email, document_number].filter(Boolean).join(" · ");
 
   return (
@@ -34,7 +34,7 @@ export function TeamMemberPickerOption({ member, checked, inTeam, onToggle }: Pr
       )}>
         {(checked || inTeam) && <Check className="size-3" strokeWidth={3} />}
       </span>
-      <UserAvatar name={full_name} color={color} className={cn("size-8", inTeam && "opacity-60")} initialsClassName="text-[11px]" />
+      <UserAvatar name={full_name} avatar={avatar_url} color={color} className={cn("size-8", inTeam && "opacity-60")} initialsClassName="text-[11px]" />
       <span className="min-w-0 flex-1">
         <span className={cn("block truncate font-medium", inTeam && "text-muted-foreground")}>{full_name}</span>
         {sub && <span className="block truncate text-xs text-muted-foreground">{sub}</span>}

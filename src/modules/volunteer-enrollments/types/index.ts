@@ -15,6 +15,8 @@ export interface VolunteerEnrollmentMember {
   last_name: string
   email: string
   phone: string | null
+  color?: string | null
+  avatar_url?: string | null
 }
 
 export interface VolunteerEnrollmentAttributes {

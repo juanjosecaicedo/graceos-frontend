@@ -26,6 +26,7 @@ export interface InventoryResponsibleMember {
     email?: string | null;
     phone?: string | null;
     color?: string;
+    avatar_url?: string | null;
   };
 }
 

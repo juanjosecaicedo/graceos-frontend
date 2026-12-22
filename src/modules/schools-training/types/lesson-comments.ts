@@ -7,6 +7,7 @@ export interface LessonCommentAuthor {
   name: string;
   initials: string;
   color: string | null;
+  avatar_url?: string | null;
   role: "member" | "tutor" | "staff";
 }
 

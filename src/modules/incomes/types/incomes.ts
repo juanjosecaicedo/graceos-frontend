@@ -13,6 +13,8 @@ export interface IncomeMemberData {
   email: string;
   phone: string;
   address: string;
+  color?: string;
+  avatar_url?: string | null;
 }
 
 export interface IncomeCategoryAttributes {

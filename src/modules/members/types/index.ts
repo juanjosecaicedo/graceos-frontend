@@ -10,6 +10,7 @@ export interface MemberBirthdayAttributes {
   birthday_diff: string
   status: string
   color: string
+  avatar_url?: string | null
   days_until?: number
   age_turning?: number
 }

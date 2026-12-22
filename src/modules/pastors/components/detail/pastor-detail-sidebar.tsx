@@ -28,7 +28,7 @@ export function PastorDetailSidebar({ pastorId, attrs }: { pastorId: string; att
   const dateLocale = locale === "en" ? "en-US" : "es-CO"
   const member = attrs.member?.data
   const fullName = member?.full_name ?? `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()
-  const avatarUrl = (member as { avatar?: string } | undefined)?.avatar
+  const avatarUrl = member?.avatar_url ?? undefined
   const status = attrs.status as PastorStatus
   const role = attrs.pastoral_role as PastoralRole
   const contract = attrs.active_contract

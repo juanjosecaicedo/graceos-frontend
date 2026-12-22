@@ -16,7 +16,7 @@ export function BirthdayRow({ id, member }: { id: string | number; member: Membe
   return (
     <li>
       <Link href={`/${locale}/members/${id}`} className="flex min-h-10 items-center gap-2.5 rounded-lg py-1 hover:bg-muted/50">
-        <UserAvatar name={member.full_name} className="size-8" />
+        <UserAvatar name={member.full_name} avatar={member.avatar_url} color={member.color} className="size-8" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[13px] font-medium">{member.full_name}</span>
           <span className="block text-xs text-muted-foreground">

@@ -47,7 +47,7 @@ export function WorshipOrganizersCard({ churchId, canManageOrganizers }: Props) 
             {organizers.map((org) => (
               <div key={org.id} className="flex items-center justify-between gap-3 p-3">
                 <div className="flex items-center gap-3">
-                  <UserAvatar name={org.attributes.full_name} className="size-8" />
+                  <UserAvatar name={org.attributes.full_name} avatar={org.attributes.avatar_url} className="size-8" />
                   <div>
                     <p className="text-sm font-medium">{org.attributes.full_name}</p>
                     <Badge variant="secondary" className="mt-0.5 text-[11px]">

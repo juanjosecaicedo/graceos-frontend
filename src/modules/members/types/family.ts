@@ -27,6 +27,7 @@ export interface FamilyMemberItem {
     last_name: string;
     full_name: string;
     color?: string;
+    avatar_url?: string | null;
   } | null;
 }
 

@@ -12,6 +12,7 @@ export interface CourseTutorSummary {
   full_name: string;
   email?: string | null;
   color?: string | null;
+  avatar_url?: string | null;
 }
 
 export interface CourseAttributes {

@@ -53,7 +53,7 @@ export const getIncomeColumns = (t: TFunction, locale = "es"): ColumnDef<IncomeR
           const fullName = `${member.first_name ?? ""} ${member.last_name ?? ""}`.trim()
           return (
             <div className="flex items-center gap-2">
-              <UserAvatar name={fullName} />
+              <UserAvatar name={fullName} avatar={member.avatar_url} color={member.color} />
               <div>
                 <div className="font-medium">{fullName}</div>
                 <div className="text-xs text-muted-foreground">{member.email}</div>

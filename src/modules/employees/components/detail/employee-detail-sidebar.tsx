@@ -26,7 +26,7 @@ export function EmployeeDetailSidebar({ employeeId, attrs }: { employeeId: strin
   const dateLocale = locale === "en" ? "en-US" : "es-CO"
   const member = attrs.member?.data
   const fullName = member?.full_name ?? `${member?.first_name ?? ""} ${member?.last_name ?? ""}`.trim()
-  const avatarUrl = (member as { avatar?: string } | undefined)?.avatar
+  const avatarUrl = member?.avatar_url ?? undefined
   const status = attrs.status as EmployeeStatus
   const c = attrs.active_contract?.data.attributes
 

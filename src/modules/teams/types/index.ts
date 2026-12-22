@@ -11,6 +11,7 @@ export interface TeamMemberAttributes {
       email: string | null
       phone?: string | null
       color: string
+      avatar_url?: string | null
     }
   }
   created_at: string

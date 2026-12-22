@@ -62,6 +62,7 @@ export interface AssessmentMemberResult {
   member_id: number;
   member_name: string;
   member_color: string | null;
+  member_avatar_url?: string | null;
   attempts_used: number;
   attempts_left: number;
   best_score: number | null;

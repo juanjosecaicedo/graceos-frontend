@@ -33,6 +33,8 @@ export interface EventRegistration {
     last_name: string;
     email?: string;
     phone?: string;
+    color?: string;
+    avatar_url?: string | null;
   } | null;
 }
 

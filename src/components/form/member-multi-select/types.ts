@@ -9,6 +9,7 @@ export interface MemberMultiSelectItem {
   id: number;
   full_name: string;
   color?: string;
+  avatar_url?: string | null;
   document_number?: string | null;
 }
 

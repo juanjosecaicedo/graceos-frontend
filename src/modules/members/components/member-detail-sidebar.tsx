@@ -57,7 +57,7 @@ export function MemberDetailSidebar({
       <Card>
         <CardContent className="pt-6">
           <div className="flex flex-col items-center text-center gap-3">
-            <UserAvatar className="size-14" name={attrs.full_name} color={attrs.color} />
+            <UserAvatar className="size-14" name={attrs.full_name} avatar={attrs.avatar_url} color={attrs.color} />
             <div className="space-y-1">
               <p className="font-bold text-lg leading-tight">{attrs.full_name}</p>
               <div className="flex flex-wrap justify-center gap-1.5">

@@ -15,7 +15,7 @@ export const getVisitorColumns = (t: TFunction): ColumnDef<MemberResource>[] => 
       const attrs = row.original.attributes
       return (
         <div className="flex items-center space-x-3">
-          <UserAvatar name={attrs.full_name} color={attrs.color} />
+          <UserAvatar name={attrs.full_name} avatar={attrs.avatar_url} color={attrs.color} />
           <span className="font-medium text-nowrap">{attrs.full_name}</span>
         </div>
       )
