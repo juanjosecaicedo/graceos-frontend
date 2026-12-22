@@ -16,6 +16,7 @@ export function UserIdentityCell({ user, systemUserText }: Props) {
     <div className="flex items-center gap-3 py-1">
       <UserAvatar
         name={attributes.name}
+        avatar={attributes.avatar}
         color={attributes.color}
         className="size-9 font-semibold text-xs"
       />

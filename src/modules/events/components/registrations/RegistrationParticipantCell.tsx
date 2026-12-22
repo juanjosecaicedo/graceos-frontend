@@ -19,13 +19,9 @@ export function RegistrationParticipantCell({
       : reg.guest_name || tr("events.registrations.registrant_guest", "Invitado");
 
   const avatarUrl =
-    isMember && reg.member && "avatar" in reg.member
-      ? (reg.member.avatar as string | undefined)
-      : undefined;
+    isMember && reg.member ? reg.member.avatar_url ?? undefined : undefined;
   const color =
-    isMember && reg.member && "color" in reg.member
-      ? (reg.member.color as string | undefined)
-      : undefined;
+    isMember && reg.member ? reg.member.color ?? undefined : undefined;
 
   return (
     <div className="flex items-center gap-3">

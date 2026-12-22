@@ -49,7 +49,7 @@ export function VolunteerOpportunityDetailHeader({
 
         {a.creator?.data?.name && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-1">
-            <UserAvatar name={a.creator.data.name} className="size-5 shrink-0" initialsClassName="text-[10px]" />
+            <UserAvatar name={a.creator.data.name} avatar={a.creator.data.avatar} className="size-5 shrink-0" initialsClassName="text-[10px]" />
             <span>
               {t("volunteering.opportunities.detail.creator")}: <span className="font-medium text-foreground">{a.creator.data.name}</span>
             </span>

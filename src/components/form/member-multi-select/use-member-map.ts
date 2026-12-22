@@ -50,6 +50,7 @@ export function useMemberMap({
           id: Number(m.id),
           full_name: m.attributes.full_name,
           color: m.attributes.color,
+          avatar_url: m.attributes.avatar_url,
           document_number: m.attributes.document_number,
         });
       }
@@ -59,6 +60,7 @@ export function useMemberMap({
         id: Number(m.id),
         full_name: m.attributes.full_name,
         color: m.attributes.color,
+        avatar_url: m.attributes.avatar_url,
         document_number: m.attributes.document_number,
       });
     }

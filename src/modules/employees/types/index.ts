@@ -21,6 +21,7 @@ export interface MemberRef {
     address?: string | null
     city?: string | null
     color?: string
+    avatar_url?: string | null
   }
 }
 
