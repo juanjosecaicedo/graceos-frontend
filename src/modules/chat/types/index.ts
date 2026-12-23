@@ -1,4 +1,5 @@
 import type { ConversationSubject } from "./conversation-subject";
+import type { ChatSticker } from "./sticker";
 
 export interface ChatUser {
   id: number;
@@ -37,6 +38,8 @@ export interface ChatReply {
   sender?: ChatMessageSender | null;
   body: string | null;
   attachment?: Pick<ChatAttachment, "file_name" | "file_type"> | null;
+  type?: ChatMessage["type"];
+  sticker?: ChatSticker | null;
   is_deleted: boolean;
 }
 
@@ -44,6 +47,7 @@ export interface SendMessagePayload {
   body?: string;
   attachments?: File[];
   reply_to_id?: number;
+  sticker_id?: number;
 }
 
 export interface ChatMessage {
@@ -54,7 +58,7 @@ export interface ChatMessage {
   sender?: ChatMessageSender | null;
   sender_label?: string | null;
   body: string | null;
-  type: "text" | "attachment" | "mixed" | "system";
+  type: "text" | "attachment" | "mixed" | "system" | "sticker";
   metadata?: Record<string, unknown> | null;
   attachments: ChatAttachment[];
   reply_to_id?: number | null;
@@ -72,11 +76,17 @@ export interface ChatMessage {
 export type DeleteScope = "everyone" | "me";
 
 export type { ConversationSubject, ConversationSubjectMeta } from "./conversation-subject";
+export type { ChatSticker, ChatStickerPack, ChatMemberProfile } from "./sticker";
+export type { PresenceUser } from "./presence";
 
 export interface Conversation {
   id: number;
   type: "direct" | "group" | "subject";
   name?: string | null;
+  /** Foto del grupo; null muestra sus iniciales o su icono. */
+  photo_url?: string | null;
+  /** Quien administra el grupo puede poner, cambiar o quitar su foto. */
+  can_change_photo?: boolean;
   subject?: ConversationSubject | null;
   church_id?: number | null;
   last_message_at?: string | null;
@@ -85,12 +95,4 @@ export interface Conversation {
   latest_message?: ChatMessage | null;
   created_at: string;
   updated_at: string;
-}
-
-export interface PresenceUser {
-  id: number;
-  name: string;
-  email: string;
-  avatar?: string | null;
-  color?: string;
 }

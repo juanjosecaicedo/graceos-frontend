@@ -12,7 +12,7 @@ export const namespaces = [
   "page_titles", "pastoral_visits", "pastors", "phoneInput", "planning", "prayer_requests",
   "profile", "pwa", "qr-codes", "qr_generator", "reading_plans", "recent_activities", "register",
   "reset_password", "richEditor", "roles", "schools", "schools-training", "sermons", "services",
-  "settings", "sidebar", "small_groups", "spiritual_tracking_page", "storage_manager", "tasks",
-  "teams", "testimonies", "toast", "two_factor", "unauthorized", "users", "validate_code",
+  "settings", "sidebar", "small_groups", "spiritual_tracking_page", "stickers", "storage_manager",
+  "tasks", "teams", "testimonies", "toast", "two_factor", "unauthorized", "users", "validate_code",
   "validation", "volunteering", "word_search", "worship",
 ] as const;

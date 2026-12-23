@@ -15,6 +15,10 @@ export function ConversationAvatar({ conversation, isOnline, large }: Props) {
   const person = conversation.other_user;
   const size = large ? "size-16 text-lg" : "size-10";
 
+  if (conversation.photo_url) {
+    return <ChatAvatar name={conversation.name} avatarUrl={conversation.photo_url} size="lg" className={size} />;
+  }
+
   if (person && conversation.type !== "subject") {
     return (
       <ChatAvatar

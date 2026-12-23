@@ -147,5 +147,35 @@
     "save": "Save changes",
     "edited": "Edited",
     "failed": "The message could not be edited"
+  },
+  "sticker": {
+    "label": "Sticker",
+    "tooltip": "Stickers",
+    "title": "Stickers",
+    "empty": "The church has no stickers yet. Add them in Communication › Chat stickers.",
+    "send": "Send sticker {name}",
+    "loading": "Loading stickers…",
+    "error": "Stickers could not be loaded."
+  },
+  "photo": {
+    "menu": "Group photo",
+    "add": "Add photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "updated": "Group photo updated",
+    "removed": "Group photo removed",
+    "failed": "The photo could not be changed",
+    "invalid": "Choose a JPG, PNG or WebP image up to 4 MB"
+  },
+  "profile": {
+    "title": "Member info",
+    "open": "View profile of {name}",
+    "church": "Church",
+    "teams": "Teams",
+    "no_teams": "No teams in common",
+    "loading": "Loading profile…",
+    "error": "The profile could not be loaded",
+    "close": "Close",
+    "photo": "Profile photo of {name}"
   }
 }

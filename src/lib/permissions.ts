@@ -490,4 +490,9 @@ export const PERMISSIONS = {
     MANAGE: 'manage_worship',
     MANAGE_ORGANIZERS: 'manage_worship_organizers',
   },
+
+  // Chat stickers
+  STICKERS: {
+    MANAGE: 'manage_stickers',
+  },
 } as const;

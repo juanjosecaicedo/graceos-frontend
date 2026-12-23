@@ -16,6 +16,7 @@ export async function GET(
     const params: Record<string, string> = {};
     if (searchParams.get("per_page")) params.per_page = searchParams.get("per_page")!;
     if (searchParams.get("before_id")) params.before_id = searchParams.get("before_id")!;
+    if (searchParams.get("from_id")) params.from_id = searchParams.get("from_id")!;
 
     const { data } = await api.get(`/chat/conversations/${id}/messages`, { params });
     return NextResponse.json(data);

@@ -5,6 +5,7 @@ import { ChatAttachmentList } from "./chat-attachment-preview";
 import { ChatMessageMeta } from "./chat-message-meta";
 import { ChatMessageQuote } from "./chat-message-quote";
 import { ChatSenderLabel, ChatSenderName } from "./chat-message-sender";
+import { ChatStickerBubble } from "./chat-sticker-bubble";
 import type { MessageRow } from "../utils/message-rows";
 
 interface Props {
@@ -20,6 +21,10 @@ export function ChatMessageBubble({
   row, isMine, showSender, isHighlighted, currentUserId, onJumpTo,
 }: Props) {
   const { message, is_first, is_last } = row;
+  if (message.type === "sticker") {
+    return <ChatStickerBubble message={message} isMine={isMine} showSender={showSender && is_first}
+      isHighlighted={isHighlighted} currentUserId={currentUserId} onJumpTo={onJumpTo} />;
+  }
 
   return (
     <div

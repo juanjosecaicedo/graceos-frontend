@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/context/auth-context";
 import { useTranslation } from "@/context/i18n-context";
-import { ChannelPeopleButton } from "./channel-people-button";
 import { ChannelPeoplePanel } from "./channel-people-panel";
 import { ChatDropOverlay } from "./chat-drop-overlay";
-import { ChatEditContext } from "./chat-edit-context";
 import { ChatHeader } from "./chat-header";
+import { ChatHeaderActions } from "./chat-header-actions";
 import { ChatInputBar } from "./chat-input-bar";
 import { ChatMessageList } from "./chat-message-list";
+import { ChatPaneProviders } from "./chat-pane-providers";
 import { useChatMessages } from "../hooks/useChatMessages";
 import { useEditChatMessage } from "../hooks/useEditChatMessage";
 import { useEditedMessagesSocket } from "../hooks/useEditedMessagesSocket";
@@ -44,7 +44,7 @@ export function ChatConversationPane({ conversation, isOnlineUser, onBack, backC
   const startEdit = useCallback((m: ChatMessage) => { setReplyTo(null); setEditing(m); }, []);
 
   return (
-    <ChatEditContext.Provider value={startEdit}>
+    <ChatPaneProviders conversationId={conversation.id} onStartEdit={startEdit}>
     <div className="@container relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-background">
       <div className="relative flex min-w-0 flex-1 flex-col" {...dropHandlers}>
         <ChatHeader
@@ -53,9 +53,8 @@ export function ChatConversationPane({ conversation, isOnlineUser, onBack, backC
           isTyping={chat.isOtherUserTyping}
           onBack={onBack}
           backClassName={backClassName}
-          actions={isTeam ? (
-            <ChannelPeopleButton isOpen={isPeopleOpen} onToggle={() => setIsPeopleOpen((open) => !open)} />
-          ) : null}
+          actions={<ChatHeaderActions conversation={conversation} isTeam={isTeam} isPeopleOpen={isPeopleOpen}
+            onTogglePeople={() => setIsPeopleOpen((open) => !open)} />}
         />
 
         <ChatMessageList
@@ -93,6 +92,6 @@ export function ChatConversationPane({ conversation, isOnlineUser, onBack, backC
         <ChannelPeoplePanel conversation={conversation} onClose={() => setIsPeopleOpen(false)} />
       ) : null}
     </div>
-    </ChatEditContext.Provider>
+    </ChatPaneProviders>
   );
 }
