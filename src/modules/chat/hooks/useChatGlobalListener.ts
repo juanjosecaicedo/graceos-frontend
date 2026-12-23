@@ -67,7 +67,7 @@ export function useChatGlobalListener(enableListener = true) {
         queryClient.invalidateQueries({ queryKey: chatKeys.messages(message.conversation_id) });
       } else {
         const sender = message.sender?.name || t("chat.notifications.new_message");
-        const preview = message.body || (message.attachments?.length ? t("chat.notifications.attachment") : "");
+        const preview = message.body || (message.type === "sticker" ? t("chat.sticker.label") : message.attachments?.length ? t("chat.notifications.attachment") : "");
         toast.info(sender, { description: preview, duration: 4000 });
       }
     };

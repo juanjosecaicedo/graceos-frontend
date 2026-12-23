@@ -32,6 +32,7 @@ import type ns_settings from "@/lang/es/settings.json";
 import type ns_sidebar from "@/lang/es/sidebar.json";
 import type ns_small_groups from "@/lang/es/small_groups.json";
 import type ns_spiritual_tracking_page from "@/lang/es/spiritual_tracking_page.json";
+import type ns_stickers from "@/lang/es/stickers.json";
 import type ns_storage_manager from "@/lang/es/storage_manager.json";
 import type ns_tasks from "@/lang/es/tasks.json";
 import type ns_teams from "@/lang/es/teams.json";
@@ -43,7 +44,6 @@ import type ns_users from "@/lang/es/users.json";
 import type ns_validate_code from "@/lang/es/validate_code.json";
 import type ns_validation from "@/lang/es/validation.json";
 import type ns_volunteering from "@/lang/es/volunteering.json";
-import type ns_word_search from "@/lang/es/word_search.json";
 
 export type Part2 = {
   "incomes": typeof ns_incomes;
@@ -79,6 +79,7 @@ export type Part2 = {
   "sidebar": typeof ns_sidebar;
   "small_groups": typeof ns_small_groups;
   "spiritual_tracking_page": typeof ns_spiritual_tracking_page;
+  "stickers": typeof ns_stickers;
   "storage_manager": typeof ns_storage_manager;
   "tasks": typeof ns_tasks;
   "teams": typeof ns_teams;
@@ -90,5 +91,4 @@ export type Part2 = {
   "validate_code": typeof ns_validate_code;
   "validation": typeof ns_validation;
   "volunteering": typeof ns_volunteering;
-  "word_search": typeof ns_word_search;
 };

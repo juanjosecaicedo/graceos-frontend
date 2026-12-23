@@ -12,11 +12,13 @@ export function getAttachmentLabel(
 
 export function getMessageExcerpt(message: ChatMessage, t: TranslationFn): string {
   if (message.is_deleted) return t("chat.delete.notice_other");
+  if (message.type === "sticker") return t("chat.sticker.label");
   return message.body || getAttachmentLabel(message.attachments?.[0], t);
 }
 
 export function getQuoteExcerpt(quote: ChatReply, t: TranslationFn): string {
   if (quote.is_deleted) return t("chat.reply.deleted");
+  if (quote.type === "sticker") return t("chat.sticker.label");
   return quote.body || getAttachmentLabel(quote.attachment, t);
 }
 

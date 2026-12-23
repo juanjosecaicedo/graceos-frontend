@@ -1,0 +1,71 @@
+{
+  "title": "Stickers del chat",
+  "description": "Paquetes de stickers que los miembros envían en el chat de la app y del panel.",
+  "list": {
+    "breadcrumb": "Stickers del chat",
+    "create": "Nuevo paquete",
+    "count": "{count} stickers",
+    "all_churches": "Todas las iglesias",
+    "active": "Visible",
+    "inactive": "Oculto",
+    "error": "No se pudieron cargar los paquetes.",
+    "empty_title": "Aún no hay paquetes de stickers",
+    "empty_description": "Crea un paquete y sube sus imágenes para que aparezcan en el chat."
+  },
+  "create": {
+    "title": "Nuevo paquete de stickers",
+    "description": "Primero ponle un nombre; después subes sus stickers.",
+    "breadcrumb": "Nuevo",
+    "card_title": "Datos del paquete"
+  },
+  "detail": {
+    "title": "Paquete de stickers",
+    "description": "Sube, revisa y quita los stickers del paquete.",
+    "not_found": "No se encontró el paquete.",
+    "stickers_title": "Stickers",
+    "stickers_description": "Usa imágenes cuadradas con fondo transparente. Los mensajes ya enviados conservan sus stickers aunque los quites.",
+    "empty": "Este paquete aún no tiene stickers.",
+    "remove": "Quitar {name}",
+    "pack_title": "Datos del paquete",
+    "delete": "Eliminar paquete",
+    "delete_title": "¿Eliminar el paquete?",
+    "delete_message": "Se eliminará «{name}» con todos sus stickers. Los mensajes ya enviados los seguirán mostrando."
+  },
+  "form": {
+    "name_label": "Nombre",
+    "name_placeholder": "Ej.: IUMEC",
+    "name_help": "Es la pestaña que ven los miembros en el chat.",
+    "is_active_label": "Visible en el chat",
+    "is_active_help": "Si lo apagas, nadie lo ve hasta que lo vuelvas a encender.",
+    "submit_create": "Crear paquete",
+    "submit_update": "Guardar cambios"
+  },
+  "upload": {
+    "image_label": "Imagen",
+    "image_help": "PNG, WebP o GIF, de máximo 1 MB.",
+    "name_label": "Nombre del sticker",
+    "name_placeholder": "Ej.: ¡Amén!",
+    "name_help": "Se lee en voz alta y aparece en las notificaciones.",
+    "submit": "Agregar sticker"
+  },
+  "validation": {
+    "name_min": "Escribe al menos 2 caracteres",
+    "name_max": "Máximo 60 caracteres",
+    "sticker_name_required": "Escribe el nombre del sticker",
+    "image_required": "Elige una imagen",
+    "image_type": "La imagen debe ser PNG, WebP o GIF",
+    "image_size": "La imagen no puede pesar más de 1 MB"
+  },
+  "messages": {
+    "create_success": "Paquete creado",
+    "create_error": "No se pudo crear el paquete",
+    "update_success": "Paquete actualizado",
+    "update_error": "No se pudo actualizar el paquete",
+    "delete_success": "Paquete eliminado",
+    "delete_error": "No se pudo eliminar el paquete",
+    "sticker_added": "Sticker agregado",
+    "sticker_add_error": "No se pudo agregar el sticker",
+    "sticker_removed": "Sticker quitado",
+    "sticker_remove_error": "No se pudo quitar el sticker"
+  }
+}

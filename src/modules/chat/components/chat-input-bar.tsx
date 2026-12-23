@@ -8,6 +8,7 @@ import { ChatAttachButton } from "./chat-attach-button";
 import { ChatAttachmentChips } from "./chat-attachment-chips";
 import { ChatEditBar } from "./chat-edit-bar";
 import { ChatInputEmoji } from "./chat-input-emoji";
+import { ChatInputStickers } from "./chat-input-stickers";
 import { ChatReplyBar } from "./chat-reply-bar";
 import { useChatInput } from "../hooks/useChatInput";
 import { MAX_FILES, type PendingFile } from "../utils/pending-files";
@@ -68,6 +69,9 @@ export function ChatInputBar({
               className="max-h-40 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-1.5 py-2.5 text-base leading-6 outline-hidden placeholder:text-muted-foreground md:text-[15px]"
             />
             <ChatInputEmoji onSelect={handleEmojiSelect} disabled={disabled} />
+            <ChatInputStickers disabled={isBlocked || !!editing} onSelect={(sticker) => {
+              mode.onSendMessage({ sticker_id: sticker.id, reply_to_id: replyTo?.id }).then(onCancelReply, () => undefined);
+            }} />
             <Button
               type="button"
               size="icon"

@@ -147,5 +147,35 @@
     "save": "Guardar cambios",
     "edited": "Editado",
     "failed": "No se pudo editar el mensaje"
+  },
+  "sticker": {
+    "label": "Sticker",
+    "tooltip": "Stickers",
+    "title": "Stickers",
+    "empty": "La iglesia aún no tiene stickers. Se agregan en Comunicación › Stickers del chat.",
+    "send": "Enviar sticker {name}",
+    "loading": "Cargando stickers…",
+    "error": "No se pudieron cargar los stickers."
+  },
+  "photo": {
+    "menu": "Foto del grupo",
+    "add": "Agregar foto",
+    "change": "Cambiar foto",
+    "remove": "Quitar foto",
+    "updated": "Foto del grupo actualizada",
+    "removed": "Foto del grupo quitada",
+    "failed": "No se pudo cambiar la foto",
+    "invalid": "Elige una imagen JPG, PNG o WebP de máximo 4 MB"
+  },
+  "profile": {
+    "title": "Información del miembro",
+    "open": "Ver perfil de {name}",
+    "church": "Iglesia",
+    "teams": "Equipos",
+    "no_teams": "Sin equipos en común",
+    "loading": "Cargando perfil…",
+    "error": "No se pudo cargar el perfil",
+    "close": "Cerrar",
+    "photo": "Foto de perfil de {name}"
   }
 }

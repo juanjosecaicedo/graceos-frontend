@@ -1,0 +1,71 @@
+{
+  "title": "Chat stickers",
+  "description": "Sticker packs members send in the app and panel chat.",
+  "list": {
+    "breadcrumb": "Chat stickers",
+    "create": "New pack",
+    "count": "{count} stickers",
+    "all_churches": "All churches",
+    "active": "Visible",
+    "inactive": "Hidden",
+    "error": "The packs could not be loaded.",
+    "empty_title": "No sticker packs yet",
+    "empty_description": "Create a pack and upload its images so they show in the chat."
+  },
+  "create": {
+    "title": "New sticker pack",
+    "description": "Name it first; then upload its stickers.",
+    "breadcrumb": "New",
+    "card_title": "Pack details"
+  },
+  "detail": {
+    "title": "Sticker pack",
+    "description": "Upload, review and remove the stickers of the pack.",
+    "not_found": "The pack was not found.",
+    "stickers_title": "Stickers",
+    "stickers_description": "Use square images with a transparent background. Messages already sent keep their stickers even if you remove them.",
+    "empty": "This pack has no stickers yet.",
+    "remove": "Remove {name}",
+    "pack_title": "Pack details",
+    "delete": "Delete pack",
+    "delete_title": "Delete the pack?",
+    "delete_message": "\"{name}\" and all its stickers will be deleted. Messages already sent will still show them."
+  },
+  "form": {
+    "name_label": "Name",
+    "name_placeholder": "E.g. IUMEC",
+    "name_help": "It is the tab members see in the chat.",
+    "is_active_label": "Visible in the chat",
+    "is_active_help": "Turned off, nobody sees it until you turn it back on.",
+    "submit_create": "Create pack",
+    "submit_update": "Save changes"
+  },
+  "upload": {
+    "image_label": "Image",
+    "image_help": "PNG, WebP or GIF, up to 1 MB.",
+    "name_label": "Sticker name",
+    "name_placeholder": "E.g. Amen!",
+    "name_help": "It is read aloud and shows in notifications.",
+    "submit": "Add sticker"
+  },
+  "validation": {
+    "name_min": "Enter at least 2 characters",
+    "name_max": "60 characters at most",
+    "sticker_name_required": "Enter the sticker name",
+    "image_required": "Choose an image",
+    "image_type": "The image must be PNG, WebP or GIF",
+    "image_size": "The image cannot be larger than 1 MB"
+  },
+  "messages": {
+    "create_success": "Pack created",
+    "create_error": "The pack could not be created",
+    "update_success": "Pack updated",
+    "update_error": "The pack could not be updated",
+    "delete_success": "Pack deleted",
+    "delete_error": "The pack could not be deleted",
+    "sticker_added": "Sticker added",
+    "sticker_add_error": "The sticker could not be added",
+    "sticker_removed": "Sticker removed",
+    "sticker_remove_error": "The sticker could not be removed"
+  }
+}

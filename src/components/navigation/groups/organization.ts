@@ -1,4 +1,4 @@
-import { Building, FileTextIcon, Newspaper, UserCog } from "lucide-react";
+import { Building, FileTextIcon, Newspaper, StickerIcon, UserCog } from "lucide-react";
 import { navGroup, navSubItem } from "../types";
 
 export const churchNetworkGroup = navGroup("church_network", Building, [
@@ -12,4 +12,5 @@ export const communicationGroup = navGroup("communication", Newspaper, [
   navSubItem("communication_templates", "/communication-templates", FileTextIcon, [
     "view_communication_templates",
   ]),
+  navSubItem("stickers", "/stickers", StickerIcon, ["manage_stickers"]),
 ]);

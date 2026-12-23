@@ -19,7 +19,7 @@ export function ChannelPeopleButton({ isOpen, onToggle }: Props) {
       onClick={onToggle}
       aria-expanded={isOpen}
       aria-label={t("chat.team.people")}
-      className="ml-auto h-11 shrink-0 px-3"
+      className="h-11 shrink-0 px-3"
     >
       <UsersIcon className="size-4" aria-hidden="true" />
       <span className="hidden @lg:inline">{t("chat.team.people")}</span>
