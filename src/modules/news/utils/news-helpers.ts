@@ -36,7 +36,12 @@ export const STATUS_CLASSES: Record<string, string> = {
 };
 
 export function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  // Inline tags leave no gap ("Mujeres</strong>."); blocks separate their text.
+  return html
+    .replace(/<\/?(?:strong|b|em|i|u|s|span|a|mark|code)\b[^>]*>/gi, "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export function formatRelativeTime(
@@ -59,6 +64,7 @@ export function formatRelativeTime(
   if (diffInSeconds < 86400) {
     return t("news.time.hours_ago", { count: Math.floor(diffInSeconds / 3600) });
   }
+  if (diffInSeconds < 172800) return t("news.time.yesterday");
   if (diffInSeconds < 604800) {
     return t("news.time.days_ago", { count: Math.floor(diffInSeconds / 86400) });
   }

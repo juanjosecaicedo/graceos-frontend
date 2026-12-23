@@ -3,7 +3,7 @@
 import { RefObject } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { useTranslation } from "@/context/i18n-context";
-import { NewsResource } from "@/modules/news/types";
+import { NewsReplyTarget, NewsResource } from "@/modules/news/types";
 import { useNewsMutations } from "@/modules/news/hooks/useNewsMutations";
 import { NewsCardSkeleton } from "./news-card-skeleton";
 import { NewsEmptyState } from "./news-empty-state";
@@ -19,6 +19,7 @@ interface NewsFeedListProps {
   observerRef: RefObject<HTMLDivElement | null>;
   isFetchingNextPage: boolean;
   hasNextPage: boolean | undefined;
+  focused?: { news_id: string; reply_to?: NewsReplyTarget } | null;
 }
 
 export function NewsFeedList({
@@ -31,6 +32,7 @@ export function NewsFeedList({
   observerRef,
   isFetchingNextPage,
   hasNextPage,
+  focused,
 }: NewsFeedListProps) {
   const { t } = useTranslation();
 
@@ -61,18 +63,20 @@ export function NewsFeedList({
           onArchive={() => mutations.archive.mutate(item.id)}
           isActing={mutations.isLoading}
           onOpenImage={onOpenImage}
+          startOpen={Boolean(focused)}
+          replyTo={focused?.reply_to}
         />
       ))}
 
       <div ref={observerRef} className="py-4 flex justify-center items-center min-h-[40px]">
         {isFetchingNextPage ? (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Spinner className="size-4" />
             <span>{t("news.loading_more")}</span>
           </div>
-        ) : !hasNextPage && newsItems.length > 0 ? (
-          <p className="text-xs font-mono text-muted-foreground text-center">
-            ✓ {t("news.end_of_news")}
+        ) : !hasNextPage && !focused ? (
+          <p className="text-center text-sm text-muted-foreground">
+            {t("news.end_of_news")}
           </p>
         ) : null}
       </div>
