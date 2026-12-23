@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowUpIcon, Loader2Icon } from "lucide-react";
+import { useEffect } from "react";
+import { ArrowUpIcon, CheckIcon, Loader2Icon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
 import { ChatAttachButton } from "./chat-attach-button";
 import { ChatAttachmentChips } from "./chat-attachment-chips";
+import { ChatEditBar } from "./chat-edit-bar";
 import { ChatInputEmoji } from "./chat-input-emoji";
 import { ChatReplyBar } from "./chat-reply-bar";
 import { useChatInput } from "../hooks/useChatInput";
@@ -20,33 +22,40 @@ interface ChatInputBarProps {
   onCancelReply: () => void;
   onSendMessage: (payload: SendMessagePayload) => Promise<unknown>;
   onTyping: (isTyping: boolean) => void;
+  /** Mensaje en edición: el campo trae su texto y enviar lo guarda. */
+  editing?: ChatMessage | null;
+  onCancelEdit?: () => void;
+  onSaveEdit?: (message: ChatMessage, body: string) => Promise<unknown>;
   disabled?: boolean;
   placeholder?: string;
 }
 
 export function ChatInputBar({
   currentUserId, pendingFiles, onAddFiles, onRemoveFiles, replyTo, onCancelReply,
-  onSendMessage, onTyping, disabled, placeholder,
+  onSendMessage, onTyping, editing, onCancelEdit, onSaveEdit, disabled, placeholder,
 }: ChatInputBarProps) {
   const { t } = useTranslation();
+  // En edición, el mensaje ocupa el lugar de la respuesta: Esc y enviar actúan sobre él.
+  const mode = editing && onSaveEdit && onCancelEdit
+    ? { replyTo: editing, onCancelReply: onCancelEdit, onSendMessage: (p: SendMessagePayload) => onSaveEdit(editing, p.body ?? "") }
+    : { replyTo, onCancelReply, onSendMessage };
   const {
-    text, isSending, canSubmit, textareaRef, handleTextChange, handleEmojiSelect, handleKeyDown, handleSubmit,
-  } = useChatInput({
-    pendingFiles, removeFiles: onRemoveFiles, replyTo, onCancelReply, onSendMessage, onTyping, disabled,
-  });
+    text, setText, isSending, canSubmit, textareaRef, handleTextChange, handleEmojiSelect, handleKeyDown, handleSubmit,
+  } = useChatInput({ pendingFiles: editing ? [] : pendingFiles, removeFiles: onRemoveFiles, ...mode, onTyping, disabled });
+  useEffect(() => setText(editing?.body ?? ""), [editing, setText]);
   const isBlocked = disabled || isSending;
 
   return (
     <div className="@container shrink-0 px-3 pt-2 pb-3">
       <div className="mx-auto max-w-4xl">
         <div className="rounded-[18px] border border-input bg-background transition-shadow focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-primary/20">
-          {replyTo ? (
+          {editing && onCancelEdit ? <ChatEditBar message={editing} onCancel={onCancelEdit} /> : replyTo ? (
             <ChatReplyBar message={replyTo} currentUserId={currentUserId} onCancel={onCancelReply} />
           ) : null}
-          <ChatAttachmentChips files={pendingFiles} onRemove={onRemoveFiles} disabled={isSending} />
+          <ChatAttachmentChips files={editing ? [] : pendingFiles} onRemove={onRemoveFiles} disabled={isSending} />
 
           <div className="flex items-end gap-0.5 p-1">
-            <ChatAttachButton onFiles={onAddFiles} disabled={isBlocked || pendingFiles.length >= MAX_FILES} />
+            <ChatAttachButton onFiles={onAddFiles} disabled={isBlocked || !!editing || pendingFiles.length >= MAX_FILES} />
             <textarea
               ref={textareaRef}
               value={text}
@@ -64,11 +73,11 @@ export function ChatInputBar({
               size="icon"
               onClick={handleSubmit}
               disabled={!canSubmit}
-              title={t("chat.input.send_tooltip")}
-              aria-label={t("chat.input.send_tooltip")}
+              title={t(editing ? "chat.edit.save" : "chat.input.send_tooltip")}
+              aria-label={t(editing ? "chat.edit.save" : "chat.input.send_tooltip")}
               className="size-11 shrink-0 rounded-[13px]"
             >
-              {isSending ? <Loader2Icon className="size-5 animate-spin" /> : <ArrowUpIcon className="size-5" />}
+              {isSending ? <Loader2Icon className="size-5 animate-spin" /> : editing ? <CheckIcon className="size-5" /> : <ArrowUpIcon className="size-5" />}
             </Button>
           </div>
         </div>

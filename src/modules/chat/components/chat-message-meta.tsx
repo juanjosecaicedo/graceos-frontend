@@ -11,6 +11,7 @@ export function ChatMessageMeta({ message, isMine }: { message: ChatMessage; isM
 
   return (
     <span className="inline-flex shrink-0 items-center gap-1 text-[11px] leading-5 text-foreground/65">
+      {message.edited_at && !message.is_deleted ? <span>{t("chat.edit.edited")} ·</span> : null}
       {formatMessageTime(message.created_at)}
       {isMine ? (
         <CheckCheckIcon

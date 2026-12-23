@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { EllipsisVerticalIcon, ReplyIcon, Trash2Icon } from "lucide-react";
+import { EllipsisVerticalIcon, PencilIcon, ReplyIcon, Trash2Icon } from "lucide-react";
 import { useTranslation } from "@/context/i18n-context";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChatDeleteDialog } from "./chat-delete-dialog";
+import { useStartChatEdit } from "./chat-edit-context";
+import { canEditNow } from "../utils/edited-messages";
 import { getMessageExcerpt } from "../utils/message-quote";
 import type { ChatMessage } from "../types";
 
@@ -23,6 +25,7 @@ const ACTION = "-my-1 size-9 shrink-0 rounded-full text-muted-foreground opacity
 export function ChatMessageActions({ message, conversationId, onReply }: Props) {
   const { t } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
+  const startEdit = useStartChatEdit();
   const excerpt = message.is_deleted ? t("chat.delete.notice_other") : getMessageExcerpt(message, t);
 
   return (
@@ -55,6 +58,11 @@ export function ChatMessageActions({ message, conversationId, onReply }: Props) 
               <ReplyIcon aria-hidden="true" /> {t("chat.reply.action")}
             </DropdownMenuItem>
           )}
+          {startEdit && canEditNow(message) ? (
+            <DropdownMenuItem onSelect={() => startEdit(message)}>
+              <PencilIcon aria-hidden="true" /> {t("chat.edit.action")}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem variant="destructive" onSelect={() => setIsDeleting(true)}>
             <Trash2Icon aria-hidden="true" /> {t("chat.delete.action")}
           </DropdownMenuItem>
