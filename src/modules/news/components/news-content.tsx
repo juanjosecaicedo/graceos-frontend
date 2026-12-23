@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 import { useNewsContentState } from "../hooks/useNewsContentState";
 import { useNewsSummary } from "../hooks/useNewsComments";
+import { useNewsLive } from "../hooks/useNewsLive";
 import { NewsCategoryChips } from "./news-category-chips";
 import { NewsFeedFilters } from "./news-feed-filters";
 import { NewsFeedList } from "./news-feed-list";
@@ -16,6 +17,7 @@ export default function NewsContent() {
   const router = useRouter();
   const { locale } = useTranslation();
   const state = useNewsContentState();
+  useNewsLive();
   const { data: summary } = useNewsSummary();
   const hasFilters = Boolean(state.search || state.filterCategory !== "all" || state.filterStatus !== "all");
 
