@@ -1,20 +1,12 @@
 {
   "page": {
     "title": "Noticias",
-    "description": "Gestiona comunicados y anuncios de la iglesia",
+    "description": "Publica y conversa con los miembros de la iglesia",
     "breadcrumbs": "Noticias"
-  },
-  "stats": {
-    "total": "Total noticias",
-    "published": "Publicadas",
-    "draft": "Borradores",
-    "categories": "Categorías"
   },
   "filters": {
     "search_placeholder": "Buscar por título o contenido...",
-    "category_placeholder": "Categoría",
     "status_placeholder": "Estado",
-    "all_categories": "Todas las categorías",
     "all_statuses": "Todos los estados"
   },
   "categories": {
@@ -32,34 +24,33 @@
   "actions": {
     "edit": "Editar",
     "publish": "Publicar",
-    "unpublish": "Despublicar",
+    "unpublish": "Quitar publicación",
     "archive": "Archivar",
-    "delete": "Eliminar"
+    "delete": "Eliminar",
+    "menu": "Opciones de la noticia",
+    "close_comments": "Cerrar comentarios",
+    "open_comments": "Abrir comentarios"
   },
   "time": {
     "recently": "Recientemente",
     "just_now": "Hace un momento",
     "minutes_ago": "Hace {count} min",
     "hours_ago": "Hace {count} h",
-    "days_ago": "Hace {count} días"
+    "days_ago": "Hace {count} días",
+    "yesterday": "Ayer"
   },
   "read_more": "Ver más",
   "full_image": "Ver imagen completa",
   "loading_more": "Cargando más publicaciones...",
   "social": {
+    "like": "Me gusta",
     "comment": "Comentar",
     "share": "Compartir",
-    "share_success": "Enlace de la noticia copiado al portapapeles"
-  },
-  "composer": {
-    "placeholder": "Crear una noticia, anuncio o testimonio...",
-    "image": "Imagen",
-    "event": "Evento",
-    "announcement": "Comunicado"
-  },
-  "featured": {
-    "title": "Noticias Destacadas",
-    "empty": "Sin noticias destacadas aún."
+    "save": "Guardar",
+    "saved": "Guardada",
+    "saved_success": "Noticia guardada",
+    "unsaved_success": "Noticia quitada de guardadas",
+    "action_error": "No se pudo guardar el cambio"
   },
   "empty": {
     "title": "No hay noticias",
@@ -114,12 +105,96 @@
     "archive_error": "Error al archivar la noticia",
     "archive_success": "Noticia archivada correctamente"
   },
-  "pagination": {
-    "info": "Página {page} de {total} · {count} noticias"
-  },
-  "sidebar": {
-    "categories": "Categorías de Anuncios"
-  },
   "end_of_news": "Has llegado al final de las noticias.",
-  "editorial": "GraceOS Editorial"
+  "editorial": "GraceOS Editorial",
+  "chips": {
+    "label": "Filtrar noticias",
+    "all": "Todas",
+    "announcement": "Anuncios",
+    "event": "Eventos",
+    "campaign": "Campañas",
+    "testimony": "Testimonios",
+    "internal": "Internas",
+    "saved": "Guardadas"
+  },
+  "likes": {
+    "none": "Aún no tiene me gusta",
+    "you": "ti",
+    "and": "y",
+    "names": "Le gusta a {names}",
+    "names_and_more": "Le gusta a {names} y {others} más"
+  },
+  "counts": {
+    "likes_one": "{count} me gusta",
+    "likes_other": "{count} me gusta",
+    "comments_one": "{count} comentario",
+    "comments_other": "{count} comentarios",
+    "shares_one": "{count} vez compartida",
+    "shares_other": "{count} veces compartida"
+  },
+  "comments": {
+    "label": "Comentarios",
+    "placeholder": "Escribe un comentario",
+    "send": "Enviar",
+    "reply": "Responder",
+    "replying_to": "Respondiendo a {name}",
+    "cancel": "Cancelar",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "hidden_note": "Oculto para los miembros",
+    "team": "Equipo",
+    "empty": "Todavía no hay comentarios.",
+    "closed": "Los comentarios están cerrados en esta noticia.",
+    "closed_success": "Comentarios cerrados",
+    "opened": "Comentarios abiertos",
+    "deleted": "Comentario eliminado",
+    "load_more": "Ver más comentarios",
+    "load_error": "No se pudieron cargar los comentarios.",
+    "retry": "Reintentar",
+    "error": "No se pudo actualizar el comentario",
+    "required": "Escribe un comentario.",
+    "too_long": "El comentario puede tener hasta 2000 caracteres."
+  },
+  "share": {
+    "copy": "Copiar enlace",
+    "whatsapp": "Enviar por WhatsApp",
+    "chat": "Enviar a un chat de GraceOS",
+    "copied": "Enlace copiado",
+    "copy_error": "No se pudo copiar el enlace",
+    "not_public": "Solo las noticias dirigidas a todos tienen enlace público.",
+    "chat_title": "Enviar a un chat",
+    "chat_description": "Elige la conversación o el equipo.",
+    "chat_empty": "Aún no tienes conversaciones.",
+    "chat_untitled": "Conversación",
+    "chat_sent": "Noticia enviada al chat",
+    "chat_error": "No se pudo enviar al chat"
+  },
+  "unanswered": {
+    "title": "Comentarios sin responder",
+    "empty": "Todos los comentarios tienen respuesta."
+  },
+  "top": {
+    "title": "Con más interacción",
+    "empty": "Aquí verás las noticias con más me gusta y comentarios."
+  },
+  "delete_dialog": {
+    "title": "¿Eliminar esta noticia?",
+    "description": "Se eliminará «{title}» con sus comentarios y me gusta. No se puede deshacer.",
+    "cancel": "Cancelar"
+  },
+  "back_to_feed": "Ver todas las noticias",
+  "not_visible": "Los miembros no ven esta noticia. Podrán reaccionar y comentar cuando la publiques.",
+  "public": {
+    "title": "Noticias",
+    "description": "Anuncios, eventos y testimonios de nuestras iglesias",
+    "empty": "Aún no hay noticias publicadas.",
+    "more": "Más noticias",
+    "all": "Ver todas las noticias",
+    "newer": "Más recientes",
+    "older": "Anteriores",
+    "not_found_title": "Esta noticia no está disponible",
+    "not_found_description": "Puede que ya no esté publicada o que sea solo para los miembros de una iglesia.",
+    "share": "Compartir por WhatsApp",
+    "comment_in_app": "Entra a la app IUMEC para comentar y reaccionar."
+  }
 }

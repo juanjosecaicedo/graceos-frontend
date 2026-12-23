@@ -31,15 +31,17 @@ export function NewsFeedFilters({
       <div className="relative flex-1 w-full">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
         <Input
+          type="search"
+          aria-label={t("news.filters.search_placeholder")}
           placeholder={t("news.filters.search_placeholder")}
-          className="pl-9 text-xs h-9"
+          className="h-10 pl-9"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
 
       <Select value={filterStatus} onValueChange={onStatusChange}>
-        <SelectTrigger className="w-full sm:w-[150px] text-xs h-9">
+        <SelectTrigger className="w-full sm:w-[180px] h-10">
           <SelectValue placeholder={t("news.filters.status_placeholder")} />
         </SelectTrigger>
         <SelectContent>

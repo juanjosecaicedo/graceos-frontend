@@ -3,65 +3,65 @@
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/context/i18n-context";
 import { useNewsContentState } from "../hooks/useNewsContentState";
-import { NewsCategorySidebar } from "./news-category-sidebar";
-import { NewsComposerCard } from "./news-composer-card";
+import { useNewsSummary } from "../hooks/useNewsComments";
+import { NewsCategoryChips } from "./news-category-chips";
 import { NewsFeedFilters } from "./news-feed-filters";
 import { NewsFeedList } from "./news-feed-list";
-import { NewsTrendingSidebar } from "./news-trending-sidebar";
+import { NewsFocusedBar } from "./news-focused-bar";
 import { NewsImageModal } from "./news-image-modal";
+import { NewsTopCard } from "./news-top-card";
+import { NewsUnansweredCard } from "./news-unanswered-card";
 
 export default function NewsContent() {
   const router = useRouter();
   const { locale } = useTranslation();
   const state = useNewsContentState();
-
-  const hasFilters = Boolean(
-    state.search || state.filterCategory !== "all" || state.filterStatus !== "all",
-  );
+  const { data: summary } = useNewsSummary();
+  const hasFilters = Boolean(state.search || state.filterCategory !== "all" || state.filterStatus !== "all");
 
   return (
-    <div className="max-w-7xl mx-auto flex flex-col gap-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* COLUMNA IZQUIERDA: Filtros de Categoría */}
-        <div className="lg:col-span-3 flex flex-col gap-4">
-          <NewsCategorySidebar
-            filterCategory={state.filterCategory}
-            onSelectCategory={state.setFilterCategory}
-          />
-        </div>
-
-        {/* COLUMNA CENTRAL: Muro de Noticias con Scroll Infinito */}
-        <div className="lg:col-span-6 flex flex-col gap-5">
-          <NewsComposerCard />
+    <div className="mx-auto flex max-w-5xl flex-col gap-5">
+      {state.focused ? (
+        <NewsFocusedBar onBack={() => state.setFocused(null)} />
+      ) : (
+        <>
           <NewsFeedFilters
             search={state.search}
             onSearchChange={state.handleSearchChange}
             filterStatus={state.filterStatus}
             onStatusChange={state.setFilterStatus}
           />
-          <NewsFeedList
-            isLoading={state.isLoading}
-            newsItems={state.newsItems}
-            hasFilters={hasFilters}
-            onEdit={(id) => router.push(`/${locale}/news/${id}/editar`)}
-            mutations={state.mutations}
-            onOpenImage={(url, title) => state.setPreviewImage({ url, title })}
-            observerRef={state.observerRef}
-            isFetchingNextPage={state.isFetchingNextPage}
-            hasNextPage={state.hasNextPage}
-          />
-        </div>
+          <NewsCategoryChips value={state.filterCategory} onChange={state.setFilterCategory} summary={summary} />
+        </>
+      )}
 
-        {/* COLUMNA DERECHA: Recomendaciones y Tendencias */}
-        <div className="lg:col-span-3 hidden lg:flex flex-col gap-4">
-          <NewsTrendingSidebar newsItems={state.newsItems} />
-        </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <NewsFeedList
+          key={state.focused?.reply_to?.id ?? state.focused?.news_id ?? "feed"}
+          isLoading={state.isLoading}
+          newsItems={state.newsItems}
+          hasFilters={hasFilters}
+          onEdit={(id) => router.push(`/${locale}/news/${id}/editar`)}
+          mutations={state.mutations}
+          onOpenImage={(url, title) => state.setPreviewImage({ url, title })}
+          observerRef={state.observerRef}
+          isFetchingNextPage={state.isFetchingNextPage}
+          hasNextPage={state.hasNextPage}
+          focused={state.focused}
+        />
+
+        <aside className="flex flex-col gap-4">
+          <NewsUnansweredCard
+            comments={summary?.unanswered_comments}
+            onSelect={(c) =>
+              state.setFocused({ news_id: String(c.news_id), reply_to: { id: c.id, name: c.author_name } })
+            }
+          />
+          <NewsTopCard items={summary?.top} onSelect={(id) => state.setFocused({ news_id: String(id) })} />
+        </aside>
       </div>
 
-      <NewsImageModal
-        previewImage={state.previewImage}
-        onClose={() => state.setPreviewImage(null)}
-      />
+      <NewsImageModal previewImage={state.previewImage} onClose={() => state.setPreviewImage(null)} />
     </div>
   );
 }

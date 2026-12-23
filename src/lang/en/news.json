@@ -1,20 +1,12 @@
 {
   "page": {
     "title": "News",
-    "description": "Manage church announcements and news",
+    "description": "Publish and talk with the church members",
     "breadcrumbs": "News"
-  },
-  "stats": {
-    "total": "Total news",
-    "published": "Published",
-    "draft": "Drafts",
-    "categories": "Categories"
   },
   "filters": {
     "search_placeholder": "Search by title or content...",
-    "category_placeholder": "Category",
     "status_placeholder": "Status",
-    "all_categories": "All categories",
     "all_statuses": "All statuses"
   },
   "categories": {
@@ -34,32 +26,31 @@
     "publish": "Publish",
     "unpublish": "Unpublish",
     "archive": "Archive",
-    "delete": "Delete"
+    "delete": "Delete",
+    "menu": "News options",
+    "close_comments": "Close comments",
+    "open_comments": "Open comments"
   },
   "time": {
     "recently": "Recently",
     "just_now": "Just now",
     "minutes_ago": "{count} min ago",
     "hours_ago": "{count} h ago",
-    "days_ago": "{count} days ago"
+    "days_ago": "{count} days ago",
+    "yesterday": "Yesterday"
   },
   "read_more": "Read more",
   "full_image": "View full image",
   "loading_more": "Loading more posts...",
   "social": {
+    "like": "Like",
     "comment": "Comment",
     "share": "Share",
-    "share_success": "News link copied to clipboard"
-  },
-  "composer": {
-    "placeholder": "Create a story, announcement or testimony...",
-    "image": "Image",
-    "event": "Event",
-    "announcement": "Announcement"
-  },
-  "featured": {
-    "title": "Featured News",
-    "empty": "No featured news yet."
+    "save": "Save",
+    "saved": "Saved",
+    "saved_success": "News saved",
+    "unsaved_success": "News removed from saved",
+    "action_error": "The change could not be saved"
   },
   "empty": {
     "title": "No news",
@@ -114,12 +105,96 @@
     "archive_error": "Error archiving the news item",
     "archive_success": "News item archived successfully"
   },
-  "pagination": {
-    "info": "Page {page} of {total} · {count} news"
-  },
-  "sidebar": {
-    "categories": "Announcement Categories"
-  },
   "end_of_news": "You have reached the end of the news.",
-  "editorial": "GraceOS Editorial"
+  "editorial": "GraceOS Editorial",
+  "chips": {
+    "label": "Filter news",
+    "all": "All",
+    "announcement": "Announcements",
+    "event": "Events",
+    "campaign": "Campaigns",
+    "testimony": "Testimonies",
+    "internal": "Internal",
+    "saved": "Saved"
+  },
+  "likes": {
+    "none": "No likes yet",
+    "you": "you",
+    "and": "and",
+    "names": "Liked by {names}",
+    "names_and_more": "Liked by {names} and {others} more"
+  },
+  "counts": {
+    "likes_one": "{count} like",
+    "likes_other": "{count} likes",
+    "comments_one": "{count} comment",
+    "comments_other": "{count} comments",
+    "shares_one": "{count} share",
+    "shares_other": "{count} shares"
+  },
+  "comments": {
+    "label": "Comments",
+    "placeholder": "Write a comment",
+    "send": "Send",
+    "reply": "Reply",
+    "replying_to": "Replying to {name}",
+    "cancel": "Cancel",
+    "hide": "Hide",
+    "show": "Show",
+    "hidden_note": "Hidden from members",
+    "team": "Team",
+    "empty": "No comments yet.",
+    "closed": "Comments are closed on this news entry.",
+    "closed_success": "Comments closed",
+    "opened": "Comments opened",
+    "deleted": "Comment deleted",
+    "load_more": "View more comments",
+    "load_error": "Comments could not be loaded.",
+    "retry": "Retry",
+    "error": "The comment could not be updated",
+    "required": "Write a comment.",
+    "too_long": "A comment can have up to 2000 characters."
+  },
+  "share": {
+    "copy": "Copy link",
+    "whatsapp": "Send by WhatsApp",
+    "chat": "Send to a GraceOS chat",
+    "copied": "Link copied",
+    "copy_error": "The link could not be copied",
+    "not_public": "Only news addressed to everyone have a public link.",
+    "chat_title": "Send to a chat",
+    "chat_description": "Choose the conversation or team.",
+    "chat_empty": "You have no conversations yet.",
+    "chat_untitled": "Conversation",
+    "chat_sent": "News sent to the chat",
+    "chat_error": "It could not be sent to the chat"
+  },
+  "unanswered": {
+    "title": "Unanswered comments",
+    "empty": "Every comment has an answer."
+  },
+  "top": {
+    "title": "Most interaction",
+    "empty": "The news with most likes and comments will show here."
+  },
+  "delete_dialog": {
+    "title": "Delete this news entry?",
+    "description": "\"{title}\" will be deleted with its comments and likes. This cannot be undone.",
+    "cancel": "Cancel"
+  },
+  "back_to_feed": "View all news",
+  "not_visible": "Members cannot see this entry. They can react and comment once you publish it.",
+  "public": {
+    "title": "News",
+    "description": "Announcements, events and testimonies from our churches",
+    "empty": "No news published yet.",
+    "more": "More news",
+    "all": "View all news",
+    "newer": "Newer",
+    "older": "Older",
+    "not_found_title": "This news entry is not available",
+    "not_found_description": "It may no longer be published, or it may be only for the members of one church.",
+    "share": "Share on WhatsApp",
+    "comment_in_app": "Open the IUMEC app to comment and react."
+  }
 }
