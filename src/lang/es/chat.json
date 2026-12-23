@@ -139,5 +139,13 @@
     "done_everyone": "Mensaje eliminado para todos",
     "done_me": "Mensaje eliminado para ti",
     "failed": "No se pudo eliminar el mensaje"
+  },
+  "edit": {
+    "action": "Editar",
+    "editing": "Editar mensaje",
+    "cancel": "Cancelar edición",
+    "save": "Guardar cambios",
+    "edited": "Editado",
+    "failed": "No se pudo editar el mensaje"
   }
 }

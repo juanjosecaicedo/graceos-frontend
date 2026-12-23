@@ -139,5 +139,13 @@
     "done_everyone": "Message deleted for everyone",
     "done_me": "Message deleted for you",
     "failed": "The message could not be deleted"
+  },
+  "edit": {
+    "action": "Edit",
+    "editing": "Edit message",
+    "cancel": "Cancel editing",
+    "save": "Save changes",
+    "edited": "Edited",
+    "failed": "The message could not be edited"
   }
 }

@@ -6,10 +6,13 @@ import { useTranslation } from "@/context/i18n-context";
 import { ChannelPeopleButton } from "./channel-people-button";
 import { ChannelPeoplePanel } from "./channel-people-panel";
 import { ChatDropOverlay } from "./chat-drop-overlay";
+import { ChatEditContext } from "./chat-edit-context";
 import { ChatHeader } from "./chat-header";
 import { ChatInputBar } from "./chat-input-bar";
 import { ChatMessageList } from "./chat-message-list";
 import { useChatMessages } from "../hooks/useChatMessages";
+import { useEditChatMessage } from "../hooks/useEditChatMessage";
+import { useEditedMessagesSocket } from "../hooks/useEditedMessagesSocket";
 import { useFileDrop } from "../hooks/useFileDrop";
 import { usePendingFiles } from "../hooks/usePendingFiles";
 import { isTeamChannel } from "../utils/conversation-display";
@@ -35,8 +38,13 @@ export function ChatConversationPane({ conversation, isOnlineUser, onBack, backC
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   useEffect(() => registerOpenConversation(conversation.id), [conversation.id]);
   const cancelReply = useCallback(() => setReplyTo(null), []);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const editMessage = useEditChatMessage(conversation.id);
+  useEditedMessagesSocket(conversation.id);
+  const startEdit = useCallback((m: ChatMessage) => { setReplyTo(null); setEditing(m); }, []);
 
   return (
+    <ChatEditContext.Provider value={startEdit}>
     <div className="@container relative flex h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-background">
       <div className="relative flex min-w-0 flex-1 flex-col" {...dropHandlers}>
         <ChatHeader
@@ -71,6 +79,9 @@ export function ChatConversationPane({ conversation, isOnlineUser, onBack, backC
           onCancelReply={cancelReply}
           onSendMessage={chat.sendMessage}
           onTyping={chat.sendTypingWhisper}
+          editing={editing}
+          onCancelEdit={() => setEditing(null)}
+          onSaveEdit={(message, body) => editMessage.mutateAsync({ message, body })}
           disabled={chat.isLoading}
           placeholder={isTeam ? t("chat.team.composer") : undefined}
         />
@@ -82,5 +93,6 @@ export function ChatConversationPane({ conversation, isOnlineUser, onBack, backC
         <ChannelPeoplePanel conversation={conversation} onClose={() => setIsPeopleOpen(false)} />
       ) : null}
     </div>
+    </ChatEditContext.Provider>
   );
 }

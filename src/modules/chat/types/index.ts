@@ -1,3 +1,5 @@
+import type { ConversationSubject } from "./conversation-subject";
+
 export interface ChatUser {
   id: number;
   name: string;
@@ -60,23 +62,16 @@ export interface ChatMessage {
   is_read?: boolean;
   is_deleted?: boolean;
   can_delete_for_everyone?: boolean;
+  /** Cuándo su autor cambió el texto por última vez; null si nunca. */
+  edited_at?: string | null;
+  /** Su autor aún puede editarlo (texto propio, primeros 15 minutos). */
+  can_edit?: boolean;
   created_at: string;
 }
 
 export type DeleteScope = "everyone" | "me";
 
-export interface ConversationSubjectMeta {
-  starts_at?: string | null;
-  people_count?: number | null;
-  color?: string | null;
-  church_name?: string | null;
-}
-
-export interface ConversationSubject {
-  type: string;
-  id: number;
-  meta?: ConversationSubjectMeta | null;
-}
+export type { ConversationSubject, ConversationSubjectMeta } from "./conversation-subject";
 
 export interface Conversation {
   id: number;

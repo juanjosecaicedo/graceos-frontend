@@ -89,7 +89,7 @@ export function useChatInput({
   };
 
   return {
-    text, isSending, canSubmit, textareaRef,
+    text, setText, isSending, canSubmit, textareaRef,
     handleTextChange, handleEmojiSelect, handleKeyDown, handleSubmit,
   };
 }
