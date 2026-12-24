@@ -49,8 +49,8 @@ export function ChatHeader({ conversation, isOnline, isTyping, onBack, backClass
       <ConversationAvatar conversation={conversation} />
 
       <div className="flex flex-col min-w-0">
-        <h2 className="truncate text-base font-semibold leading-tight text-foreground">{title}</h2>
-        <div className="flex items-center gap-1.5 text-[13px] text-muted-foreground" aria-live="polite">
+        <h2 className="truncate text-base font-bold leading-tight text-primary">{title}</h2>
+        <div className="flex items-center gap-1.5 text-[13px] text-primary" aria-live="polite">
           {isTyping ? (
             <span className="font-medium text-primary">{t("chat.header.typing")}</span>
           ) : isSubject ? (
