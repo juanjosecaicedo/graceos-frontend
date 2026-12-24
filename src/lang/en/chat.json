@@ -177,5 +177,16 @@
     "error": "The profile could not be loaded",
     "close": "Close",
     "photo": "Profile photo of {name}"
+  },
+  "reactions": {
+    "react": "React",
+    "title": "Reactions",
+    "react_with": "React with {emoji}",
+    "remove_with": "Remove your reaction {emoji}",
+    "more": "More reactions",
+    "summary": "Reactions: {summary}. See who reacted",
+    "all": "All {count}",
+    "tap_to_remove": "Tap to remove your reaction",
+    "failed": "The reaction could not be saved"
   }
 }

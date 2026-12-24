@@ -29,7 +29,7 @@ export function ChatMessageBubble({
   return (
     <div
       className={cn(
-        "min-w-0 max-w-[80%] rounded-[18px] px-3 py-2 text-foreground transition-colors duration-300 @2xl:max-w-[68%]",
+        "min-w-0 max-w-full rounded-[18px] px-3 py-2 text-foreground transition-colors duration-300",
         isMine ? "bg-primary/15 dark:bg-primary/40" : "bg-muted",
         isMine && !is_first && "rounded-tr-md",
         isMine && (is_last ? "rounded-br-[4px]" : "rounded-br-md"),

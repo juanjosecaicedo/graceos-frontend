@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChatDeleteDialog } from "./chat-delete-dialog";
 import { useStartChatEdit } from "./chat-edit-context";
+import { ChatReactButton } from "./chat-react-button";
 import { canEditNow } from "../utils/edited-messages";
 import { getMessageExcerpt } from "../utils/message-quote";
 import type { ChatMessage } from "../types";
@@ -21,7 +22,7 @@ interface Props {
 
 const ACTION = "-my-1 size-9 shrink-0 rounded-full text-muted-foreground opacity-0 transition-opacity group-hover/row:opacity-100 hover:text-primary focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100";
 
-/** Responder y el menú del mensaje; visibles al pasar el mouse, siempre en pantallas táctiles. */
+/** Reaccionar, responder y el menú del mensaje; visibles al pasar el mouse, siempre en pantallas táctiles. */
 export function ChatMessageActions({ message, conversationId, onReply }: Props) {
   const { t } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
@@ -30,6 +31,9 @@ export function ChatMessageActions({ message, conversationId, onReply }: Props) 
 
   return (
     <div className="flex shrink-0 items-center">
+      {message.is_deleted ? null : (
+        <ChatReactButton message={message} conversationId={conversationId} className={ACTION} />
+      )}
       {message.is_deleted ? null : (
         <Button
           type="button" variant="ghost" size="icon"

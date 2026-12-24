@@ -22,7 +22,7 @@ export function ChatStickerBubble({ message, isMine, showSender, isHighlighted, 
   return (
     <div
       className={cn(
-        "flex min-w-0 max-w-[80%] flex-col gap-1 rounded-2xl p-1 transition-colors duration-300",
+        "flex min-w-0 max-w-full flex-col gap-1 rounded-2xl p-1 transition-colors duration-300",
         isMine ? "items-end" : "items-start",
         isHighlighted && "bg-primary/20",
       )}

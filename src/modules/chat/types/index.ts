@@ -1,4 +1,5 @@
 import type { ConversationSubject } from "./conversation-subject";
+import type { ChatReaction } from "./reaction";
 import type { ChatSticker } from "./sticker";
 
 export interface ChatUser {
@@ -63,6 +64,7 @@ export interface ChatMessage {
   attachments: ChatAttachment[];
   reply_to_id?: number | null;
   reply_to?: ChatReply | null;
+  reactions?: ChatReaction[];
   is_read?: boolean;
   is_deleted?: boolean;
   can_delete_for_everyone?: boolean;
