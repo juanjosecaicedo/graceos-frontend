@@ -7,6 +7,7 @@ import { ChatMessageActions } from "./chat-message-actions";
 import { ChatMessageBubble } from "./chat-message-bubble";
 import { ChatDaySeparator, ChatNewMessagesSeparator } from "./chat-message-separators";
 import { ChatSenderAvatar } from "./chat-message-sender";
+import { ChatReactionChips } from "./chat-reaction-chips";
 import { useSwipeToReply } from "../hooks/useSwipeToReply";
 import { isMessageMine } from "../utils/message-quote";
 import type { MessageRow } from "../utils/message-rows";
@@ -51,14 +52,13 @@ export function ChatMessageRow({
           )}
         >
           {showSender ? <ChatSenderAvatar message={message} isVisible={is_last} /> : null}
-          {message.is_deleted ? <ChatDeletedBubble message={message} isMine={isMine} /> : <ChatMessageBubble
-            row={row}
-            isMine={isMine}
-            showSender={showSender}
-            isHighlighted={isHighlighted}
-            currentUserId={currentUserId}
-            onJumpTo={onJumpTo}
-          />}
+          {message.is_deleted ? <ChatDeletedBubble message={message} isMine={isMine} /> : (
+            <div className={cn("flex min-w-0 max-w-[80%] flex-col @2xl:max-w-[68%]", isMine ? "items-end" : "items-start")}>
+              <ChatMessageBubble row={row} isMine={isMine} showSender={showSender}
+                isHighlighted={isHighlighted} currentUserId={currentUserId} onJumpTo={onJumpTo} />
+              <ChatReactionChips message={message} conversationId={conversation.id} />
+            </div>
+          )}
           <ChatMessageActions message={message} conversationId={conversation.id} onReply={onReply} />
         </div>
       )}

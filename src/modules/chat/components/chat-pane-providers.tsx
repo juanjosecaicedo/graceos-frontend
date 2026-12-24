@@ -5,6 +5,7 @@ import { ChatEditContext } from "./chat-edit-context";
 import { ChatMemberProfileDialog } from "./chat-member-profile-dialog";
 import { ChatProfileContext } from "./chat-profile-context";
 import { useConversationUpdatedSocket } from "../hooks/useConversationUpdatedSocket";
+import { useReactionsSocket } from "../hooks/useReactionsSocket";
 import type { ChatMessage } from "../types";
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 export function ChatPaneProviders({ conversationId, onStartEdit, children }: Props) {
   const [profileId, setProfileId] = useState<number | null>(null);
   useConversationUpdatedSocket(conversationId);
+  useReactionsSocket(conversationId);
 
   return (
     <ChatEditContext.Provider value={onStartEdit}>
