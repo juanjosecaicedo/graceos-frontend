@@ -70,7 +70,9 @@
     "caption_placeholder": "Añade un comentario...",
     "hint": "Enter envía, Shift + Enter salta de línea. Pega o arrastra archivos aquí.",
     "pasted_image_name": "imagen-pegada",
-    "remove_file": "Quitar {fileName}"
+    "remove_file": "Quitar {fileName}",
+    "attach_menu": "Adjuntar o crear encuesta",
+    "attach_files": "Archivos"
   },
   "attachments": {
     "download": "Descargar"
@@ -188,5 +190,53 @@
     "all": "Todas {count}",
     "tap_to_remove": "Toca para quitar tu reacción",
     "failed": "No se pudo guardar la reacción"
+  },
+  "poll": {
+    "label": "Encuesta",
+    "new": "Nueva encuesta",
+    "question": "Pregunta",
+    "question_placeholder": "¿Qué día ensayamos esta semana?",
+    "options": "Opciones",
+    "options_count": "{{count}} de {{max}}",
+    "option_n": "Opción {{n}}",
+    "remove_option": "Quitar la opción {{n}}",
+    "add_option": "Agregar opción",
+    "allow_multiple": "Permitir varias respuestas",
+    "allow_multiple_help": "Cada persona puede elegir más de una opción",
+    "public_votes": "Todos en el chat ven quién votó por cada opción.",
+    "send": "Enviar encuesta",
+    "single": "Encuesta · una respuesta",
+    "multiple": "Encuesta · varias respuestas",
+    "see_votes": "Ver votos · {{count}} personas",
+    "voters": "{{count}} personas votaron",
+    "votes": "{{count}} votos",
+    "vote_failed": "No se pudo guardar tu voto",
+    "create_failed": "No se pudo enviar la encuesta",
+    "validation": {
+      "question_required": "Escribe la pregunta",
+      "question_max": "La pregunta puede tener hasta 255 caracteres",
+      "option_max": "Cada opción puede tener hasta 100 caracteres",
+      "options_min": "Escribe al menos 2 opciones",
+      "options_distinct": "Las opciones no se pueden repetir"
+    }
+  },
+  "pin": {
+    "title": "Mensaje fijado",
+    "position": "{{n}} de {{total}}",
+    "go_to": "Mensaje fijado {{position}}: {{text}}. Ir al mensaje",
+    "action": "Fijar",
+    "unpin": "Desfijar",
+    "dialog_title": "Fijar mensaje",
+    "dialog_help": "Todos lo verán arriba del chat. Puedes quitarlo cuando quieras.",
+    "how_long": "Cuánto tiempo",
+    "duration": {
+      "24h": "24 horas",
+      "7d": "7 días",
+      "30d": "30 días"
+    },
+    "limit": "Hasta 3 mensajes fijados por chat. Al fijar un cuarto, se quita el más antiguo.",
+    "pinned": "Mensaje fijado",
+    "unpinned": "Mensaje desfijado",
+    "failed": "No se pudo fijar el mensaje"
   }
 }
