@@ -1,4 +1,5 @@
 import type { ConversationSubject } from "./conversation-subject";
+import type { ChatPoll } from "./poll";
 import type { ChatReaction } from "./reaction";
 import type { ChatSticker } from "./sticker";
 
@@ -59,7 +60,7 @@ export interface ChatMessage {
   sender?: ChatMessageSender | null;
   sender_label?: string | null;
   body: string | null;
-  type: "text" | "attachment" | "mixed" | "system" | "sticker";
+  type: "text" | "attachment" | "mixed" | "system" | "sticker" | "poll";
   metadata?: Record<string, unknown> | null;
   attachments: ChatAttachment[];
   reply_to_id?: number | null;
@@ -68,15 +69,14 @@ export interface ChatMessage {
   is_read?: boolean;
   is_deleted?: boolean;
   can_delete_for_everyone?: boolean;
-  /** Cuándo su autor cambió el texto por última vez; null si nunca. */
-  edited_at?: string | null;
-  /** Su autor aún puede editarlo (texto propio, primeros 15 minutos). */
-  can_edit?: boolean;
+  edited_at?: string | null; // última edición de su autor; null si nunca
+  can_edit?: boolean; // texto propio, primeros 15 minutos
+  poll?: ChatPoll | null;
+  pinned_until?: string | null;
   created_at: string;
 }
 
 export type DeleteScope = "everyone" | "me";
-
 export type { ConversationSubject, ConversationSubjectMeta } from "./conversation-subject";
 export type { ChatSticker, ChatStickerPack, ChatMemberProfile } from "./sticker";
 export type { PresenceUser } from "./presence";

@@ -70,7 +70,9 @@
     "caption_placeholder": "Add a comment...",
     "hint": "Enter sends, Shift + Enter adds a line. Paste or drag files here.",
     "pasted_image_name": "pasted-image",
-    "remove_file": "Remove {fileName}"
+    "remove_file": "Remove {fileName}",
+    "attach_menu": "Attach or create a poll",
+    "attach_files": "Files"
   },
   "attachments": {
     "download": "Download"
@@ -188,5 +190,53 @@
     "all": "All {count}",
     "tap_to_remove": "Tap to remove your reaction",
     "failed": "The reaction could not be saved"
+  },
+  "poll": {
+    "label": "Poll",
+    "new": "New poll",
+    "question": "Question",
+    "question_placeholder": "Which day do we rehearse this week?",
+    "options": "Options",
+    "options_count": "{{count}} of {{max}}",
+    "option_n": "Option {{n}}",
+    "remove_option": "Remove option {{n}}",
+    "add_option": "Add option",
+    "allow_multiple": "Allow multiple answers",
+    "allow_multiple_help": "Each person can pick more than one option",
+    "public_votes": "Everyone in the chat sees who voted for each option.",
+    "send": "Send poll",
+    "single": "Poll · one answer",
+    "multiple": "Poll · multiple answers",
+    "see_votes": "See votes · {{count}} people",
+    "voters": "{{count}} people voted",
+    "votes": "{{count}} votes",
+    "vote_failed": "Your vote could not be saved",
+    "create_failed": "The poll could not be sent",
+    "validation": {
+      "question_required": "Write the question",
+      "question_max": "The question can be up to 255 characters",
+      "option_max": "Each option can be up to 100 characters",
+      "options_min": "Write at least 2 options",
+      "options_distinct": "Options cannot repeat"
+    }
+  },
+  "pin": {
+    "title": "Pinned message",
+    "position": "{{n}} of {{total}}",
+    "go_to": "Pinned message {{position}}: {{text}}. Go to message",
+    "action": "Pin",
+    "unpin": "Unpin",
+    "dialog_title": "Pin message",
+    "dialog_help": "Everyone will see it at the top of the chat. You can remove it anytime.",
+    "how_long": "How long",
+    "duration": {
+      "24h": "24 hours",
+      "7d": "7 days",
+      "30d": "30 days"
+    },
+    "limit": "Up to 3 pinned messages per chat. Pinning a fourth removes the oldest.",
+    "pinned": "Message pinned",
+    "unpinned": "Message unpinned",
+    "failed": "The message could not be pinned"
   }
 }
