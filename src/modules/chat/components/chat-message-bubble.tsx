@@ -2,8 +2,10 @@
 
 import { cn } from "cn";
 import { ChatAttachmentList } from "./chat-attachment-preview";
+import { ChatFormattedText } from "./chat-formatted-text";
 import { ChatMessageMeta } from "./chat-message-meta";
 import { ChatMessageQuote } from "./chat-message-quote";
+import { ChatPollCard } from "./chat-poll-card";
 import { ChatSenderLabel, ChatSenderName } from "./chat-message-sender";
 import { ChatStickerBubble } from "./chat-sticker-bubble";
 import type { MessageRow } from "../utils/message-rows";
@@ -50,10 +52,8 @@ export function ChatMessageBubble({
       {message.attachments?.length ? <ChatAttachmentList attachments={message.attachments} /> : null}
 
       <div className="flex flex-wrap items-end justify-end gap-x-2.5">
-        {message.body ? (
-          <p className="mr-auto min-w-0 text-[15px] leading-relaxed wrap-anywhere whitespace-pre-wrap">
-            {message.body}
-          </p>
+        {message.poll ? <ChatPollCard message={message} poll={message.poll} /> : message.body ? (
+          <ChatFormattedText text={message.body} className="mr-auto text-[15px] leading-relaxed" />
         ) : null}
         <ChatMessageMeta message={message} isMine={isMine} />
       </div>

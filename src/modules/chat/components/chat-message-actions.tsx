@@ -8,6 +8,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChatDeleteDialog } from "./chat-delete-dialog";
+import { ChatPinMenuItem } from "./chat-pin-menu-item";
 import { useStartChatEdit } from "./chat-edit-context";
 import { ChatReactButton } from "./chat-react-button";
 import { canEditNow } from "../utils/edited-messages";
@@ -67,6 +68,7 @@ export function ChatMessageActions({ message, conversationId, onReply }: Props) 
               <PencilIcon aria-hidden="true" /> {t("chat.edit.action")}
             </DropdownMenuItem>
           ) : null}
+          <ChatPinMenuItem message={message} />
           <DropdownMenuItem variant="destructive" onSelect={() => setIsDeleting(true)}>
             <Trash2Icon aria-hidden="true" /> {t("chat.delete.action")}
           </DropdownMenuItem>

@@ -1,4 +1,5 @@
 import type { ChatMessage, ChatReply } from "../types";
+import { plainText } from "./format-text";
 
 type TranslationFn = (key: string, params?: Record<string, string | number>) => string;
 
@@ -13,13 +14,15 @@ export function getAttachmentLabel(
 export function getMessageExcerpt(message: ChatMessage, t: TranslationFn): string {
   if (message.is_deleted) return t("chat.delete.notice_other");
   if (message.type === "sticker") return t("chat.sticker.label");
-  return message.body || getAttachmentLabel(message.attachments?.[0], t);
+  if (message.type === "poll") return `📊 ${message.body ?? t("chat.poll.label")}`;
+  return message.body ? plainText(message.body) : getAttachmentLabel(message.attachments?.[0], t);
 }
 
 export function getQuoteExcerpt(quote: ChatReply, t: TranslationFn): string {
   if (quote.is_deleted) return t("chat.reply.deleted");
   if (quote.type === "sticker") return t("chat.sticker.label");
-  return quote.body || getAttachmentLabel(quote.attachment, t);
+  if (quote.type === "poll") return `📊 ${quote.body ?? t("chat.poll.label")}`;
+  return quote.body ? plainText(quote.body) : getAttachmentLabel(quote.attachment, t);
 }
 
 export function isMessageMine(
