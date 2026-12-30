@@ -44,8 +44,8 @@ export function FloatingDocsButton({ docsUrl }: { docsUrl?: string }) {
     } catch { /* ignore storage errors */ }
   };
 
-  // Ni el inicio ni el chat: ahí taparía el botón de enviar.
-  if (/\/(dashboard|chat)$/.test(pathname)) return null;
+  // Ni el inicio, ni donde taparía el botón de enviar (chat) o de guardar (tomar asistencia).
+  if (/\/(dashboard|chat|attendance\/take)$/.test(pathname)) return null;
   if (hidden) {
     return (
       <div className="fixed right-0 bottom-6 z-40">

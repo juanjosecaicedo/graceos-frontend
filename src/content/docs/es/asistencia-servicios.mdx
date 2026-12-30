@@ -108,56 +108,59 @@ Cuando un servicio semanal recurrente no se llevará a cabo en su horario normal
   También puedes crear excepciones de tipo **Reemplazado por evento** directamente al crear o editar un evento en **Eventos** (`/events`) o desde el **Calendario**: cuando la fecha de inicio del evento cae en un día de la semana en el que la iglesia tiene servicios regulares programados, el formulario muestra un aviso automático que te permite seleccionar qué servicios del día deseas reemplazar y silenciar con un solo clic.
 </Callout>
 
-### 3. Tomar asistencia masiva y gestionar registros
+### 3. Ver y tomar la asistencia de una reunión
 
-En la sección **Asistencia** verás el historial de participaciones con filtros por servicio e iglesia. La tabla muestra el nombre y correo del miembro, si asistió a un **Servicio** o **Evento**, la iglesia y la fecha de registro.
+La página **Asistencia** (`/attendance`) muestra cada fecha de tus servicios y cada evento, agrupados por semana. En **Reuniones** ves cuántas personas vinieron, qué fechas se cancelaron y cuáles dicen **Sin asistencia tomada**.
 
 <Steps>
-  <Step title="Iniciar la toma de asistencia">
-    Haz clic en el botón de toma de asistencia desde la barra superior. En la
-    aplicación web, todo registro nuevo se realiza en modo masivo para marcar a
-    varios miembros a la vez.
+  <Step title="Abrir la lista">
+    Haz clic en **Tomar asistencia** para abrir la reunión de hoy o la más
+    reciente, o en **Tomar** junto a la reunión que quieras. Con **Cambiar
+    reunión** pasas a otra fecha.
   </Step>
-  <Step title="Elegir servicio o evento">
-    Selecciona si la asistencia corresponde a un **Servicio** o a un **Evento**
-    y elige la actividad específica. Al seleccionarla, la lista de miembros se
-    filtra automáticamente para mostrar solo a las personas de esa iglesia.
+  <Step title="Marcar a las personas">
+    Busca por nombre y toca a cada persona que vino. Quien ya estaba registrado
+    aparece marcado. El contador de presentes queda siempre visible.
   </Step>
-  <Step title="Seleccionar miembros y guardar">
-    Busca y marca a los miembros en la lista (puedes desplazarte hacia abajo
-    para cargar más personas) o usa la opción **Seleccionar todos los
-    filtrados** para marcar toda la lista de una vez. Al confirmar, se guarda la
-    asistencia de todas las personas seleccionadas.
+  <Step title="Registrar a un visitante">
+    Si buscas a alguien y no aparece, haz clic en **Registrar visitante**. Queda
+    marcado como presente y puedes completar sus datos después.
   </Step>
-  <Step title="Editar o eliminar un registro">
-    En las acciones de cada fila, si tienes permiso de edición, puedes cambiar el
-    miembro o el servicio/evento asociado a ese registro. Si tienes permiso para
-    eliminar, puedes borrar el registro previa confirmación.
+  <Step title="Guardar">
+    Haz clic en **Guardar**. Si sales sin guardar, tus marcas se conservan en esa
+    pestaña del navegador hasta que vuelvas.
+  </Step>
+  <Step title="Corregir">
+    Abre la reunión con **Ver lista**, cambia lo necesario y guarda. Desmarcar a
+    alguien elimina su asistencia y requiere el permiso `delete_attendance`.
   </Step>
 </Steps>
 
-<ScreenshotPlaceholder
-  src="/docs/screenshots/asistencia-registro.png"
-  title="Toma de asistencia masiva en /attendance"
-  description="Ventana emergente con selector de servicio o evento y lista de miembros con selección múltiple."
-/>
+En la pestaña **Personas** ves las últimas 8 semanas de cada miembro activo y puedes programarle una visita:
 
-### 4. Carnet Digital con QR Dinámico (HMAC-SHA256) y Check-in Rápido
+- **Dejaron de venir**: vinieron al menos 3 de las 8 semanas anteriores a su última asistencia y llevan 3 semanas o más sin venir. Solo cuentan las semanas en que su iglesia tomó asistencia, y solo aparecen quienes vinieron en los últimos 6 meses.
+- **Sin registros**: nunca se les ha registrado una asistencia.
 
-El sistema incluye un flujo de **Check-in Rápido por código QR** con firma criptográfica rotativa para agilizar el ingreso a cultos y eventos sin riesgo de suplantación por capturas de pantalla estáticas:
+### 4. Escanear el carnet digital
 
 <Steps>
-  <Step title="Presentar el Carnet Digital en la App Móvil">
-    El miembro abre la opción **Carnet** en su aplicación móvil (`GET /api/v1/public/member/digital-card`). Si aún no tenía un carnet activo, el sistema lo emite automáticamente con un código único (`card_code`) y genera un `qr_token` firmado con **HMAC-SHA256** válido durante **5 minutos (`300 segundos`)**. La pantalla muestra una cuenta regresiva en vivo y renueva el token automáticamente cuando restan 15 segundos.
+  <Step title="Presentar el carnet en la app móvil">
+    El miembro abre **Carnet** en su aplicación. El código es válido durante 5
+    minutos y se renueva solo.
   </Step>
-  <Step title="Escanear o ingresar el QR en el Panel Administrativo (/attendance)">
-    En la barra superior de **Asistencia** (`/attendance`), los usuarios con permiso `create_attendance` hacen clic en **Check-in por QR**. Se abre el diálogo de validación donde se selecciona el **Servicio** o **Evento** destino y se escanea o pega el `qr_token` del miembro (`POST /api/v1/attendances/scan-qr`).
+  <Step title="Escanearlo desde el panel">
+    En **Asistencia** haz clic en **Escanear carnet**, permite el uso de la
+    cámara y apunta al código. Puedes leer varios carnets seguidos: cada persona
+    se guarda al leerlo. Si no hay cámara, escribe el código del carnet.
   </Step>
-  <Step title="Confirmación y notificación Push FCM">
-    El servidor verifica la firma HMAC-SHA256, la vigencia dentro de la ventana de 5 minutos, que el carnet esté activo, que la iglesia del carnet coincida con el servicio o evento y que no exista asistencia duplicada. Al confirmar, crea el registro de asistencia y envía una notificación Push FCM (`AttendanceCheckInNotification`) al dispositivo del miembro.
+  <Step title="Confirmación">
+    El servidor revisa que el carnet esté activo, que sea de la misma iglesia y
+    que la persona no esté ya registrada. El miembro recibe una notificación en
+    su dispositivo.
   </Step>
-  <Step title="Regenerar el Carnet Digital desde el detalle del miembro">
-    Si un miembro extravía su dispositivo o requiere invalidar sus códigos previos, un usuario con permiso `edit_members` puede abrir la ficha del miembro (`/members/[id]`) y pulsar **Regenerar Carnet** (`POST /api/v1/members/{member}/card/regenerate`), lo que genera un nuevo `card_code` y rota el secreto `qr_secret`, anulando de inmediato cualquier QR anterior.
+  <Step title="Generar un carnet nuevo">
+    Si el miembro pierde su dispositivo, un usuario con permiso `edit_members`
+    puede generar otro carnet desde su ficha. El anterior deja de funcionar.
   </Step>
 </Steps>
 
@@ -223,18 +226,12 @@ Cuando la **Asistencia automática por geolocalización** está habilitada en **
 | Motivo | Texto | No | Razón breve de la excepción (ej. *Alborada de Diciembre*, máximo 255 caracteres). Se muestra en el calendario y en el aviso de la app móvil. |
 | Notas | Texto largo | No | Observaciones internas opcionales sobre la excepción. |
 
-### Toma de asistencia (masiva y edición)
+### Toma de asistencia
 
-| Campo              | Tipo               | Obligatorio | Descripción / Opciones disponibles                                                                 |
-| :----------------- | :----------------- | :---------- | :------------------------------------------------------------------------------------------------- |
-| Servicio o Evento  | Selección          | Sí          | Debes elegir un servicio recurrente o un evento al que corresponde la asistencia.                  |
-| Miembros / Miembro | Selección múltiple | Sí          | Al tomar asistencia nueva puedes marcar uno o varios miembros; al editar solo puedes elegir uno.   |
-| Fecha              | Automática         | No          | El sistema registra automáticamente la fecha actual (la pantalla no muestra un selector de fecha). |
-
-<Callout type="info" title="Selección obligatoria de servicio o evento">
-  No es posible guardar una asistencia sin asociarla primero a un servicio o a
-  un evento.
-</Callout>
+| Campo | Obligatorio | Descripción |
+| :--- | :--- | :--- |
+| Reunión | Sí | Una fecha de un servicio o un evento. La fecha debe corresponder al día del servicio y no puede ser futura. |
+| Personas | Sí | Miembros y visitantes activos de la iglesia. |
 
 ---
 
@@ -255,7 +252,6 @@ Cuando la **Asistencia automática por geolocalización** está habilitada en **
   - **Bloqueo de asistencia en servicios anulados o reemplazados**: no se permite registrar asistencia manual, masiva, por escaneo QR ni desde la app móvil sobre un servicio en una fecha cuya excepción sea **Anulado** o **Reemplazado por evento** (el servidor rechaza la operación con error `422` e indica registrar la asistencia en el evento de reemplazo).
   - **Auto-asistencia por geovalla y horarios en la App Móvil**: en la fecha de la excepción, los servicios anulados o reemplazados se excluyen automáticamente de `pending_services_today` (para que la geovalla registre al miembro directamente en el evento del día, como la Alborada), mientras que los servicios reprogramados evalúan la ventana horaria usando `override_start_time` y `override_end_time`. Además, las tarjetas de horarios de la iglesia en la app móvil muestran un banner preventivo cuando un servicio tiene excepciones próximas.
   - **Ajuste en el puntaje de Seguimiento Espiritual**: el calculador de nivel espiritual descuenta las excepciones `cancelled` y `replaced_by_event` ocurridas durante el período de membresía para no penalizar injustamente el porcentaje de asistencia esperada del miembro.
-- **Registro nuevo siempre en modo masivo**: aunque al editar se modifica un registro individual, al crear asistencias nuevas desde la pantalla siempre se utiliza el selector múltiple.
 
 ### Limitaciones y notas del sistema actual
 
@@ -267,8 +263,8 @@ Cuando la **Asistencia automática por geolocalización** está habilitada en **
 </Callout>
 
 <Callout type="warning" title="Formularios en ventana emergente">
-  Tanto **Servicios** como **Asistencia** abren ventanas emergentes en la misma
-  pantalla para crear o editar registros, en lugar de abrir páginas dedicadas.
+  **Servicios** abre una ventana emergente en la misma pantalla para crear o
+  editar registros, en lugar de abrir una página dedicada.
 </Callout>
 
 <Callout type="warning" title="Diferencias entre el formulario de Servicios y lo que acepta el sistema">
@@ -279,23 +275,9 @@ Cuando la **Asistencia automática por geolocalización** está habilitada en **
   a la de inicio; esos errores aparecerán al intentar guardar.
 </Callout>
 
-<Callout type="warning" title="Fecha de asistencia no editable en pantalla">
-  El sistema guarda una fecha específica para controlar que no haya asistencias
-  repetidas en el mismo día, pero la pantalla de toma de asistencia no incluye
-  un campo para elegir fecha (siempre usa la fecha de hoy) y la tabla muestra la
-  fecha en que se creó el registro.
-</Callout>
-
 <Callout type="warning" title="Nota sobre el buscador de las tablas">
-  Actualmente el buscador de las tablas de **Servicios** y **Asistencia** no
-  filtra los resultados desde el servidor. Usa los filtros desplegables de día,
-  iglesia o servicio para acotar la lista.
-</Callout>
-
-<Callout type="warning" title="Validaciones básicas en el formulario de Asistencia">
-  La ventana de toma de asistencia realiza comprobaciones básicas en pantalla
-  antes de habilitar el botón de guardar, por lo que algunas reglas específicas
-  se validan directamente al enviar el registro.
+  Actualmente el buscador de la tabla de **Servicios** no filtra los resultados
+  desde el servidor. Usa los filtros de día o iglesia para acotar la lista.
 </Callout>
 
 <Callout type="warning" title="Orden de los días de la semana">
@@ -313,7 +295,7 @@ Cuando la **Asistencia automática por geolocalización** está habilitada en **
 | **No tienes permiso para ver o modificar** | Tu usuario no tiene el permiso requerido o el registro pertenece a una iglesia que no tienes asignada. | Solicita a un administrador que revise tus permisos en **Usuarios y Roles** y confirme tus iglesias asignadas. |
 | **No se encuentra el servicio o asistencia** | El registro fue eliminado o el servicio/evento no corresponde a la iglesia del miembro. | Actualiza la página y verifica que el servicio o evento pertenezca a la misma iglesia del miembro. |
 | **El formulario no permite guardar** | Falta elegir un servicio o evento, la hora de finalización es igual o anterior a la hora de inicio, o algún texto supera el límite permitido. | Revisa que hayas seleccionado un servicio o evento, que la hora de fin sea posterior a la de inicio y que el nombre no supere 50 caracteres. |
-| **Error inesperado al guardar** | Intentaste crear un servicio en la misma iglesia, día y hora de inicio que otro ya existente, o registrar a un miembro que ya tiene asistencia hoy en ese servicio o en ese evento. | Revisa la tabla para confirmar que no exista ya ese horario de servicio o que el miembro no haya sido marcado previamente en la misma fecha o evento. |
+| **Error inesperado al guardar** | Intentaste crear un servicio en la misma iglesia, día y hora de inicio que otro ya existente. | Revisa la tabla para confirmar que no exista ya ese horario de servicio. |
 
 ---
 

@@ -24,6 +24,7 @@ export interface AttendanceAttributes {
   member_id: number
   service_id: number | null
   event_id: number | null
+  date: string | null
   member: { data: AttendanceMemberData } | null
   service: { data: AttendanceServiceData } | null
   event: { data: AttendanceEventData } | null
@@ -46,12 +47,6 @@ export interface CreateData {
   member_id: number
   service_id?: number | null
   event_id?: number | null
-}
-
-export interface BulkCreateData {
-  service_id?: number | null
-  event_id?: number | null
-  member_ids: number[]
 }
 
 export interface ChurchData {

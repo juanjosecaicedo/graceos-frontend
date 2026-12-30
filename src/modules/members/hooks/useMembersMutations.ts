@@ -60,7 +60,7 @@ export const useMembersMutations = () => {
     },
   });
 
-  const createVisitor = useMutation<{ data: MemberResource }, ApiError, VisitorCreateData, CreateContext>({
+  const createVisitor = useMutation<{ data: { data: MemberResource } }, ApiError, VisitorCreateData, CreateContext>({
     mutationFn: (data) => MembersApi.createVisitor(data),
     onMutate: (newItem) => optimisticCreateMember(queryClient, newItem as never),
     onError: (error, _item, ctx) => {

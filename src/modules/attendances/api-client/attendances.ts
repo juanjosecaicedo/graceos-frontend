@@ -1,14 +1,38 @@
 import { CrudApi } from "@/lib/api/CrudApi"
-import { AttendanceResource, AttendancesCollection, BulkCreateData, CreateData, Filters, ScanQrAttendanceData, UpdateData } from "../types"
+import { AttendanceResource, AttendancesCollection, CreateData, Filters, ScanQrAttendanceData, UpdateData } from "../types"
+import type {
+  AttendanceTrend, GatheringFilters, GatheringRef, GatheringsPage, PeopleFilters, PeoplePage, RosterResponse, SaveRosterData, SaveRosterResponse,
+} from "../types/gatherings"
 
 class Attendances extends CrudApi<{ data: AttendanceResource }, AttendancesCollection, Filters, CreateData, UpdateData> {
   constructor() {
     super('/api/', 'attendances')
   }
 
-  async bulkCreate(data: BulkCreateData): Promise<{ data: AttendanceResource[] }> {
-    return this.request<{ data: AttendanceResource[] }>(`${this.resourcePath}/bulk`, {
-      method: 'POST',
+  async getGatherings(filters: GatheringFilters & { before?: string }) {
+    return this.request<GatheringsPage>(`${this.resourcePath}/gatherings?${this.createQueryStringFromFilters(filters)}`)
+  }
+
+  async getTrend(serviceId?: number) {
+    return this.request<{ data: AttendanceTrend | null }>(
+      `${this.resourcePath}/trend?${this.createQueryStringFromFilters({ service_id: serviceId })}`,
+    )
+  }
+
+  async getPeople({ filter, ...filters }: PeopleFilters & { page: number }) {
+    // Aparte: createQueryStringFromFilters descarta el valor "all".
+    return this.request<PeoplePage>(
+      `${this.resourcePath}/people?filter=${filter}&${this.createQueryStringFromFilters(filters)}`,
+    )
+  }
+
+  async getRoster(ref: GatheringRef) {
+    return this.request<RosterResponse>(`${this.resourcePath}/roster?${this.createQueryStringFromFilters(ref)}`)
+  }
+
+  async saveRoster(data: SaveRosterData) {
+    return this.request<SaveRosterResponse>(`${this.resourcePath}/roster`, {
+      method: 'PUT',
       body: JSON.stringify(data),
     })
   }
