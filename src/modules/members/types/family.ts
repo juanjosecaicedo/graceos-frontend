@@ -44,6 +44,7 @@ export interface MemberFamilyAndPreferencesResponse {
   data: {
     member_id: number;
     preferences: MemberPreferencesData;
-    family: FamilyResource | null;
+    /** The resource comes nested in its own "data". */
+    family: { data: FamilyResource } | null;
   };
 }

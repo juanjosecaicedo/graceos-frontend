@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { FormProvider } from "react-hook-form"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -38,6 +38,11 @@ export default function MemberFormSections({
       element.scrollIntoView({ behavior: "smooth", block: "start" })
     }
   }
+
+  // Links such as /members/1/edit#section-ministerial open on their section.
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: "start" })
+  }, [])
 
   const errors = form.formState.errors
   const hasErrors = Object.keys(errors).length > 0

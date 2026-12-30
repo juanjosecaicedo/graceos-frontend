@@ -1,5 +1,5 @@
-import { DetailLoadingSkeleton } from "@/components/detail-loading-skeleton"
+import { MemberProfileSkeleton } from "@/modules/members/components/profile/member-profile-skeleton"
 
 export default function MemberDetailLoading() {
-  return <DetailLoadingSkeleton hasSidebar={true} tabsCount={3} />
+  return <MemberProfileSkeleton />
 }

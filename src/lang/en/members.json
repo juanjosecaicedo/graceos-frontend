@@ -181,7 +181,7 @@
       "availability_placeholder": "Ex: Sundays, Wednesday nights, Saturdays..."
     },
     "additional": {
-      "emergency_contact": "Emergency Contact",
+      "emergency_contact": "Emergency Contact (optional)",
       "emergency_placeholder": "Name - Phone - Relationship",
       "emergency_name": "Name",
       "emergency_name_placeholder": "E.g. María Rodríguez",
@@ -200,7 +200,7 @@
     "first_name_min": "First name must be at least 2 characters",
     "last_name_min": "Last name must be at least 2 characters",
     "invalid_email": "Invalid email",
-    "emergency_contact_required": "Emergency contact is required",
+    "emergency_contact_name": "Enter the contact's name or leave their details empty",
     "membership_date_required": "Membership date is required",
     "baptism_date_required": "Baptism date is required when baptized",
     "church_required": "You must select a church"
@@ -423,6 +423,199 @@
       "photo_required": "Choose a photo.",
       "photo_type": "The photo must be JPG, PNG or WebP.",
       "photo_size": "The photo cannot be larger than 5 MB."
+    }
+  },
+  "profile": {
+    "tabs": {
+      "summary": "Summary",
+      "activity": "Activity",
+      "details": "Personal details",
+      "preferences": "Preferences"
+    },
+    "not_recorded": "Not recorded",
+    "summary_error": "Participation and pastoral care could not be loaded.",
+    "status": {
+      "male": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "transferred": "Transferred"
+      },
+      "female": {
+        "active": "Active",
+        "inactive": "Inactive",
+        "transferred": "Transferred"
+      }
+    },
+    "marital": {
+      "male": {
+        "single": "Single",
+        "married": "Married",
+        "divorced": "Divorced",
+        "widowed": "Widowed",
+        "free_union": "Common-law partner"
+      },
+      "female": {
+        "single": "Single",
+        "married": "Married",
+        "divorced": "Divorced",
+        "widowed": "Widowed",
+        "free_union": "Common-law partner"
+      }
+    },
+    "header": {
+      "age": "{age} years old",
+      "member_for_years": "Member for {years} years",
+      "member_for_one_year": "Member for 1 year",
+      "member_since": "Member since {date}"
+    },
+    "actions": {
+      "call": "Call",
+      "edit": "Edit",
+      "schedule_visit": "Schedule visit",
+      "more": "More actions"
+    },
+    "card": {
+      "action": "Generate new card…",
+      "title": "Generate a new card for {name}?",
+      "description": "The current QR code will stop working. A printed card will have to be printed again.",
+      "keep": "Keep the current one",
+      "confirm": "Generate new card"
+    },
+    "delete": {
+      "action": "Delete member…",
+      "title": "Delete {name}?",
+      "description": "Their profile and history will be erased. This cannot be undone.",
+      "confirm": "Delete member"
+    },
+    "pending": {
+      "label": "Missing details",
+      "one": "1 detail is missing from this profile",
+      "many": "{count} details are missing from this profile",
+      "emergency": "Emergency contact",
+      "family": "Family",
+      "skills": "Skills"
+    },
+    "journey": {
+      "title": "Faith journey",
+      "decision": "Decision of faith",
+      "membership": "Membership",
+      "baptism": "Baptism",
+      "no_date": "No date",
+      "level": "Spiritual level",
+      "level_hint": "Assigned by the pastoral team"
+    },
+    "participation": {
+      "title": "Participation",
+      "period": "Last {days} days",
+      "of": "{attended} of {held}",
+      "services": "Services",
+      "events": "Events",
+      "empty": "No attendance recorded. {name} may be attending without it being noted.",
+      "last": "No attendance in this period. The last one was on {date}.",
+      "register": "Record attendance",
+      "teams": "Teams",
+      "no_teams": "none",
+      "team_leader": "{team} (leader)"
+    },
+    "care": {
+      "title": "Pastoral care",
+      "empty": "No visits or appointments recorded. The first one you schedule will show here.",
+      "next": "Next meeting",
+      "last": "Last meeting",
+      "appointment": "Appointment",
+      "with": "{kind} with {name}",
+      "pending_one": "1 visit needs attention.",
+      "pending_many": "{count} visits need attention.",
+      "see_visits": "See visits"
+    },
+    "contact": {
+      "title": "Contact",
+      "copy_phone": "Copy phone",
+      "copy_email": "Copy email",
+      "copy_address": "Copy address",
+      "copied": "Copied"
+    },
+    "emergency": {
+      "title": "In case of emergency",
+      "empty": "No one to call yet.",
+      "no_phone": "{name} has no phone recorded.",
+      "add": "Add contact",
+      "complete": "Add phone",
+      "edit": "Edit emergency contact",
+      "call": "Call {name}",
+      "save": "Save contact",
+      "success": "Emergency contact saved",
+      "name_required": "Enter the person's name.",
+      "phone_required": "Enter a phone number with at least 7 digits."
+    },
+    "family": {
+      "title": "Family",
+      "empty": "No linked family.",
+      "link": "Link family",
+      "relative": "Relative",
+      "relative_placeholder": "Search the church...",
+      "relative_hint": "They will join this person's family. If there is none yet, it is created with this person as the head.",
+      "relationship": "What is {name} in that family?",
+      "relationship_placeholder": "Choose relationship",
+      "relative_required": "Choose a relative.",
+      "relationship_required": "Choose the relationship.",
+      "success": "Family linked",
+      "error": "The family could not be linked"
+    },
+    "activity": {
+      "filter": "Filter activity",
+      "categories": {
+        "all": "All",
+        "attendance": "Attendance",
+        "care": "Pastoral care",
+        "milestone": "Milestones"
+      },
+      "types": {
+        "service_attendance": "Attended a service",
+        "event_attendance": "Attended an event",
+        "visit_home_visit": "Home visit",
+        "visit_hospital": "Hospital visit",
+        "visit_phone_call": "Pastoral call",
+        "visit_counseling": "Counseling",
+        "appointment_completed": "Appointment kept",
+        "appointment_absent": "Missed the appointment",
+        "baptism": "Baptism",
+        "membership": "Membership began",
+        "faith_decision": "Decision of faith",
+        "team_joined": "Joined a team"
+      },
+      "with": "with {name}",
+      "empty": "No activity yet. Attendance, visits, appointments and milestones will show here by date.",
+      "error": "The activity could not be loaded.",
+      "retry": "Try again",
+      "more": "See more"
+    },
+    "details": {
+      "identity": "Identity",
+      "church_life": "Church life",
+      "service": "Service",
+      "occupation": "Occupation",
+      "city": "City",
+      "birth_date_age": "{date} ({age} years old)",
+      "edit_group": "Edit {group}",
+      "record": "Profile created on {created}. Last edited: {updated}."
+    },
+    "preferences": {
+      "title": "Notices and privacy",
+      "hint": "{name} changes these in the app. They are read-only here.",
+      "whatsapp": "WhatsApp",
+      "push": "App notifications",
+      "email": "Email",
+      "birthday": "Birthday in community",
+      "language": "Language",
+      "receives": "Receives notices",
+      "does_not_receive": "Does not receive notices",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "languages": {
+        "es": "Spanish",
+        "en": "English"
+      }
     }
   }
 }

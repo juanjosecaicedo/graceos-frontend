@@ -11,6 +11,8 @@ export interface MemberAttributes {
   email: string | null;
   phone: string | null;
   address: string | null;
+  city: string | null;
+  occupation: string | null;
   birth_date: string | null;
   gender: string | null;
   marital_status: MaritalStatus | null;
@@ -20,7 +22,7 @@ export interface MemberAttributes {
   baptized: boolean;
   baptism_date: string | null;
   is_pastor: boolean;
-  spiritual_level: string;
+  spiritual_level: string | null;
   skills: string[] | string | null;
   availability: string[] | string | null;
   emergency_contact: string | Record<string, string> | null;
@@ -82,7 +84,7 @@ export interface CreateData {
   spiritual_level?: string | null;
   skills?: string | string[];
   availability?: string | string[];
-  emergency_contact?: string | Record<string, string>;
+  emergency_contact?: string | Record<string, string> | null;
   status?: string;
   notes?: string;
   color?: string;
