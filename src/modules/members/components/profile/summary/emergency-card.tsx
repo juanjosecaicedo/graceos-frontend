@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { MemberAttributes } from "../../../types/members";
-import { getReachableContact, telHref } from "../../../utils/memberProfile";
+import { parseEmergencyContact, telHref } from "../../../utils/memberProfile";
 import { ProfileSection } from "../profile-section";
 import { EmergencyForm } from "./emergency-form";
 
@@ -18,7 +18,7 @@ export interface FormCardProps {
 
 export function EmergencyCard({ memberId, attrs, isOpen, onOpenChange }: FormCardProps) {
   const { t } = useTranslation();
-  const contact = getReachableContact(attrs);
+  const contact = parseEmergencyContact(attrs.emergency_contact);
   const isReachable = Boolean(contact.name && contact.phone);
 
   if (isOpen) {

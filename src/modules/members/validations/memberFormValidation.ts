@@ -44,11 +44,17 @@ export const getMemberFormSchema = (t: TFunction, isPublic = false) => {
     });
 
   const additionalInfoSchema = z.object({
-    emergencyContact: z.object({
-      name: z.string().min(1, t("members.validation.emergency_contact_required")),
-      phone: z.string().default(""),
-      relationship: z.string().default(""),
-    }),
+    // Optional as a whole, but a phone without a name does not say whose it is.
+    emergencyContact: z
+      .object({
+        name: z.string().trim().default(""),
+        phone: z.string().trim().default(""),
+        relationship: z.string().trim().default(""),
+      })
+      .refine(({ name, phone, relationship }) => name || (!phone && !relationship), {
+        path: ["name"],
+        message: t("members.validation.emergency_contact_name"),
+      }),
     status: z.enum(["active", "inactive", "transferred"]).default("active"),
     notes: z.string().default(""),
   });

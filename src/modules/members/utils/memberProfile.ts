@@ -5,8 +5,8 @@ import { getEmergencyContact, toTagList } from "./memberDetailHelpers";
 /** Placeholders such as "-" were saved as values; they mean there is nothing. */
 const meaningful = (value?: string | null) => (value && /[\p{L}\p{N}]/u.test(value) ? value.trim() : "");
 
-export function getReachableContact(attrs: MemberAttributes) {
-  const contact = getEmergencyContact(attrs.emergency_contact);
+export function parseEmergencyContact(raw: MemberAttributes["emergency_contact"]) {
+  const contact = getEmergencyContact(raw);
   return {
     name: meaningful(contact?.name),
     phone: meaningful(contact?.phone),
@@ -18,7 +18,7 @@ export type PendingItem = "emergency" | "family" | "skills";
 
 /** `hasFamily` is undefined while it loads: nothing is reported missing until then. */
 export function getPendingItems(attrs: MemberAttributes, hasFamily?: boolean): PendingItem[] {
-  const contact = getReachableContact(attrs);
+  const contact = parseEmergencyContact(attrs.emergency_contact);
   const items: PendingItem[] = [];
   if (!contact.name || !contact.phone) items.push("emergency");
   if (hasFamily === false) items.push("family");

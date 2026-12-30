@@ -181,7 +181,7 @@
       "availability_placeholder": "Ex: Sundays, Wednesday nights, Saturdays..."
     },
     "additional": {
-      "emergency_contact": "Emergency Contact",
+      "emergency_contact": "Emergency Contact (optional)",
       "emergency_placeholder": "Name - Phone - Relationship",
       "emergency_name": "Name",
       "emergency_name_placeholder": "E.g. María Rodríguez",
@@ -200,7 +200,7 @@
     "first_name_min": "First name must be at least 2 characters",
     "last_name_min": "Last name must be at least 2 characters",
     "invalid_email": "Invalid email",
-    "emergency_contact_required": "Emergency contact is required",
+    "emergency_contact_name": "Enter the contact's name or leave their details empty",
     "membership_date_required": "Membership date is required",
     "baptism_date_required": "Baptism date is required when baptized",
     "church_required": "You must select a church"

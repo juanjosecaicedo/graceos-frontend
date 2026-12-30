@@ -167,7 +167,7 @@ La ficha (`/members/[id]`) reúne lo que el equipo pastoral necesita de una pers
 | **Nivel Espiritual** | Nuevo Creyente, En Crecimiento, Maduro, Líder | No | Por defecto se asigna **Nuevo Creyente**. |
 | **Habilidades y Talentos** | Lista de etiquetas | No | Habilidades o dones del miembro. |
 | **Disponibilidad** | Lista de textos | No | Se escribe separada por comas (por ejemplo: *Domingos, Sábados*). |
-| **Contacto de Emergencia** | Nombre, Teléfono y Parentesco | Condicional | En el formulario de miembro, el campo **Nombre** del contacto de emergencia es obligatorio. |
+| **Contacto de Emergencia** | Nombre, Teléfono y Parentesco | No | Es opcional. Si escribes el teléfono o el parentesco, también debes indicar el **Nombre**. |
 | **Estado del Miembro** | Activo, Inactivo, Transferido | No | Por defecto **Activo**. En el registro público depende de si la iglesia tiene activada la aprobación automática (**Activo** o **Inactivo**). |
 | **Notas Adicionales** | Texto largo | No | Observaciones sobre la persona (en nuevo creyente admite hasta 1000 caracteres). |
 | **Color** | Selector de color (9 colores disponibles) | No | Por defecto azul o el color configurado para la iglesia. |
@@ -222,7 +222,6 @@ Todos los días a las **09:00** (según la zona horaria configurada), el sistema
   Ten en cuenta las siguientes particularidades actuales al usar este módulo:
 
   - **Acceso de Pastores a Seguimiento Espiritual**: por defecto, el rol Pastor puede ver, crear y editar miembros, pero **no** tiene habilitado el permiso para ver el **Seguimiento Espiritual**. Si un pastor ve un mensaje de acceso denegado al entrar a esa pantalla, un administrador debe asignarle ese permiso manualmente.
-  - **Contacto de emergencia en el formulario de miembro**: al crear o editar un miembro desde el panel, el campo **Nombre** del contacto de emergencia es obligatorio para poder guardar.
   - **Unión Libre en el registro público**: en el formulario público de registro de miembros no selecciones **Unión Libre**, ya que el sistema aún no permite guardarlo desde esa pantalla y mostrará un error al enviar.
   - **Registro rápido de nuevo creyente**: solo muestra los géneros **Masculino** y **Femenino** (no incluye **Otro**), y si escribes más de 100 caracteres en el nombre o apellido el sistema no permitirá guardar el registro.
   - **Registros antiguos de nivel espiritual**: los niveles de importaciones antiguas que ya no existen se cuentan como **Sin asignar** hasta que elijas uno de los disponibles.
@@ -234,7 +233,7 @@ Todos los días a las **09:00** (según la zona horaria configurada), el sistema
 
 | Situación o mensaje en pantalla | Causa más frecuente | Cómo resolverlo |
 | --- | --- | --- |
-| **No permite guardar el miembro** | El correo electrónico ya está registrado en otro miembro, se marcó **¿Está bautizado?** sin ingresar la **Fecha de Bautismo**, o falta el nombre del contacto de emergencia. | Verifica que el correo no esté duplicado en el directorio, completa la fecha de bautismo si corresponde y llena el nombre del contacto de emergencia. |
+| **No permite guardar el miembro** | El correo electrónico ya está registrado en otro miembro, se marcó **¿Está bautizado?** sin ingresar la **Fecha de Bautismo**, o el contacto de emergencia tiene teléfono o parentesco sin nombre. | Verifica que el correo no esté duplicado en el directorio, completa la fecha de bautismo si corresponde y escribe el nombre del contacto de emergencia o deja vacíos sus datos. |
 | **Error al enviar el registro público** | La iglesia no tiene habilitado el registro público, exige bautismo, exige una edad mínima mayor, o se eligió **Unión Libre**. | Revisa la configuración de la iglesia, verifica los requisitos de edad o bautismo y selecciona otro estado civil distinto a **Unión Libre**. |
 | **Error al guardar el seguimiento de visitante** | El responsable seleccionado no pertenece a la misma iglesia que el visitante. | Selecciona un responsable que pertenezca a la misma iglesia del visitante. |
 | **Mensaje de acceso denegado** | Falta el permiso requerido (por ejemplo, el permiso de seguimiento espiritual en pastores) o intentas consultar una iglesia que no tienes asignada. | Solicita al administrador revisar tus permisos y las iglesias asignadas a tu usuario. |

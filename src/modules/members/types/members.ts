@@ -84,7 +84,7 @@ export interface CreateData {
   spiritual_level?: string | null;
   skills?: string | string[];
   availability?: string | string[];
-  emergency_contact?: string | Record<string, string>;
+  emergency_contact?: string | Record<string, string> | null;
   status?: string;
   notes?: string;
   color?: string;

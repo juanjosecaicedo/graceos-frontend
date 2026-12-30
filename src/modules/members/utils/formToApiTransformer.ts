@@ -34,7 +34,7 @@ export function transformMemberFormToApiFormat(formData: MemberFormValues): Crea
     is_pastor: formData.ministerial.isPastor,
     skills: skillsToApiArray(formData.ministerial.skills),
     availability: toStringArray(formData.ministerial.availability),
-    emergency_contact: formData.additional.emergencyContact,
+    emergency_contact: formData.additional.emergencyContact.name ? formData.additional.emergencyContact : null,
     status: formData.additional.status,
     notes: emptyToUndefined(formData.additional.notes),
   }

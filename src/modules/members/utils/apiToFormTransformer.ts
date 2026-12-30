@@ -1,5 +1,6 @@
 import { toLevelFilter } from "@/modules/spiritual-tracking/utils/levels"
 import type { MemberFormValues } from "../validations/memberFormValidation"
+import { parseEmergencyContact } from "./memberProfile"
 
 export interface MemberApiFormatInput {
   first_name?: string | null
@@ -44,17 +45,6 @@ const toTagArray = (value: string | string[] | null | undefined): string[] => {
   return value.split(",").map((s) => s.trim()).filter(Boolean)
 }
 
-const parseContact = (raw: string | Record<string, string> | null | undefined) => {
-  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
-    return {
-      name: raw.name ?? "",
-      phone: raw.phone ?? "",
-      relationship: raw.relationship ?? "",
-    }
-  }
-  return { name: "", phone: "", relationship: "" }
-}
-
 export function transformApiFormatToMemberForm(apiData: MemberApiFormatInput): Partial<MemberFormValues> {
   const arrStr = (v: string | string[] | null | undefined) =>
     !v ? "" : Array.isArray(v) ? v.join(",") : v
@@ -85,7 +75,7 @@ export function transformApiFormatToMemberForm(apiData: MemberApiFormatInput): P
       availability: arrStr(apiData.availability),
     },
     additional: {
-      emergencyContact: parseContact(apiData.emergency_contact || apiData.emergencyContact),
+      emergencyContact: parseEmergencyContact(apiData.emergency_contact || apiData.emergencyContact || null),
       status: (apiData.status || "active") as MemberFormValues["additional"]["status"],
       notes: apiData.notes || "",
     },
