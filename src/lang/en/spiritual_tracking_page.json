@@ -1,58 +1,92 @@
 {
   "title": "Spiritual Tracking",
-  "description": "Spiritual score and growth of members by church",
-  "select_church_label": "Church:",
-  "select_church_placeholder": "Select a church...",
-  "no_churches_available": "No churches available",
-  "updating": "Updating...",
-  "member_single": "member",
-  "member_plural": "members",
-  "empty_church_title": "Select a church",
-  "empty_church_description": "Choose a church in the selector to explore member spiritual score and maturity.",
-  "stats": {
-    "total_members": "Total Members",
-    "registered": "registered",
-    "active": "Active",
-    "baptized": "Baptized",
-    "avg_score": "Average Score",
-    "pts": "pts"
+  "description": "Member participation and the level assigned by the pastoral team",
+  "panel_title": "Member follow-up",
+  "search_placeholder": "Search member...",
+  "empty": "No one matches these filters",
+  "notice": {
+    "label": "Data quality",
+    "title": "{missing} of {total} members have no attendance on record",
+    "description": "for services or events. A low participation may only mean missing data.",
+    "action": "Record attendance"
   },
-  "filters": {
-    "search_placeholder": "Search by name...",
-    "status": "Status",
-    "all_statuses": "All statuses",
-    "active": "Active",
-    "inactive": "Inactive"
+  "distribution": {
+    "title": "Level assigned by the pastoral team",
+    "totals": "Members: {total}. Baptized: {baptized}."
   },
   "levels": {
-    "title": "Levels:",
-    "leader": "Leader",
-    "mature": "Mature",
+    "new_believer": "New believer",
     "growing": "Growing",
-    "new_believer": "New Believer"
+    "mature": "Mature",
+    "leader": "Leader",
+    "unassigned": "Unassigned"
   },
-  "breakdown": {
-    "seniority": "Seniority",
-    "baptized": "Baptism",
-    "team": "Teams",
-    "event_attendance": "Events",
-    "service_attendance": "Services",
-    "pastor": "Pastor",
-    "church_responsible": "Responsible",
-    "daily_challenge": "Daily challenge",
-    "daily_challenge_accuracy": "Daily challenge ({accuracy}% correct)"
+  "queues": {
+    "label": "Member groups",
+    "all": "All",
+    "without_participation": "No participation on record",
+    "not_baptized": "Not baptized",
+    "unassigned": "No level assigned"
   },
-  "member_card": {
-    "pastor": "Pastor",
+  "sort": {
+    "label": "Sort by",
+    "lowest": "Lowest participation",
+    "highest": "Highest participation",
+    "name": "Name"
+  },
+  "status": {
+    "label": "Status",
+    "all": "All statuses",
     "active": "Active",
     "inactive": "Inactive",
-    "score_label": "Spiritual score",
-    "baptized_badge": "Baptized"
+    "transferred": "Transferred"
   },
-  "empty_results_title": "No results",
-  "empty_results_description": "No members matching the applied filters were found.",
-  "list": {
-    "showing": "Showing {filtered} of {total} members",
-    "sorted_by": "Sorted by spiritual score"
+  "columns": {
+    "member": "Member",
+    "level": "Level",
+    "participates_in": "Takes part in",
+    "participation": "Participation"
+  },
+  "member": {
+    "since": "Since {year}",
+    "member_since": "Member since {year}",
+    "baptized": "baptized",
+    "not_baptized": "not baptized"
+  },
+  "level_field": {
+    "label": "Assigned level",
+    "hint": "The pastoral team decides it. Points never change it.",
+    "previous": "It was “{level}”, which is no longer available. Pick one from the list.",
+    "success": "Level updated",
+    "error": "The level could not be updated"
+  },
+  "participation": {
+    "title": "Participation",
+    "of": "of {max}",
+    "points": "{points} of {max}",
+    "no_records": "No records",
+    "meter": "Participation: {points} of {max} points"
+  },
+  "background": {
+    "title": "Background"
+  },
+  "breakdown": {
+    "service_attendance": "Services",
+    "event_attendance": "Events",
+    "team": "Teams",
+    "daily_challenge": "Challenges",
+    "daily_challenge_accuracy": "Challenges ({accuracy}% correct)",
+    "seniority": "Seniority",
+    "baptized": "Baptism",
+    "pastor": "Pastor",
+    "church_responsible": "Church leader"
+  },
+  "actions": {
+    "schedule_visit": "Schedule visit",
+    "view_member": "View full profile"
+  },
+  "error": {
+    "title": "Spiritual tracking could not be loaded",
+    "retry": "Try again"
   }
 }

@@ -108,7 +108,7 @@ Cuando un visitante completa su proceso de integración, puedes convertirlo en m
 ### 5. Consultar cumpleaños y seguimiento espiritual
 
 - **Cumpleaños**: en el panel principal, la tarjeta de cumpleaños muestra los miembros activos que cumplen años hoy (con animación de confeti) y en los próximos 10 días. Además, en la aplicación móvil (sección **Comunidad**), los miembros pueden consultar los próximos cumpleaños de su iglesia (`GET /api/v1/public/member/birthdays`), donde solo se exponen datos básicos (`first_name`, `last_name`, `birth_date` en formato `MM-DD` y `color`) y se excluyen automáticamente quienes hayan desactivado la opción **Mostrar mi cumpleaños en la comunidad (`show_birthday_in_community = false`)**.
-- **Seguimiento espiritual y Perfil Espiritual Móvil**: en la pantalla administrativa de **Seguimiento Espiritual**, selecciona primero una iglesia obligatoria para cargar los miembros ordenados de mayor a menor puntuación (de 0 a 100 puntos). A su vez, en la aplicación móvil cada miembro puede consultar su propio **Perfil Espiritual** (`GET /api/v1/public/member/spiritual-profile`) con su puntaje, desglose e hitos (decisión de fe, bautismo, liderazgo y equipos).
+- **Seguimiento espiritual y Perfil Espiritual Móvil**: en la pantalla administrativa de **Seguimiento Espiritual**, con una sede elegida en el menú lateral, verás a los miembros empezando por quienes menos participan. Puedes filtrar por **Sin participación registrada**, **Sin bautismo**, **Sin nivel asignado** o por nivel. Al abrir un miembro verás su participación por criterio, podrás asignarle el nivel (con permiso para editar miembros) y programarle una visita. A su vez, en la aplicación móvil cada miembro puede consultar su propio **Perfil Espiritual** (`GET /api/v1/public/member/spiritual-profile`) con su puntaje, desglose e hitos (decisión de fe, bautismo, liderazgo y equipos).
 
 ### 6. Registro público de miembros
 
@@ -179,19 +179,24 @@ Tanto desde el detalle administrativo de un miembro (`/members/[id]`) como desde
 
 ## Reglas de negocio y datos importantes
 
-### Cálculo del nivel espiritual
+### Nivel espiritual y puntuación
 
-El sistema calcula automáticamente una puntuación sobre **100 puntos** únicamente para miembros formales (no visitantes) sumando siete criterios:
+El **nivel espiritual** lo asigna el equipo pastoral y la puntuación nunca lo cambia. Los niveles son **Nuevo creyente**, **En crecimiento**, **Maduro** y **Líder**; quien no tenga ninguno aparece como **Sin asignar**.
 
-- **Asistencia a eventos**: hasta **30 puntos** según la proporción de asistencias respecto al total de eventos de la iglesia (con tope en el 100 %).
-- **Asistencia a servicios o cultos**: hasta **20 puntos** según las asistencias respecto al total de servicios por las semanas transcurridas desde la fecha de membresía (mínimo 1 semana).
-- **Antigüedad**: hasta **15 puntos** de forma progresiva hasta alcanzar 5 años desde la fecha de membresía.
-- **Equipo o ministerio**: **5 puntos** por pertenecer a un equipo, o **10 puntos** si es líder del equipo.
-- **Pastor**: **10 puntos** si tiene marcada la casilla **¿Es pastor?**.
-- **Responsable de iglesia**: **10 puntos** si figura como responsable principal de la iglesia.
-- **Bautismo**: **5 puntos** si tiene marcada la casilla **¿Está bautizado?**.
+La **puntuación** suma hasta **100 puntos** y se calcula solo para miembros formales (no visitantes). Hasta 65 puntos son de **participación**, que es lo que muestra la pantalla de **Seguimiento Espiritual**:
 
-Según el puntaje obtenido, la pantalla clasifica visualmente al miembro en: **Líder** (75 o más), **Maduro** (50 a 74), **En crecimiento** (25 a 49) y **Nuevo creyente** (menos de 25).
+- **Eventos**: hasta **25 puntos** según la proporción de asistencias respecto al total de eventos de la iglesia.
+- **Cultos**: hasta **15 puntos** según las asistencias respecto a los cultos de las semanas transcurridas desde la fecha de membresía (se descuentan los cancelados).
+- **Equipos**: **5 puntos** por pertenecer a un equipo, o **10 puntos** si es líder.
+- **Retos diarios**: hasta **15 puntos** según el porcentaje de aciertos de los últimos 90 días, con un mínimo de 10 respuestas.
+
+El resto es **trayectoria** y no mide la actividad actual:
+
+- **Antigüedad**: hasta **10 puntos**, que se completan a los 5 años de membresía.
+- **Bautismo**: **5 puntos**.
+- **Pastor** y **responsable de iglesia**: **10 puntos** cada uno.
+
+Si al menos la mitad de los miembros no tiene asistencia registrada, la pantalla lo avisa: en ese caso, una participación baja puede ser solo falta de datos.
 
 ### Tareas automáticas diarias
 
@@ -211,8 +216,7 @@ Todos los días a las **09:00** (según la zona horaria configurada), el sistema
   - **Contacto de emergencia en el formulario de miembro**: al crear o editar un miembro desde el panel, el campo **Nombre** del contacto de emergencia es obligatorio para poder guardar.
   - **Unión Libre en el registro público**: en el formulario público de registro de miembros no selecciones **Unión Libre**, ya que el sistema aún no permite guardarlo desde esa pantalla y mostrará un error al enviar.
   - **Registro rápido de nuevo creyente**: solo muestra los géneros **Masculino** y **Femenino** (no incluye **Otro**), y si escribes más de 100 caracteres en el nombre o apellido el sistema no permitirá guardar el registro.
-  - **Límite de 100 miembros en Seguimiento Espiritual**: la pantalla de Seguimiento Espiritual muestra como máximo 100 miembros por iglesia y busca únicamente entre esos registros cargados; si una iglesia supera los 100 miembros, los restantes no aparecerán en esa vista.
-  - **Registros antiguos de nivel espiritual**: si existen datos migrados o antiguos con niveles anteriores, los formularios actuales solo permiten trabajar con **Nuevo Creyente**, **En Crecimiento**, **Maduro** y **Líder**.
+  - **Registros antiguos de nivel espiritual**: los niveles de importaciones antiguas que ya no existen se cuentan como **Sin asignar** hasta que elijas uno de los disponibles.
 </Callout>
 
 ---
@@ -233,9 +237,9 @@ Todos los días a las **09:00** (según la zona horaria configurada), el sistema
 
 - [Panel Principal](/es/docs/dashboard): muestra la tarjeta diaria de cumpleaños y los próximos cumpleaños de los siguientes 10 días.
 - [Iglesias y Distritos](/es/docs/iglesias-distritos): define las sedes a las que se asocian miembros, visitantes y responsables de iglesia.
-- [Equipos, Tareas y Voluntariado](/es/docs/equipos-voluntariado): pertenecer o liderar un equipo suma puntos al nivel espiritual del miembro.
-- [Asistencia y Servicios](/es/docs/asistencia-servicios): la asistencia a cultos aporta hasta 20 puntos en el cálculo espiritual.
-- [Eventos y Colecciones](/es/docs/eventos): la asistencia a eventos aporta hasta 30 puntos en el cálculo espiritual.
+- [Equipos, Tareas y Voluntariado](/es/docs/equipos-voluntariado): pertenecer o liderar un equipo suma puntos a la participación del miembro.
+- [Asistencia y Servicios](/es/docs/asistencia-servicios): la asistencia a cultos aporta hasta 15 puntos en el cálculo espiritual.
+- [Eventos y Colecciones](/es/docs/eventos): la asistencia a eventos aporta hasta 25 puntos en el cálculo espiritual.
 - [Comunicaciones y Noticias](/es/docs/comunicaciones): gestiona las plantillas de correo utilizadas en las felicitaciones automáticas de cumpleaños.
 - [Configuración](/es/docs/configuracion): controla los parámetros del registro público de miembros (aprobación automática, bautismo obligatorio y edad mínima).
 - [Usuarios y Roles](/es/docs/usuarios-roles): permite asignar permisos como el acceso a Seguimiento Espiritual a pastores u otros roles.

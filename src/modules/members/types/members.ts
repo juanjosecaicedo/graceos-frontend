@@ -79,7 +79,7 @@ export interface CreateData {
   baptized?: boolean;
   baptism_date?: string;
   is_pastor?: boolean;
-  spiritual_level?: string;
+  spiritual_level?: string | null;
   skills?: string | string[];
   availability?: string | string[];
   emergency_contact?: string | Record<string, string>;

@@ -15,13 +15,13 @@ import { PastoralVisitFormValues, createPastoralVisitSchema } from "../validatio
 const TYPES = ["home_visit", "hospital", "phone_call", "counseling"] as const;
 const REASONS = ["absence_alert", "new_member", "illness", "bereavement", "requested", "other"] as const;
 
-export function PastoralVisitForm({ isPending, onCancel, onSubmit }: {
-  isPending: boolean; onCancel: () => void; onSubmit: (d: CreatePastoralVisitData) => Promise<void>;
+export function PastoralVisitForm({ isPending, defaultMemberId = 0, onCancel, onSubmit }: {
+  isPending: boolean; defaultMemberId?: number; onCancel: () => void; onSubmit: (d: CreatePastoralVisitData) => Promise<void>;
 }) {
   const { t } = useTranslation();
   const form = useForm<PastoralVisitFormValues>({
     resolver: zodResolver(createPastoralVisitSchema(t)),
-    defaultValues: { member_id: 0, visit_type: "home_visit", reason: "requested", scheduled_at: "", notes: "" },
+    defaultValues: { member_id: defaultMemberId, visit_type: "home_visit", reason: "requested", scheduled_at: "", notes: "" },
   });
 
   return (

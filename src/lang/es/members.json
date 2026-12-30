@@ -99,7 +99,8 @@
     "new_believer": "Nuevo Creyente",
     "growing": "Creciendo",
     "mature": "Maduro",
-    "leader": "Líder"
+    "leader": "Líder",
+    "unassigned": "Sin asignar"
   },
   "document_type": {
     "cedula": "Cédula",

@@ -30,7 +30,7 @@ export function transformMemberFormToApiFormat(formData: MemberFormValues): Crea
     membership_date: formData.ministerial.membershipDate || new Date().toISOString().split("T")[0],
     baptized: formData.ministerial.baptized,
     baptism_date: emptyToUndefined(formData.ministerial.baptismDate),
-    spiritual_level: formData.ministerial.spiritualLevel,
+    spiritual_level: formData.ministerial.spiritualLevel === "unassigned" ? null : formData.ministerial.spiritualLevel,
     is_pastor: formData.ministerial.isPastor,
     skills: skillsToApiArray(formData.ministerial.skills),
     availability: toStringArray(formData.ministerial.availability),

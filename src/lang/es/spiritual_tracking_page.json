@@ -1,58 +1,92 @@
 {
   "title": "Seguimiento Espiritual",
-  "description": "Puntuación y crecimiento espiritual de los miembros por iglesia",
-  "select_church_label": "Iglesia:",
-  "select_church_placeholder": "Selecciona una iglesia...",
-  "no_churches_available": "No hay iglesias disponibles",
-  "updating": "Actualizando...",
-  "member_single": "miembro",
-  "member_plural": "miembros",
-  "empty_church_title": "Selecciona una iglesia",
-  "empty_church_description": "Elige una iglesia en el selector para explorar la puntuación y madurez espiritual de sus miembros.",
-  "stats": {
-    "total_members": "Total Miembros",
-    "registered": "registrados",
-    "active": "Activos",
-    "baptized": "Bautizados",
-    "avg_score": "Puntuación Promedio",
-    "pts": "pts"
+  "description": "Participación de los miembros y nivel que les asigna el equipo pastoral",
+  "panel_title": "Ficha de seguimiento",
+  "search_placeholder": "Buscar miembro...",
+  "empty": "Nadie coincide con estos filtros",
+  "notice": {
+    "label": "Calidad de los datos",
+    "title": "{missing} de {total} miembros no tienen asistencia registrada",
+    "description": "a cultos ni eventos. Una participación baja puede ser solo falta de datos.",
+    "action": "Registrar asistencia"
   },
-  "filters": {
-    "search_placeholder": "Buscar por nombre...",
-    "status": "Estado",
-    "all_statuses": "Todos los estados",
-    "active": "Activos",
-    "inactive": "Inactivos"
+  "distribution": {
+    "title": "Nivel asignado por el equipo pastoral",
+    "totals": "Miembros: {total}. Bautizados: {baptized}."
   },
   "levels": {
-    "title": "Niveles:",
-    "leader": "Líder",
+    "new_believer": "Nuevo creyente",
+    "growing": "En crecimiento",
     "mature": "Maduro",
-    "growing": "En Crecimiento",
-    "new_believer": "Nuevo Creyente"
+    "leader": "Líder",
+    "unassigned": "Sin asignar"
+  },
+  "queues": {
+    "label": "Grupos de miembros",
+    "all": "Todos",
+    "without_participation": "Sin participación registrada",
+    "not_baptized": "Sin bautismo",
+    "unassigned": "Sin nivel asignado"
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "lowest": "Menor participación",
+    "highest": "Mayor participación",
+    "name": "Nombre"
+  },
+  "status": {
+    "label": "Estado",
+    "all": "Todos los estados",
+    "active": "Activos",
+    "inactive": "Inactivos",
+    "transferred": "Transferidos"
+  },
+  "columns": {
+    "member": "Miembro",
+    "level": "Nivel",
+    "participates_in": "Participa en",
+    "participation": "Participación"
+  },
+  "member": {
+    "since": "Desde {year}",
+    "member_since": "Miembro desde {year}",
+    "baptized": "con bautismo",
+    "not_baptized": "sin bautismo"
+  },
+  "level_field": {
+    "label": "Nivel asignado",
+    "hint": "Lo decide el equipo pastoral. Los puntos no lo cambian.",
+    "previous": "Tenía «{level}», que ya no es un nivel disponible. Elige uno de la lista.",
+    "success": "Nivel actualizado",
+    "error": "No se pudo actualizar el nivel"
+  },
+  "participation": {
+    "title": "Participación",
+    "of": "de {max}",
+    "points": "{points} de {max}",
+    "no_records": "Sin registros",
+    "meter": "Participación: {points} de {max} puntos"
+  },
+  "background": {
+    "title": "Trayectoria"
   },
   "breakdown": {
+    "service_attendance": "Cultos",
+    "event_attendance": "Eventos",
+    "team": "Equipos",
+    "daily_challenge": "Retos",
+    "daily_challenge_accuracy": "Retos ({accuracy} % de aciertos)",
     "seniority": "Antigüedad",
     "baptized": "Bautismo",
-    "team": "Equipos",
-    "event_attendance": "Eventos",
-    "service_attendance": "Cultos",
     "pastor": "Pastor",
-    "church_responsible": "Responsable",
-    "daily_challenge": "Reto diario",
-    "daily_challenge_accuracy": "Reto diario ({accuracy} % de aciertos)"
+    "church_responsible": "Responsable de iglesia"
   },
-  "member_card": {
-    "pastor": "Pastor",
-    "active": "Activo",
-    "inactive": "Inactivo",
-    "score_label": "Puntuación espiritual",
-    "baptized_badge": "Bautizado"
+  "actions": {
+    "schedule_visit": "Programar visita",
+    "view_member": "Ver ficha completa"
   },
-  "empty_results_title": "Sin resultados",
-  "empty_results_description": "No se encontraron miembros coincidentes con los filtros aplicados.",
-  "list": {
-    "showing": "Mostrando {filtered} de {total} miembros",
-    "sorted_by": "Ordenados por puntuación espiritual"
+  "error": {
+    "title": "No se pudo cargar el seguimiento espiritual",
+    "retry": "Reintentar"
   }
 }

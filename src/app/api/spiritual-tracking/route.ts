@@ -4,18 +4,7 @@ import axios from "axios"
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url)
-    const params: Record<string, string> = {}
-
-    const church_id = searchParams.get("church_id")
-    const page = searchParams.get("page")
-    const per_page = searchParams.get("per_page")
-    const search = searchParams.get("search")
-
-    if (church_id) params.church_id = church_id
-    if (page) params.page = page
-    if (per_page) params.per_page = per_page
-    if (search) params.search = search
+    const params = Object.fromEntries(new URL(request.url).searchParams)
 
     const { data } = await api.get("/members/spiritual-tracking", { params })
     return NextResponse.json(data)

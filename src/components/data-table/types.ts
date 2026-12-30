@@ -53,6 +53,8 @@ export interface DataTableProps<TData extends RowData = RowData, TValue = unknow
   deleteConfirmButtonText?: string
   deleteCancelButtonText?: string
   onRowClick?: (item: TData) => void
+  /** Resalta la fila abierta en un panel de detalle */
+  isRowActive?: (item: TData) => boolean
   /** Valor controlado del input de búsqueda (ej. sincronizado con URL) */
   searchValue?: string
   onSearchChange?: (value: string) => void

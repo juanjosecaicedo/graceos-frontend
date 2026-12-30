@@ -28,7 +28,7 @@ export const getMemberFormSchema = (t: TFunction, isPublic = false) => {
       membershipDate: z.string().min(1, t("members.validation.membership_date_required")).default(""),
       baptized: z.boolean().default(false),
       baptismDate: z.string().default(""),
-      spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader"]).default("new_believer"),
+      spiritualLevel: z.enum(["new_believer", "growing", "mature", "leader", "unassigned"]).default("new_believer"),
       isPastor: z.boolean().default(false),
       skills: z.array(z.string()).default([]),
       availability: z.string().default(""),
