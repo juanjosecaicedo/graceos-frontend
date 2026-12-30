@@ -48,7 +48,7 @@ class Members extends CrudApi<{ data: MemberResource }, MembersCollection, Filte
 
   async createVisitor(data: VisitorCreateData) {
     const payload = { ...data, is_visitor: true, spiritual_level: "new_believer" };
-    return this.request<{ data: MemberResource }>(`/members`, { method: "POST", body: JSON.stringify(payload) });
+    return this.request<{ data: { data: MemberResource } }>(`/members`, { method: "POST", body: JSON.stringify(payload) });
   }
 
   async convertToMember(memberId: string | number) {

@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import { useTranslation } from '@/context/i18n-context'
-import { LayoutPage } from "../layoutPage"
-import AttendancesContent from "@/modules/attendances/components/attendances-content"
+import { useTranslation } from "@/context/i18n-context";
+import { PERMISSIONS } from "@/lib/permissions";
+import { AttendanceContent } from "@/modules/attendances/components/attendance-content";
+import { LayoutPage } from "../layoutPage";
 
 export default function AttendancePage() {
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
   return (
     <LayoutPage
-      title={t('attendance.page.title')}
-      description={t('attendance.page.description')}
-      permission_view="view_attendance"
-      breadcrumbs={[{ label: t('attendance.page.breadcrumb'), href: '/attendance' }]}
+      permission_view={PERMISSIONS.ATTENDANCE.VIEW}
+      breadcrumbs={[{ label: t("attendance.page.breadcrumb"), href: "/attendance" }]}
+      hideHeader
     >
-      <AttendancesContent />
+      <AttendanceContent />
     </LayoutPage>
-  )
+  );
 }

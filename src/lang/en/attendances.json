@@ -1,69 +1,127 @@
 {
-  "table": {
-    "member": "Member",
-    "reference": "Service / Event",
-    "service": "Service",
-    "event": "Event",
-    "church": "Church",
-    "registered": "Registered",
-    "search_placeholder": "Search by member...",
-    "empty": "No attendance records found."
+  "tabs": {
+    "gatherings": "Gatherings",
+    "people": "People"
   },
-  "validation": {
-    "member_required": "Member is required",
-    "service_or_event_required": "Must select a service or event",
-    "members_min": "At least one member must be selected",
-    "qr_token_required": "QR token is required"
+  "retry": "Try again",
+  "gatherings": {
+    "show": "Show",
+    "all": "All gatherings",
+    "events": "Events",
+    "this_week": "This week",
+    "missing": "Attendance not taken",
+    "today": "Today, {time}",
+    "upcoming": "Upcoming, {time}",
+    "cancelled": "Cancelled",
+    "cancelled_reason": "Cancelled: {reason}",
+    "off_schedule": "Saved on a day without this gathering.",
+    "of_members": "of {total} members",
+    "visitors_one": "1 visitor",
+    "visitors_many": "{count} visitors",
+    "total_one": "1 attendee",
+    "total_many": "{count} attendees",
+    "take": "Take",
+    "take_label": "Take attendance of {name}, {date}",
+    "see": "See list",
+    "see_label": "See the list of {name}, {date}",
+    "more": "See earlier weeks",
+    "empty": "There are no gatherings yet. They appear here when you create a service or an event.",
+    "empty_recent": "There are no gatherings in these weeks.",
+    "error": "The gatherings could not be loaded."
   },
-  "messages": {
-    "create_error": "Error registering attendance",
-    "create_success": "Attendance recorded successfully",
-    "bulk_create_error": "Error registering attendances",
-    "bulk_create_success": "{count} attendance(s) recorded successfully",
-    "update_error": "Error updating attendance",
-    "update_success": "Attendance updated successfully",
-    "delete_error": "Error deleting attendance",
-    "delete_success": "Attendance deleted successfully",
-    "scan_qr_success": "QR check-in recorded successfully",
-    "scan_qr_error": "Error recording QR check-in"
+  "trend": {
+    "description": "Attendees in the last 8 weeks",
+    "not_taken": "not taken",
+    "legend": "A dash means attendance was not taken that day."
   },
-  "qr_checkin": {
-    "button": "QR Check-in",
-    "title": "Quick QR Check-in",
-    "description": "Select the service or event and scan or paste the member's digital card QR token.",
-    "type_service": "Service",
-    "type_event": "Event",
-    "service_label": "Service",
-    "service_placeholder": "Select service...",
-    "event_label": "Event",
-    "event_placeholder": "Select event...",
-    "date_label": "Date (optional)",
-    "token_label": "QR Token",
-    "token_placeholder": "Scan or paste QR token...",
-    "submit": "Record Check-in"
+  "people": {
+    "search": "Search people",
+    "filter": "Filter people",
+    "filters": {
+      "stopped": "Stopped coming",
+      "never": "No records",
+      "all": "Everyone"
+    },
+    "stopped_description": "They used to come often and have not come in 3 weeks or more.",
+    "stopped_empty": "Nobody for now.",
+    "last": "Last time: {date}",
+    "never": "Never recorded",
+    "weeks_legend": "Each square is one of the last 8 weeks. It is filled if they came at least once.",
+    "weeks_label": "Came {count} of the last {total} weeks",
+    "weeks_short": "{count} of {total}",
+    "schedule": "Schedule visit",
+    "schedule_label": "Schedule a visit to {name}",
+    "visit_on": "Visit on {date}",
+    "see_one": "See this person",
+    "see_many": "See all {count} people",
+    "more": "See more people",
+    "no_match": "Nobody matches the search.",
+    "empty": {
+      "stopped": "Nobody has stopped coming. Only weeks with attendance taken count.",
+      "never": "Every active member has some attendance.",
+      "all": "There are no active members yet."
+    },
+    "error": "The people could not be loaded."
   },
-  "form": {
-    "trigger_button": "Record Attendance",
-    "title_create": "Record Attendance",
-    "title_edit": "Edit Attendance",
-    "description_create": "Select the service or event and the attending members.",
-    "description_edit": "Update the attendance details.",
-    "type_placeholder": "Select type",
-    "type_service": "Service",
-    "type_event": "Event",
-    "service_placeholder": "Select service",
-    "event_placeholder": "Select event",
-    "member_label": "Member",
-    "member_placeholder": "Select member",
-    "members_label": "Members",
-    "search_placeholder": "Search by name...",
-    "selected_count": "{count} selected",
-    "select_all": "Select all filtered",
-    "selecting_all": "Selecting...",
-    "empty_members": "No members found.",
-    "cancel": "Cancel",
-    "submit_create": "Register",
-    "submit_create_count": "Register {count}",
-    "submit_edit": "Update"
+  "take": {
+    "open": "Take attendance",
+    "breadcrumb": "Take attendance",
+    "back": "Back to Attendance",
+    "none_title": "There is no recent gathering",
+    "none": "Create a service or an event to take its attendance.",
+    "search": "Search by name",
+    "filter": "Filter list",
+    "views": {
+      "all": "Everyone",
+      "present": "Present",
+      "unmarked": "Not marked"
+    },
+    "visitor": "Visitor",
+    "no_match": "There is nobody with that name in this view.",
+    "empty": "There is nobody in this view.",
+    "present_one": "1 present",
+    "present_many": "{count} present",
+    "saved": "No changes to save",
+    "unsaved_one": "1 unsaved change",
+    "unsaved_many": "{count} unsaved changes",
+    "save": "Save",
+    "save_error": "Attendance could not be saved",
+    "error": "The list could not be loaded.",
+    "not_found": "This gathering does not exist or belongs to another church.",
+    "notices": {
+      "off_schedule": "This gathering is not held on this weekday. If it is a mistake, unmark the people and save the list on the right date.",
+      "upcoming": "This gathering has not happened yet. You can take attendance on that day.",
+      "cancelled": "This gathering was cancelled, so attendance cannot be taken."
+    }
+  },
+  "change": {
+    "open": "Change gathering",
+    "title": "Change gathering",
+    "description": "Choose the gathering whose attendance you want to take or see."
+  },
+  "visitor": {
+    "open": "Register visitor",
+    "title": "Register visitor",
+    "description": "They will be marked as present. You can complete their details later.",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "phone": "Phone (optional)",
+    "submit": "Register"
+  },
+  "scan": {
+    "open": "Scan card",
+    "title": "Scan card",
+    "description": "Point the camera at the code on the digital card. Each person is saved when it is read.",
+    "video": "Camera image",
+    "waiting": "Waiting for a card…",
+    "saving": "Saving…",
+    "present": "{name}: present",
+    "registered": "Attendance recorded",
+    "error": "Attendance could not be recorded.",
+    "camera_denied": "The browser is not allowed to use the camera. Allow it in the site settings and try again.",
+    "camera_unavailable": "No camera was found. You can type the code.",
+    "code": "Card code",
+    "code_required": "Type the card code",
+    "submit": "Record"
   }
 }
