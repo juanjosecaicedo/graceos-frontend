@@ -33,11 +33,10 @@ const UserAvatar = React.forwardRef<
         ? color
         : defaultColorItem?.bg ?? "#B5D4F4";
 
-    const textColor = matchedColor
-      ? matchedColor.value
-      : color
-        ? "#FFFFFF"
-        : defaultColorItem?.value ?? "#3B82F6";
+    // The palette color on its own tint is under 3:1; darkened it passes 4.5:1.
+    const textColor = !matchedColor && color
+      ? "#FFFFFF"
+      : `color-mix(in srgb, ${(matchedColor ?? defaultColorItem)?.value ?? "#3B82F6"} 45%, black)`;
 
     return (
       <Avatar ref={ref} className={cn("h-8 w-8", className)} {...props}>

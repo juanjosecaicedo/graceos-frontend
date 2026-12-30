@@ -114,13 +114,22 @@ Cuando un visitante completa su proceso de integración, puedes convertirlo en m
 
 Las personas externas pueden registrarse sin iniciar sesión desde el enlace público `/register/member`. El formulario reutiliza los mismos pasos de creación de miembro, pero oculta el selector de estado y la casilla de pastor, y exige seleccionar la iglesia.
 
-### 7. Pestaña Familia / Hogar, Preferencias de Canales y Carnet Digital
+### 7. Ficha del miembro, familia y carnet digital
 
-Tanto desde el detalle administrativo de un miembro (`/members/[id]`) como desde la sección **Mi Perfil** de la aplicación móvil se gestionan el núcleo familiar, las preferencias de comunicación y el carnet digital:
+La ficha (`/members/[id]`) reúne lo que el equipo pastoral necesita de una persona. En el encabezado están su nombre, estado, edad y antigüedad, con botones para escribirle por **WhatsApp**, **Llamar**, **Editar** y **Programar visita**. Si falta el contacto de emergencia, la familia o las habilidades, un aviso lo indica y lleva a completarlo.
 
 <Steps>
-  <Step title="Consultar Familia y Preferencias en el Panel Administrativo (/members/[id])">
-    Abre la ficha de cualquier miembro y selecciona la pestaña **Familia y Preferencias** (`GET /api/v1/members/{member}/family`). Allí visualizarás el estado de sus canales de notificación (**Push**, **WhatsApp**, **Email**), si autoriza mostrar su cumpleaños en la comunidad, su idioma preferido (`es` o `en`) y la tarjeta de **Núcleo Familiar / Hogar** con los integrantes vinculados y su parentesco (*Jefe de hogar*, *Cónyuge*, *Hijo/a*, *Padre/Madre*, *Hermano/a* u *Otro*).
+  <Step title="Resumen">
+    Muestra el **camino de fe** (decisión, membresía y bautismo) y el **nivel espiritual**, que puedes cambiar ahí mismo con permiso para editar miembros. También verás su **participación** de los últimos 90 días, el **cuidado pastoral** (próximo y último encuentro, y visitas por atender), sus datos de contacto, a quién llamar en una emergencia y su familia.
+  </Step>
+  <Step title="Actividad">
+    Lista por fecha sus asistencias, visitas completadas, citas e hitos. Cada persona del equipo ve solo los registros de los módulos para los que tiene permiso.
+  </Step>
+  <Step title="Datos personales y Preferencias">
+    **Datos personales** agrupa identidad, vida en la iglesia, servicio y notas. **Preferencias** muestra los avisos que recibe el miembro, que él mismo cambia desde la app.
+  </Step>
+  <Step title="Vincular una familia">
+    En **Familia**, elige **Vincular familia**, busca a un familiar de la misma iglesia e indica el parentesco. El miembro se une a la familia de esa persona; si aún no tiene una, se crea con ella como cabeza de hogar.
   </Step>
   <Step title="Autogestión de Contacto, Preferencias y Familia en la App Móvil">
     En la pantalla **Mi Perfil** de la aplicación móvil (`GET / PATCH /api/v1/public/member/profile`), el miembro dispone de tres pestañas:
@@ -128,8 +137,8 @@ Tanto desde el detalle administrativo de un miembro (`/members/[id]`) como desde
     - **Preferencias (`PUT /profile/preferences`)**: interruptores para activar o pausar notificaciones Push (`notify_push`), WhatsApp (`notify_whatsapp`), Correo (`notify_email`), visibilidad de cumpleaños (`show_birthday_in_community`) e idioma (`preferred_language`).
     - **Familia (`POST / DELETE /family/members`)**: permite vincular familiares buscando su número de documento dentro de la **misma iglesia** e indicando el parentesco, o desvincular integrantes.
   </Step>
-  <Step title="Regenerar Carnet Digital con QR desde la barra lateral">
-    En la barra lateral del detalle del miembro (`/members/[id]`), los usuarios con permiso `edit_members` cuentan con el botón **Regenerar Carnet** (`POST /api/v1/members/{member}/card/regenerate`), que emite un nuevo código de carnet y rota la clave secreta HMAC-SHA256 del código QR del miembro.
+  <Step title="Generar un carnet nuevo">
+    En el menú **Más acciones** (⋯) de la ficha, con permiso para editar miembros, elige **Generar carnet nuevo**. Pide confirmación porque el código QR anterior deja de funcionar y el carnet impreso debe imprimirse otra vez.
   </Step>
 </Steps>
 

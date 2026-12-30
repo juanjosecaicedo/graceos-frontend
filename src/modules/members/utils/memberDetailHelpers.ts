@@ -1,37 +1,5 @@
 import type { TFunction } from "@/context/i18n-context";
 
-export type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
-
-export const getStatusVariant = (status: string): BadgeVariant => {
-  if (status === "active" || status === "activo") return "default";
-  if (status === "inactive" || status === "inactivo") return "secondary";
-  return "outline";
-};
-
-export const getStatusLabel = (status: string, t: TFunction) =>
-  ({
-    activo: t("members.filters.active"),
-    inactivo: t("members.filters.inactive"),
-    transferido: t("members.filters.transferred"),
-    active: t("members.filters.active"),
-    inactive: t("members.filters.inactive"),
-    transferred: t("members.filters.transferred"),
-  })[status] || status;
-
-export const getLevelVariant = (level: string): BadgeVariant => {
-  if (level === "leader") return "default";
-  if (level === "mature") return "secondary";
-  return "outline";
-};
-
-export const getLevelLabel = (level: string, t: TFunction) =>
-  ({
-    new_believer: t("members.filters.new_believer"),
-    growing: t("members.filters.growing"),
-    mature: t("members.filters.mature"),
-    leader: t("members.filters.leader"),
-  })[level] || level;
-
 export const getDocumentTypeLabel = (type: string, t: TFunction) =>
   ({
     national_id: t("members.document_type.cedula"),

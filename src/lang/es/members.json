@@ -424,5 +424,198 @@
       "photo_type": "La foto debe ser JPG, PNG o WebP.",
       "photo_size": "La foto no puede pesar más de 5 MB."
     }
+  },
+  "profile": {
+    "tabs": {
+      "summary": "Resumen",
+      "activity": "Actividad",
+      "details": "Datos personales",
+      "preferences": "Preferencias"
+    },
+    "not_recorded": "Sin registrar",
+    "summary_error": "No se pudieron cargar la participación ni el cuidado pastoral.",
+    "status": {
+      "male": {
+        "active": "Activo",
+        "inactive": "Inactivo",
+        "transferred": "Transferido"
+      },
+      "female": {
+        "active": "Activa",
+        "inactive": "Inactiva",
+        "transferred": "Transferida"
+      }
+    },
+    "marital": {
+      "male": {
+        "single": "Soltero",
+        "married": "Casado",
+        "divorced": "Divorciado",
+        "widowed": "Viudo",
+        "free_union": "Unión libre"
+      },
+      "female": {
+        "single": "Soltera",
+        "married": "Casada",
+        "divorced": "Divorciada",
+        "widowed": "Viuda",
+        "free_union": "Unión libre"
+      }
+    },
+    "header": {
+      "age": "{age} años",
+      "member_for_years": "Miembro desde hace {years} años",
+      "member_for_one_year": "Miembro desde hace 1 año",
+      "member_since": "Miembro desde el {date}"
+    },
+    "actions": {
+      "call": "Llamar",
+      "edit": "Editar",
+      "schedule_visit": "Programar visita",
+      "more": "Más acciones"
+    },
+    "card": {
+      "action": "Generar carnet nuevo…",
+      "title": "¿Generar un carnet nuevo para {name}?",
+      "description": "El código QR actual dejará de funcionar. Si tiene el carnet impreso, tendrá que imprimirlo otra vez.",
+      "keep": "Conservar el actual",
+      "confirm": "Generar carnet nuevo"
+    },
+    "delete": {
+      "action": "Eliminar miembro…",
+      "title": "¿Eliminar a {name}?",
+      "description": "Se borrarán su ficha y su historial. Esta acción no se puede deshacer.",
+      "confirm": "Eliminar miembro"
+    },
+    "pending": {
+      "label": "Datos pendientes",
+      "one": "Falta 1 dato en esta ficha",
+      "many": "Faltan {count} datos en esta ficha",
+      "emergency": "Contacto de emergencia",
+      "family": "Familia",
+      "skills": "Habilidades"
+    },
+    "journey": {
+      "title": "Camino de fe",
+      "decision": "Decisión de fe",
+      "membership": "Membresía",
+      "baptism": "Bautismo",
+      "no_date": "Sin fecha",
+      "level": "Nivel espiritual",
+      "level_hint": "Lo asigna el equipo pastoral"
+    },
+    "participation": {
+      "title": "Participación",
+      "period": "Últimos {days} días",
+      "of": "{attended} de {held}",
+      "services": "Cultos",
+      "events": "Eventos",
+      "empty": "No hay asistencias registradas. Puede que {name} sí asista y falte anotarlo.",
+      "last": "Sin asistencias en este periodo. La última fue el {date}.",
+      "register": "Registrar asistencia",
+      "teams": "Equipos",
+      "no_teams": "ninguno",
+      "team_leader": "{team} (líder)"
+    },
+    "care": {
+      "title": "Cuidado pastoral",
+      "empty": "Sin visitas ni citas registradas. Cuando programes la primera, aparecerá aquí.",
+      "next": "Próximo encuentro",
+      "last": "Último encuentro",
+      "appointment": "Cita",
+      "with": "{kind} con {name}",
+      "pending_one": "Hay 1 visita por atender.",
+      "pending_many": "Hay {count} visitas por atender.",
+      "see_visits": "Ver visitas"
+    },
+    "contact": {
+      "title": "Contacto",
+      "copy_phone": "Copiar teléfono",
+      "copy_email": "Copiar correo",
+      "copy_address": "Copiar dirección",
+      "copied": "Copiado"
+    },
+    "emergency": {
+      "title": "En caso de emergencia",
+      "empty": "Nadie a quien llamar todavía.",
+      "no_phone": "{name} no tiene teléfono registrado.",
+      "add": "Agregar contacto",
+      "complete": "Agregar teléfono",
+      "edit": "Editar contacto de emergencia",
+      "call": "Llamar a {name}",
+      "save": "Guardar contacto",
+      "success": "Contacto de emergencia guardado",
+      "name_required": "Escribe el nombre de la persona.",
+      "phone_required": "Escribe un teléfono de al menos 7 dígitos."
+    },
+    "family": {
+      "title": "Familia",
+      "empty": "Sin familia vinculada.",
+      "link": "Vincular familia",
+      "relative": "Familiar",
+      "relative_placeholder": "Buscar en la iglesia...",
+      "relative_hint": "Se unirá a la familia de esta persona. Si aún no tiene una, se crea con ella como cabeza de hogar.",
+      "relationship": "¿Qué es {name} en esa familia?",
+      "relationship_placeholder": "Elegir parentesco",
+      "relative_required": "Elige a un familiar.",
+      "relationship_required": "Elige el parentesco.",
+      "success": "Familia vinculada",
+      "error": "No se pudo vincular la familia"
+    },
+    "activity": {
+      "filter": "Filtrar actividad",
+      "categories": {
+        "all": "Todo",
+        "attendance": "Asistencia",
+        "care": "Cuidado pastoral",
+        "milestone": "Hitos"
+      },
+      "types": {
+        "service_attendance": "Asistió a un culto",
+        "event_attendance": "Asistió a un evento",
+        "visit_home_visit": "Visita domiciliaria",
+        "visit_hospital": "Visita en el hospital",
+        "visit_phone_call": "Llamada pastoral",
+        "visit_counseling": "Consejería",
+        "appointment_completed": "Cita cumplida",
+        "appointment_absent": "No llegó a la cita",
+        "baptism": "Bautismo",
+        "membership": "Inicio de la membresía",
+        "faith_decision": "Decisión de fe",
+        "team_joined": "Se unió a un equipo"
+      },
+      "with": "con {name}",
+      "empty": "Aún no hay actividad. Aquí verás asistencias, visitas, citas e hitos, en orden de fecha.",
+      "error": "No se pudo cargar la actividad.",
+      "retry": "Reintentar",
+      "more": "Ver más"
+    },
+    "details": {
+      "identity": "Identidad",
+      "church_life": "Vida en la iglesia",
+      "service": "Servicio",
+      "occupation": "Ocupación",
+      "city": "Ciudad",
+      "birth_date_age": "{date} ({age} años)",
+      "edit_group": "Editar {group}",
+      "record": "Ficha creada el {created}. Última edición: {updated}."
+    },
+    "preferences": {
+      "title": "Avisos y privacidad",
+      "hint": "{name} los cambia desde la app. Aquí solo se consultan.",
+      "whatsapp": "WhatsApp",
+      "push": "Avisos de la app",
+      "email": "Correo",
+      "birthday": "Cumpleaños en comunidad",
+      "language": "Idioma",
+      "receives": "Recibe avisos",
+      "does_not_receive": "No recibe avisos",
+      "visible": "Visible",
+      "hidden": "Oculto",
+      "languages": {
+        "es": "Español",
+        "en": "Inglés"
+      }
+    }
   }
 }

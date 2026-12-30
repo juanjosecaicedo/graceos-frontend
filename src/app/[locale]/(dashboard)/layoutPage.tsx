@@ -22,6 +22,7 @@ export function LayoutPage({
   description = "",
   backUrl = undefined,
   breadcrumbs = [],
+  hideHeader = false,
 }: {
   children: React.ReactNode;
   toolbar?: React.ReactNode;
@@ -35,6 +36,8 @@ export function LayoutPage({
     label: string;
     href?: string;
   }[];
+  /** For pages whose content brings its own heading. */
+  hideHeader?: boolean;
 }) {
   const { setBreadcrumbs } = useBreadcrumbs();
 
@@ -50,7 +53,7 @@ export function LayoutPage({
       allowSystem={allowSystem}
     >
       <div className="min-w-0 space-y-6">
-        <div className="flex justify-between items-center">
+        {!hideHeader && <div className="flex justify-between items-center">
           <div className="flex items-center gap-2">
             {backUrl && <ButtonBack backUrl={backUrl} />}
             <div>
@@ -59,7 +62,7 @@ export function LayoutPage({
             </div>
           </div>
           {toolbar}
-        </div>
+        </div>}
         {children}
       </div>
     </PermissionGuard>
@@ -77,6 +80,7 @@ function ButtonBack({ backUrl }: { backUrl: string }) {
           size="icon"
           onClick={() => router.push(backUrl)}
           className="mr-2"
+          aria-label={t("common.go_back")}
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
