@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { __ } from "@/lib/i18n";
+import SpiritualTrackingLoading from "./loading";
 import PageContent from "./page-content";
 
 type PageProps = {
@@ -17,5 +19,9 @@ export async function generateMetadata({
 }
 
 export default function Page() {
-  return <PageContent />;
+  return (
+    <Suspense fallback={<SpiritualTrackingLoading />}>
+      <PageContent />
+    </Suspense>
+  );
 }

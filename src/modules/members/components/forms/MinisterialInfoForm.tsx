@@ -44,6 +44,7 @@ export default function MinisterialInfoForm({ isPublic = false }: { isPublic?: b
                   <SelectItem value="growing">{t("members.ministerial_level.growing")}</SelectItem>
                   <SelectItem value="mature">{t("members.ministerial_level.mature")}</SelectItem>
                   <SelectItem value="leader">{t("members.ministerial_level.leader")}</SelectItem>
+                  {!isPublic && <SelectItem value="unassigned">{t("members.ministerial_level.unassigned")}</SelectItem>}
                 </SelectContent>
               </Select>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

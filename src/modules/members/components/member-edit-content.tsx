@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation"
 import MemberFormSections from "@/modules/members/components/MemberFormSections"
 import { transformMemberFormToApiFormat, transformApiFormatToMemberForm } from "@/modules/members/utils/formTransformers"
+import { toLevelFilter } from "@/modules/spiritual-tracking/utils/levels"
 import type { MemberFormValues } from "@/modules/members/validations/memberFormValidation"
 import { useMembersMutations } from "@/modules/members/hooks/useMembersMutations"
 import { useMember } from "@/modules/members/hooks/useMembersQueries"
@@ -31,6 +32,8 @@ export const MemberEditContent = ({ memberId }: MemberEditContentProps) => {
 
   const handleSubmit = async (formData: MemberFormValues) => {
     const apiData = transformMemberFormToApiFormat(formData)
+    // Un nivel de una importación antigua se ve como "Sin asignar": no se borra al editar otra cosa.
+    if (!apiData.spiritual_level && toLevelFilter(attrs?.spiritual_level) === "unassigned") delete apiData.spiritual_level
     await update.mutateAsync({ id: memberId, ...apiData })
     router.push("/members")
   }

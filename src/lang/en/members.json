@@ -99,7 +99,8 @@
     "new_believer": "New Believer",
     "growing": "Growing",
     "mature": "Mature",
-    "leader": "Leader"
+    "leader": "Leader",
+    "unassigned": "Unassigned"
   },
   "document_type": {
     "cedula": "ID Card",

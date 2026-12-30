@@ -1,3 +1,4 @@
+import { toLevelFilter } from "@/modules/spiritual-tracking/utils/levels"
 import type { MemberFormValues } from "../validations/memberFormValidation"
 
 export interface MemberApiFormatInput {
@@ -77,7 +78,8 @@ export function transformApiFormatToMemberForm(apiData: MemberApiFormatInput): P
       membershipDate: apiData.membership_date || apiData.membershipDate || "",
       baptized: apiData.baptized || false,
       baptismDate: apiData.baptism_date || apiData.baptismDate || "",
-      spiritualLevel: (apiData.spiritual_level || apiData.spiritualLevel || "new_believer") as MemberFormValues["ministerial"]["spiritualLevel"],
+      // Sin nivel sigue sin nivel: lo asigna el equipo pastoral, no el formulario.
+      spiritualLevel: toLevelFilter(apiData.spiritual_level || apiData.spiritualLevel),
       isPastor: apiData.is_pastor || apiData.isPastor || false,
       skills: toTagArray(apiData.skills),
       availability: arrStr(apiData.availability),

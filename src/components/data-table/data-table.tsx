@@ -105,6 +105,7 @@ export function DataTable<TData extends RowData = RowData>({
   deleteConfirmButtonText = "Eliminar",
   deleteCancelButtonText = "Cancelar",
   onRowClick,
+  isRowActive,
   searchValue: externalSearchValue,
   onSearchChange,
   churchValue,
@@ -885,6 +886,7 @@ export function DataTable<TData extends RowData = RowData>({
                       className={cn(
                         "border-b border-border/60 transition-colors duration-150 hover:bg-muted/50 data-[state=selected]:bg-primary/5",
                         onRowClick && "cursor-pointer",
+                        isRowActive?.(row.original as TData) && "bg-primary/10 hover:bg-primary/15",
                       )}
                       onClick={() => onRowClick?.(row.original as TData)}
                     >

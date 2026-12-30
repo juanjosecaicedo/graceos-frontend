@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "cn";
 import { Sparkles } from "lucide-react";
+import type { ComponentProps } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,8 +20,10 @@ import { NewBelieverForm } from "@/modules/members/components/new-believer-form"
 
 export function NewBelieverDialog({
   defaultChurchId,
+  triggerVariant = "outline",
 }: {
   defaultChurchId?: number;
+  triggerVariant?: ComponentProps<typeof Button>["variant"];
 }) {
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
@@ -28,8 +32,8 @@ export function NewBelieverDialog({
     <PermissionGuard permissions={[PERMISSIONS.MEMBERS.CREATE]}>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="outline" className="gap-2">
-            <Sparkles className="h-4 w-4 text-amber-500" />
+          <Button variant={triggerVariant} className="gap-2">
+            <Sparkles className={cn("h-4 w-4", triggerVariant === "outline" && "text-amber-500")} />
             <span>{t("members.actions.new_believer")}</span>
           </Button>
         </DialogTrigger>

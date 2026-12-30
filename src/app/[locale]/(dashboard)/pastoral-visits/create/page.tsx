@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useTranslation } from "@/context/i18n-context";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -9,9 +10,18 @@ import { PastoralVisitForm } from "@/modules/pastoral-visits/components/pastoral
 import { usePastoralVisitsMutations } from "@/modules/pastoral-visits/hooks/usePastoralVisits";
 
 export default function CreatePastoralVisitPage() {
+  return (
+    <Suspense>
+      <CreatePastoralVisit />
+    </Suspense>
+  );
+}
+
+function CreatePastoralVisit() {
   const router = useRouter();
   const { locale, t } = useTranslation();
   const { create } = usePastoralVisitsMutations();
+  const memberId = Number(useSearchParams().get("member_id")) || undefined;
 
   return (
     <LayoutPage
@@ -29,6 +39,7 @@ export default function CreatePastoralVisitPage() {
         <CardContent>
           <PastoralVisitForm
             isPending={create.isPending}
+            defaultMemberId={memberId}
             onCancel={() => router.push(`/${locale}/pastoral-visits`)}
             onSubmit={async (data) => { await create.mutateAsync(data); router.push(`/${locale}/pastoral-visits`); }}
           />
