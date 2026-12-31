@@ -1,12 +1,5 @@
 import { CrudApi } from "@/lib/api/CrudApi";
-import {
-  CreateSermonData,
-  SermonFilters,
-  SermonResource,
-  SermonSeriesCollection,
-  SermonsCollection,
-  UpdateSermonData,
-} from "../types";
+import type { CreateSermonData, SermonFilters, SermonResource, SermonsCollection, UpdateSermonData } from "../types";
 
 class SermonsApi extends CrudApi<
   { data: SermonResource },
@@ -17,10 +10,6 @@ class SermonsApi extends CrudApi<
 > {
   constructor() {
     super("/api", "/sermons");
-  }
-
-  async getSeries(): Promise<SermonSeriesCollection> {
-    return this.request("/sermon-series?per_page=100", { method: "GET" });
   }
 }
 

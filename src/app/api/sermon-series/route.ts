@@ -10,3 +10,12 @@ export async function GET(request: NextRequest) {
     return handleProxyError(error);
   }
 }
+
+export async function POST(request: NextRequest) {
+  try {
+    const { data } = await api.post("/sermon-series", await request.json());
+    return NextResponse.json(data, { status: 201 });
+  } catch (error) {
+    return handleProxyError(error);
+  }
+}
