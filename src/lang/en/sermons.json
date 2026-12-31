@@ -1,68 +1,149 @@
 {
-  "title": "Sermon Library",
-  "description": "Manage sermons, series and resources for members.",
+  "title": "Sermons",
+  "tabs": {
+    "sermons": "Sermons",
+    "series": "Series"
+  },
+  "empty": {
+    "title": "No sermons yet",
+    "description": "Add the first one. Once you publish it, members can watch it, listen to it and open the study guide in the app.",
+    "action": "Add the first sermon"
+  },
   "list": {
-    "breadcrumb": "Sermons",
     "new_button": "New sermon",
-    "empty": "No sermons found.",
-    "delete_title": "Delete sermon?",
-    "delete_description": "This action cannot be undone."
+    "edit": "Edit",
+    "view": "View",
+    "error": "The sermons could not be loaded.",
+    "no_match": "No sermons match these filters.",
+    "clear_filters": "Clear filters",
+    "total_one": "1 sermon",
+    "total_many": "{count} sermons",
+    "views_one": "1 view",
+    "views_many": "{count} views"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "position": "Page {page} of {total}"
   },
   "filters": {
+    "search_label": "Search sermons",
+    "search_placeholder": "Title, speaker or passage",
+    "series_label": "Filter by series",
+    "all_series": "All series",
+    "status_label": "Filter by status",
     "all": "All",
-    "status_label": "Status",
-    "search_placeholder": "Search by title or speaker..."
+    "published": "Published",
+    "draft": "Drafts"
   },
   "status": {
     "published": "Published",
     "draft": "Draft"
   },
+  "resources": {
+    "video": "Video",
+    "audio": "Audio",
+    "study_guide": "Guide",
+    "none": "None"
+  },
   "columns": {
     "title": "Sermon",
-    "speaker": "Speaker",
     "series": "Series",
     "date": "Date",
+    "resources": "Resources",
     "views": "Views",
-    "status": "Status"
-  },
-  "create": {
-    "title": "New Sermon",
-    "description": "Register a new sermon.",
-    "breadcrumb": "New",
-    "card_title": "Sermon details"
-  },
-  "detail": {
-    "title": "Sermon Detail",
-    "not_found": "Sermon not found."
+    "status": "Status",
+    "actions": "Actions"
   },
   "form": {
+    "create_heading": "New sermon",
+    "edit_heading": "Edit sermon",
+    "view_heading": "Sermon",
+    "not_found": "Sermon not found.",
+    "load_error": "The sermon could not be loaded.",
+    "optional": "(optional)",
+    "church_label": "Church",
+    "church_placeholder": "Choose a church",
+    "church_help": "Only members of this church will see it in the app.",
     "title_label": "Title",
-    "speaker_name_label": "Speaker",
-    "scripture_reference_label": "Scripture reference",
-    "video_url_label": "Video URL",
-    "audio_url_label": "Audio URL",
-    "study_guide_url_label": "Study guide URL",
-    "preached_at_label": "Date",
-    "duration_label": "Duration (min)",
+    "speaker_label": "Speaker",
+    "date_label": "Date",
+    "scripture_label": "Bible passage",
+    "scripture_placeholder": "James 2:14-26",
     "series_label": "Series",
-    "series_placeholder": "No series",
-    "description_label": "Description",
-    "is_published_label": "Published to members",
-    "submit_create": "Create sermon",
-    "submit_update": "Save changes"
+    "no_series": "No series",
+    "new_series": "Create a new series",
+    "new_series_name": "New series name",
+    "description_label": "Summary",
+    "resources_title": "Resources",
+    "resources_help": "Paste the links you have. You can add them later.",
+    "video_label": "Video",
+    "video_placeholder": "youtube.com/watch?v=…",
+    "audio_label": "Audio",
+    "study_guide_label": "Study guide",
+    "duration_label": "Length in minutes",
+    "draft_help": "Drafts are only visible in this panel.",
+    "save_draft": "Save draft",
+    "publish": "Publish",
+    "unpublish": "Move to drafts",
+    "save_changes": "Save changes",
+    "errors_one": "1 field needs fixing.",
+    "errors_many": "{count} fields need fixing."
+  },
+  "delete": {
+    "action": "Delete sermon",
+    "title": "Delete this sermon?",
+    "description": "It will also be removed from the app. This cannot be undone."
   },
   "validation": {
-    "title_min": "Title must be at least 2 characters.",
-    "speaker_min": "Speaker is required.",
-    "date_required": "Date is required.",
-    "url_invalid": "Enter a valid URL."
+    "church_required": "Choose the church it belongs to.",
+    "title_required": "Enter the sermon title.",
+    "speaker_required": "Enter who preached.",
+    "date_required": "Choose the date.",
+    "series_required": "Enter the series name.",
+    "url_invalid": "This link does not look valid. Copy it from the browser bar.",
+    "url_max": "The link cannot exceed 500 characters.",
+    "duration_invalid": "Enter the minutes as a number, for example 45.",
+    "max_200": "It cannot exceed 200 characters.",
+    "max_150": "It cannot exceed 150 characters."
   },
   "messages": {
-    "create_success": "Sermon created.",
-    "create_error": "Failed to create sermon.",
-    "update_success": "Sermon updated.",
-    "update_error": "Failed to update sermon.",
+    "published": "“{title}” is published.",
+    "draft_saved": "“{title}” was saved as a draft.",
+    "save_error": "The sermon could not be saved.",
     "delete_success": "Sermon deleted.",
-    "delete_error": "Failed to delete sermon."
+    "delete_error": "The sermon could not be deleted."
+  },
+  "series": {
+    "new_button": "New series",
+    "create_heading": "New series",
+    "edit_heading": "Edit series",
+    "name_label": "Name",
+    "view_sermons": "View sermons",
+    "church_help": "Only members of this church will see it in the app.",
+    "error": "The series could not be loaded.",
+    "not_found": "Series not found.",
+    "picker": {
+      "search": "Search series",
+      "no_match": "No series match."
+    },
+    "empty": {
+      "title": "No series yet",
+      "description": "Group sermons on the same topic into a series so members can follow them.",
+      "action": "Create the first series"
+    },
+    "delete": {
+      "action": "Delete series",
+      "title": "Delete this series?",
+      "description": "Its sermons are kept without a series. This cannot be undone."
+    },
+    "messages": {
+      "published": "The series “{title}” is published.",
+      "draft_saved": "The series “{title}” was saved as a draft.",
+      "save_error": "The series could not be saved.",
+      "delete_success": "Series deleted.",
+      "delete_error": "The series could not be deleted."
+    }
   }
 }

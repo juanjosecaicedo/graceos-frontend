@@ -1,68 +1,149 @@
 {
-  "title": "Biblioteca de Prédicas",
-  "description": "Administra prédicas, series y recursos para los miembros.",
+  "title": "Prédicas",
+  "tabs": {
+    "sermons": "Prédicas",
+    "series": "Series"
+  },
+  "empty": {
+    "title": "Aún no hay prédicas",
+    "description": "Registra la primera. Cuando la publiques, los miembros podrán verla, escucharla y abrir la guía de estudio en la app.",
+    "action": "Registrar la primera prédica"
+  },
   "list": {
-    "breadcrumb": "Prédicas",
     "new_button": "Nueva prédica",
-    "empty": "No se encontraron prédicas.",
-    "delete_title": "¿Eliminar prédica?",
-    "delete_description": "Esta acción no se puede deshacer."
+    "edit": "Editar",
+    "view": "Ver",
+    "error": "No se pudieron cargar las prédicas.",
+    "no_match": "Ninguna prédica coincide con estos filtros.",
+    "clear_filters": "Quitar filtros",
+    "total_one": "1 prédica",
+    "total_many": "{count} prédicas",
+    "views_one": "1 vista",
+    "views_many": "{count} vistas"
+  },
+  "pagination": {
+    "label": "Páginas",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "position": "Página {page} de {total}"
   },
   "filters": {
-    "all": "Todos",
-    "status_label": "Estado",
-    "search_placeholder": "Buscar por título u orador..."
+    "search_label": "Buscar prédica",
+    "search_placeholder": "Título, predicador o pasaje",
+    "series_label": "Filtrar por serie",
+    "all_series": "Todas las series",
+    "status_label": "Filtrar por estado",
+    "all": "Todas",
+    "published": "Publicadas",
+    "draft": "Borradores"
   },
   "status": {
     "published": "Publicada",
     "draft": "Borrador"
   },
+  "resources": {
+    "video": "Video",
+    "audio": "Audio",
+    "study_guide": "Guía",
+    "none": "Ninguno"
+  },
   "columns": {
     "title": "Prédica",
-    "speaker": "Orador",
     "series": "Serie",
     "date": "Fecha",
+    "resources": "Recursos",
     "views": "Vistas",
-    "status": "Estado"
-  },
-  "create": {
-    "title": "Nueva Prédica",
-    "description": "Registra una nueva prédica.",
-    "breadcrumb": "Nueva",
-    "card_title": "Datos de la prédica"
-  },
-  "detail": {
-    "title": "Detalle de Prédica",
-    "not_found": "No se encontró la prédica."
+    "status": "Estado",
+    "actions": "Acciones"
   },
   "form": {
+    "create_heading": "Nueva prédica",
+    "edit_heading": "Editar prédica",
+    "view_heading": "Prédica",
+    "not_found": "No se encontró la prédica.",
+    "load_error": "No se pudo cargar la prédica.",
+    "optional": "(opcional)",
+    "church_label": "Iglesia",
+    "church_placeholder": "Elige una iglesia",
+    "church_help": "Solo los miembros de esta iglesia la verán en la app.",
     "title_label": "Título",
-    "speaker_name_label": "Orador",
-    "scripture_reference_label": "Pasaje bíblico",
-    "video_url_label": "URL de video",
-    "audio_url_label": "URL de audio",
-    "study_guide_url_label": "URL de guía de estudio",
-    "preached_at_label": "Fecha",
-    "duration_label": "Duración (min)",
+    "speaker_label": "Predicador",
+    "date_label": "Fecha",
+    "scripture_label": "Pasaje bíblico",
+    "scripture_placeholder": "Santiago 2:14-26",
     "series_label": "Serie",
-    "series_placeholder": "Sin serie",
-    "description_label": "Descripción",
-    "is_published_label": "Publicada para miembros",
-    "submit_create": "Crear prédica",
-    "submit_update": "Guardar cambios"
+    "no_series": "Sin serie",
+    "new_series": "Crear una serie nueva",
+    "new_series_name": "Nombre de la serie nueva",
+    "description_label": "Resumen",
+    "resources_title": "Recursos",
+    "resources_help": "Pega los enlaces que tengas. Puedes agregarlos después.",
+    "video_label": "Video",
+    "video_placeholder": "youtube.com/watch?v=…",
+    "audio_label": "Audio",
+    "study_guide_label": "Guía de estudio",
+    "duration_label": "Duración en minutos",
+    "draft_help": "El borrador solo se ve en este panel.",
+    "save_draft": "Guardar borrador",
+    "publish": "Publicar",
+    "unpublish": "Pasar a borrador",
+    "save_changes": "Guardar cambios",
+    "errors_one": "Falta corregir 1 campo.",
+    "errors_many": "Falta corregir {count} campos."
+  },
+  "delete": {
+    "action": "Eliminar prédica",
+    "title": "¿Eliminar esta prédica?",
+    "description": "Se borrará también de la app y no se puede deshacer."
   },
   "validation": {
-    "title_min": "El título debe tener al menos 2 caracteres.",
-    "speaker_min": "El orador es requerido.",
-    "date_required": "La fecha es requerida.",
-    "url_invalid": "Ingresa una URL válida."
+    "church_required": "Elige la iglesia a la que pertenece.",
+    "title_required": "Escribe el título de la prédica.",
+    "speaker_required": "Escribe quién predicó.",
+    "date_required": "Elige la fecha.",
+    "series_required": "Escribe el nombre de la serie.",
+    "url_invalid": "Este enlace no parece válido. Cópialo de la barra del navegador.",
+    "url_max": "El enlace no puede pasar de 500 caracteres.",
+    "duration_invalid": "Escribe los minutos con números, por ejemplo 45.",
+    "max_200": "No puede pasar de 200 caracteres.",
+    "max_150": "No puede pasar de 150 caracteres."
   },
   "messages": {
-    "create_success": "Prédica creada.",
-    "create_error": "Error al crear la prédica.",
-    "update_success": "Prédica actualizada.",
-    "update_error": "Error al actualizar la prédica.",
+    "published": "«{title}» está publicada.",
+    "draft_saved": "«{title}» quedó como borrador.",
+    "save_error": "No se pudo guardar la prédica.",
     "delete_success": "Prédica eliminada.",
-    "delete_error": "Error al eliminar la prédica."
+    "delete_error": "No se pudo eliminar la prédica."
+  },
+  "series": {
+    "new_button": "Nueva serie",
+    "create_heading": "Nueva serie",
+    "edit_heading": "Editar serie",
+    "name_label": "Nombre",
+    "view_sermons": "Ver prédicas",
+    "church_help": "Solo los miembros de esta iglesia la verán en la app.",
+    "error": "No se pudieron cargar las series.",
+    "not_found": "No se encontró la serie.",
+    "picker": {
+      "search": "Buscar serie",
+      "no_match": "Ninguna serie coincide."
+    },
+    "empty": {
+      "title": "Aún no hay series",
+      "description": "Agrupa en una serie las prédicas de un mismo tema para que los miembros las sigan en orden.",
+      "action": "Crear la primera serie"
+    },
+    "delete": {
+      "action": "Eliminar serie",
+      "title": "¿Eliminar esta serie?",
+      "description": "Sus prédicas se conservan y quedan sin serie. No se puede deshacer."
+    },
+    "messages": {
+      "published": "La serie «{title}» está publicada.",
+      "draft_saved": "La serie «{title}» quedó como borrador.",
+      "save_error": "No se pudo guardar la serie.",
+      "delete_success": "Serie eliminada.",
+      "delete_error": "No se pudo eliminar la serie."
+    }
   }
 }
