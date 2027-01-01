@@ -356,5 +356,21 @@
     "delete": "Delete",
     "delete_title": "Delete comment",
     "delete_message": "The comment will be removed and no longer shown in the app. Do you want to continue?"
+  },
+  "upload": {
+    "retry": "Retry from {progress}%",
+    "status": {
+      "uploading": "Uploading video… {progress}%",
+      "waiting_connection": "You are offline. We will continue from {progress}% once you reconnect.",
+      "retrying": "Connection lost. Retrying from {progress}%…",
+      "finishing": "Finishing the upload…"
+    },
+    "errors": {
+      "network": "The connection dropped several times. Tap retry to continue where it stopped, or switch to Wi-Fi.",
+      "stalled": "The connection is too slow. Tap retry to continue where it stopped, or switch to Wi-Fi.",
+      "http": "Storage rejected the video. Try again.",
+      "file_unreadable": "Your phone could not read the video. If it is stored in the cloud, download it first and select it again.",
+      "unknown": "The video could not be uploaded. Try again."
+    }
   }
 }
