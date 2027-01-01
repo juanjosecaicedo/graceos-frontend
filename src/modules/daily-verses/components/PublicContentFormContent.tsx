@@ -1,25 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertCircle, AlertTriangle, CheckCircle2, Upload } from "lucide-react";
+import { AlertCircle, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useTranslation } from "@/context/i18n-context";
 import { dailyVersePublicLinksApi } from "../api-client/public-links";
 import type { PublicContentData, SubmitDailyVerseContentInput } from "../types";
-import { readVideoMetadata, uploadFileToPresignedUrl } from "../utils/s3-upload";
+import type { UploadedVideo } from "../types/video-upload";
 import { validateContentForm } from "../utils/validation";
 import { DailyVerseCardPreview } from "./DailyVerseCardPreview";
 import { DailyVerseStoryPreview } from "./DailyVerseStoryPreview";
 import { ThemeDesignerFields } from "./ThemeDesignerFields";
 import { SummaryFieldCard } from "./content/SummaryFieldCard";
+import { VideoUploadCard } from "./content/VideoUploadCard";
 
 export function PublicContentFormContent({ token }: { token: string }) {
   const { t } = useTranslation();
@@ -27,7 +27,7 @@ export function PublicContentFormContent({ token }: { token: string }) {
   const [meta, setMeta] = useState<PublicContentData | null>(null);
   const [fatalError, setFatalError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
   const [localVideoPreviewUrl, setLocalVideoPreviewUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -101,81 +101,14 @@ export function PublicContentFormContent({ token }: { token: string }) {
     };
   }, [token]);
 
-  const handleVideoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !meta) return;
-
-    const ext = file.name.split(".").pop()?.toLowerCase() || "";
-    const cfg = meta.config;
-
-    if (!cfg.video_allowed_formats.includes(ext)) {
-      setErrors((p) => ({
-        ...p,
-        video_path: t("daily_verse.validation.video_format", {
-          formats: cfg.video_allowed_formats.join(", "),
-        }),
-      }));
-      return;
-    }
-
-    if (file.size > cfg.video_max_size_mb * 1024 * 1024) {
-      setErrors((p) => ({
-        ...p,
-        video_path: t("daily_verse.validation.video_size", {
-          max: cfg.video_max_size_mb,
-        }),
-      }));
-      return;
-    }
-
-    const metadata = await readVideoMetadata(file);
-    if (
-      metadata.durationSeconds !== null &&
-      metadata.durationSeconds > cfg.video_max_duration_seconds
-    ) {
-      setErrors((p) => ({
-        ...p,
-        video_path: t("daily_verse.validation.video_duration", {
-          max: cfg.video_max_duration_seconds,
-        }),
-      }));
-      return;
-    }
-
-    setErrors((p) => {
-      const copy = { ...p };
-      delete copy.video_path;
-      return copy;
+  const handleVideoUploaded = (video: UploadedVideo, file: File) => {
+    setLocalVideoPreviewUrl(URL.createObjectURL(file));
+    setForm((prev) => ({ ...prev, ...video }));
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.video_path;
+      return next;
     });
-
-    try {
-      setUploadProgress(1);
-      const presign = await dailyVersePublicLinksApi.presignContentVideo(token, {
-        extension: ext,
-        mime_type: file.type || "video/mp4",
-        size_bytes: file.size,
-      });
-
-      await uploadFileToPresignedUrl(
-        presign.data.upload_url,
-        file,
-        presign.data.headers,
-        setUploadProgress,
-      );
-
-      setLocalVideoPreviewUrl(URL.createObjectURL(file));
-      setForm((prev) => ({
-        ...prev,
-        video_path: presign.data.path,
-        video_original_name: file.name,
-        video_mime_type: file.type || "video/mp4",
-        video_size_bytes: file.size,
-        video_duration_seconds: metadata.durationSeconds,
-      }));
-    } catch (err) {
-      setUploadProgress(null);
-      setErrors((p) => ({ ...p, video_path: (err as Error).message }));
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -357,34 +290,14 @@ export function PublicContentFormContent({ token }: { token: string }) {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">{t("daily_verse.content.video_section")}</CardTitle>
-                <CardDescription>
-                  {t("daily_verse.content.video_limits", {
-                    duration: meta.config.video_max_duration_seconds,
-                    size: meta.config.video_max_size_mb,
-                    formats: meta.config.video_allowed_formats.join(", "),
-                  })}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <label className="flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-6 cursor-pointer hover:border-primary/50 transition-colors">
-                  <Upload className="size-6 text-muted-foreground mb-2" />
-                  <span className="text-sm font-medium">
-                    {form.video_original_name || t("daily_verse.content.select_video")}
-                  </span>
-                  <input
-                    type="file"
-                    accept="video/*"
-                    className="hidden"
-                    onChange={handleVideoSelect}
-                  />
-                </label>
-                {uploadProgress !== null && <Progress value={uploadProgress} />}
-                {errors.video_path && <p className="text-sm text-destructive">{errors.video_path}</p>}
-              </CardContent>
-            </Card>
+            <VideoUploadCard
+              token={token}
+              config={meta.config}
+              fileName={form.video_original_name}
+              error={errors.video_path}
+              onUploaded={handleVideoUploaded}
+              onUploadingChange={setUploadingVideo}
+            />
 
             <Card>
               <CardHeader>
@@ -436,7 +349,7 @@ export function PublicContentFormContent({ token }: { token: string }) {
                   <p className="text-sm text-destructive">{errors.general}</p>
                 )}
 
-                <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                <Button type="submit" size="lg" className="w-full" disabled={submitting || uploadingVideo}>
                   {submitting ? t("common.saving") : t("daily_verse.content.submit_btn")}
                 </Button>
               </CardContent>

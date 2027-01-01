@@ -356,5 +356,21 @@
     "delete": "Eliminar",
     "delete_title": "Eliminar comentario",
     "delete_message": "El comentario se eliminará y dejará de mostrarse en la app. ¿Deseas continuar?"
+  },
+  "upload": {
+    "retry": "Reintentar desde el {progress}%",
+    "status": {
+      "uploading": "Subiendo video… {progress}%",
+      "waiting_connection": "Sin conexión. Continuaremos desde el {progress}% cuando vuelva.",
+      "retrying": "Se perdió la conexión. Reintentando desde el {progress}%…",
+      "finishing": "Terminando de procesar la subida…"
+    },
+    "errors": {
+      "network": "La conexión se interrumpió varias veces. Toca reintentar para continuar donde quedó o cambia a una red Wi-Fi.",
+      "stalled": "La conexión está demasiado lenta. Toca reintentar para continuar donde quedó o cambia a una red Wi-Fi.",
+      "http": "El almacenamiento rechazó el video. Vuelve a intentarlo.",
+      "file_unreadable": "El teléfono no pudo leer el video. Si está en la nube, descárgalo primero y vuelve a seleccionarlo.",
+      "unknown": "No se pudo subir el video. Vuelve a intentarlo."
+    }
   }
 }

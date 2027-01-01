@@ -6,6 +6,11 @@ import type {
   PublicRespondData,
   SubmitDailyVerseContentInput,
 } from "../types";
+import type {
+  MultipartUploadData,
+  PresignVideoInput,
+  VideoUploadFailureInput,
+} from "../types/video-upload";
 import type { ApiResource } from "@/types/Api";
 
 class DailyVersePublicLinksApi extends BaseApi {
@@ -44,6 +49,34 @@ class DailyVersePublicLinksApi extends BaseApi {
     payload: { extension: string; mime_type: string; size_bytes: number },
   ): Promise<{ data: PresignedUploadData }> {
     return this.request(`/content/${token}/presign-upload`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async startMultipartUpload(token: string, payload: PresignVideoInput): Promise<{ data: MultipartUploadData }> {
+    return this.request(`/content/${token}/multipart-upload`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async resumeMultipartUpload(token: string, upload_token: string): Promise<{ data: MultipartUploadData }> {
+    return this.request(`/content/${token}/multipart-upload/resume`, {
+      method: "POST",
+      body: JSON.stringify({ upload_token }),
+    });
+  }
+
+  async completeMultipartUpload(token: string, upload_token: string): Promise<{ data: { path: string } }> {
+    return this.request(`/content/${token}/multipart-upload/complete`, {
+      method: "POST",
+      body: JSON.stringify({ upload_token }),
+    });
+  }
+
+  async reportUploadFailure(token: string, payload: VideoUploadFailureInput): Promise<void> {
+    await this.request(`/content/${token}/upload-failures`, {
       method: "POST",
       body: JSON.stringify(payload),
     });
