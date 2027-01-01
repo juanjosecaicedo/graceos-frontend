@@ -53,7 +53,7 @@ export function ChatMessageBubble({
 
       <div className="flex flex-wrap items-end justify-end gap-x-2.5">
         {message.poll ? <ChatPollCard message={message} poll={message.poll} /> : message.body ? (
-          <ChatFormattedText text={message.body} className="mr-auto text-[15px] leading-relaxed" />
+          <ChatFormattedText text={message.body} mentions={message.mentions} className="mr-auto text-[15px] leading-relaxed" />
         ) : null}
         <ChatMessageMeta message={message} isMine={isMine} />
       </div>

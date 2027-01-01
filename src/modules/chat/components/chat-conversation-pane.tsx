@@ -17,6 +17,7 @@ import { useFileDrop } from "../hooks/useFileDrop";
 import { usePendingFiles } from "../hooks/usePendingFiles";
 import { isTeamChannel } from "../utils/conversation-display";
 import { registerOpenConversation } from "../utils/open-conversations";
+import { canMentionIn } from "../utils/mentions";
 import type { ChatMessage, Conversation } from "../types";
 
 interface Props {
@@ -80,7 +81,9 @@ export function ChatConversationPane({ conversation, isOnlineUser, onBack, backC
           onTyping={chat.sendTypingWhisper}
           editing={editing}
           onCancelEdit={() => setEditing(null)}
-          onSaveEdit={(message, body) => editMessage.mutateAsync({ message, body })}
+          onSaveEdit={(message, body, mentions) => editMessage.mutateAsync({ message, body, mentions })}
+          conversationId={conversation.id}
+          canMention={canMentionIn(conversation)}
           disabled={chat.isLoading}
           placeholder={isTeam ? t("chat.team.composer") : undefined}
         />

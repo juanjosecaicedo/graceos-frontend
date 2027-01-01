@@ -1,4 +1,6 @@
+import type { ChatAttachment } from "./attachment";
 import type { ConversationSubject } from "./conversation-subject";
+import type { ChatMention } from "./mention";
 import type { ChatPoll } from "./poll";
 import type { ChatReaction } from "./reaction";
 import type { ChatSticker } from "./sticker";
@@ -13,16 +15,6 @@ export interface ChatUser {
   is_active: boolean;
   last_seen_at?: string | null;
   churches?: Array<{ id: number; name?: string }>;
-}
-
-export interface ChatAttachment {
-  id: number;
-  file_name: string;
-  file_size: number;
-  mime_type: string;
-  file_type: "image" | "document" | "audio";
-  url: string;
-  created_at?: string;
 }
 
 export interface ChatMessageSender {
@@ -50,6 +42,7 @@ export interface SendMessagePayload {
   attachments?: File[];
   reply_to_id?: number;
   sticker_id?: number;
+  mentions?: Pick<ChatMention, "type" | "id">[];
 }
 
 export interface ChatMessage {
@@ -73,10 +66,13 @@ export interface ChatMessage {
   can_edit?: boolean; // texto propio, primeros 15 minutos
   poll?: ChatPoll | null;
   pinned_until?: string | null;
+  mentions?: ChatMention[]; // personas mencionadas con @ (grupos)
   created_at: string;
 }
 
 export type DeleteScope = "everyone" | "me";
+export type { ChatAttachment } from "./attachment";
+export type { ChatMention, MentionablePerson } from "./mention";
 export type { ConversationSubject, ConversationSubjectMeta } from "./conversation-subject";
 export type { ChatSticker, ChatStickerPack, ChatMemberProfile } from "./sticker";
 export type { PresenceUser } from "./presence";
@@ -93,6 +89,7 @@ export interface Conversation {
   church_id?: number | null;
   last_message_at?: string | null;
   unread_count: number;
+  unread_mentions?: number; // sin leer que te mencionan: @ en la lista
   other_user: ChatUser | null;
   latest_message?: ChatMessage | null;
   created_at: string;

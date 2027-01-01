@@ -5,10 +5,10 @@ import { useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { getEcho } from "@/lib/echo";
 import { chatKeys } from "../types/chat-keys";
 import { applyMessageEdit } from "../utils/edited-messages";
-import type { ChatMessage } from "../types";
+import type { ChatMention, ChatMessage } from "../types";
 
 type MsgPages = InfiniteData<{ data: ChatMessage[] }>;
-type EditedPayload = { id?: number; body?: string | null; edited_at?: string | null };
+type EditedPayload = { id?: number; body?: string | null; edited_at?: string | null; mentions?: ChatMention[] };
 
 /**
  * Pone el texto nuevo de los mensajes que otros editan. Solo deja de escuchar:
@@ -26,7 +26,7 @@ export function useEditedMessagesSocket(convId: number | null) {
     const onEdited = (payload: EditedPayload) => {
       if (!payload?.id) return;
       queryClient.setQueryData<MsgPages>(chatKeys.messages(convId), (old) =>
-        applyMessageEdit(old, payload.id!, payload.body ?? "", payload.edited_at ?? null),
+        applyMessageEdit(old, payload.id!, payload.body ?? "", payload.edited_at ?? null, payload.mentions),
       );
       queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
     };

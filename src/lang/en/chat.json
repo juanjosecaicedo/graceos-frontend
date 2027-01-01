@@ -240,5 +240,9 @@
     "pinned": "Message pinned",
     "unpinned": "Message unpinned",
     "failed": "The message could not be pinned"
+  },
+  "mention": {
+    "list": "People to mention",
+    "unread": "You were mentioned"
   }
 }

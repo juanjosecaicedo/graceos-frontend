@@ -62,6 +62,11 @@ export function ConversationListItem({ conversation: conv, isSelected, isOnline,
           <span className={cn("truncate text-[13px]", unreadCount ? "font-semibold text-foreground" : "text-muted-foreground")}>
             {lastMsg ? `${prefix}${isMine && lastMsg.is_deleted ? t("chat.delete.notice_mine") : getMessageExcerpt(lastMsg, t)}` : t(isTeamChannel(conv) ? "chat.team.no_messages" : "chat.list.started_preview")}
           </span>
+          {conv.unread_mentions ? (
+            // Como en WhatsApp: una @ mientras haya sin leer un mensaje que te menciona.
+            <span title={t("chat.mention.unread")} aria-label={t("chat.mention.unread")}
+              className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">@</span>
+          ) : null}
           {unreadCount > 0 ? (
             <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
               {unreadCount}
