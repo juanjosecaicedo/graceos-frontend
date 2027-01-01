@@ -21,7 +21,7 @@ export function DeliveryContent() {
   const { data, isError, refetch } = useDeliveryMethods({ page, per_page: perPage });
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 text-sm">
+    <div className="flex w-full flex-col gap-6 text-sm">
       <header className="flex flex-col gap-2">
         <BackLink href={`/${locale}/event-collections`} label={t("eventCollections.title")} />
         <div className="flex flex-wrap items-end justify-between gap-4">
