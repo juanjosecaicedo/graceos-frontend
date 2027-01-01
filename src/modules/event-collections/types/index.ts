@@ -17,6 +17,13 @@ export interface CollectionAttributes {
   items_count: number;
   sold_out_count: number;
   available_units: number;
+  /** Los miembros apartan productos desde la app. */
+  sells_in_app: boolean;
+  /** Último día para apartar y recoger. */
+  order_deadline: string | null;
+  /** No viene en el listado. */
+  delivery_method_ids?: number[];
+  open_orders_count: number;
   event?: CollectionEvent;
   created_at: string;
   updated_at: string;
@@ -43,6 +50,9 @@ export interface CollectionData {
   event_id: number;
   total_amount: number | null;
   description: string | null;
+  sells_in_app: boolean;
+  order_deadline: string | null;
+  delivery_method_ids: number[];
 }
 
 /** Lo que hay en caja por forma de pago y lo que se registraría al cerrar. */

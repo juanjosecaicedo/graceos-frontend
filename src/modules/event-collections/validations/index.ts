@@ -25,6 +25,13 @@ export const createCollectionSchema = (t: TFn) =>
     name: z.string().trim().min(1, t(key("name_required"))).max(100, t(key("max_100"))),
     total_amount: z.string().regex(/^([1-9]\d{0,11})?$/, t(key("amount_max"))),
     description: z.string().trim().max(1000, t(key("max_1000"))),
+    sells_in_app: z.boolean(),
+    order_deadline: z.string(),
+    delivery_method_ids: z.array(z.number()),
+  }).superRefine(({ sells_in_app, order_deadline, delivery_method_ids }, context) => {
+    if (!sells_in_app) return;
+    if (!order_deadline) context.addIssue({ code: "custom", path: ["order_deadline"], message: t(key("deadline_required")) });
+    if (delivery_method_ids.length === 0) context.addIssue({ code: "custom", path: ["delivery_method_ids"], message: t(key("delivery_required")) });
   });
 
 export const createItemSchema = (t: TFn) =>
@@ -47,17 +54,17 @@ export const createItemSchema = (t: TFn) =>
     });
   });
 
+const partial = z.object({ is_partial: z.boolean(), paid_amount: z.string().regex(/^\d*$/) });
 /** `total`: lo que vale la venta. */
+const isPartialValid = (total: number) => ({ is_partial, paid_amount }: PartialValues) => !is_partial || Number(paid_amount) < total;
+const partialIssue = (t: TFn) => ({ path: ["paid_amount"], message: t(key("partial_max")) });
+
+export const createFulfillSchema = (t: TFn, total: number) =>
+  partial.extend({ payment_method: z.enum(PAYMENT_METHODS) }).refine(isPartialValid(total), partialIssue(t));
+
 export const createCheckoutSchema = (t: TFn, total: number) =>
-  z.object({
-    buyer,
-    payment_method: z.enum(PAYMENT_METHODS),
-    is_partial: z.boolean(),
-    paid_amount: z.string().regex(/^\d*$/),
-  }).superRefine(({ buyer: { member_id, person_name }, is_partial, paid_amount }, context) => {
-    if (!is_partial) return;
-    if (Number(paid_amount) >= total) context.addIssue({ code: "custom", path: ["paid_amount"], message: t(key("partial_max")) });
-    if (!member_id && !person_name) context.addIssue({ code: "custom", path: ["buyer"], message: t(key("debtor_required")) });
+  partial.extend({ buyer, payment_method: z.enum(PAYMENT_METHODS) }).refine(isPartialValid(total), partialIssue(t)).superRefine(({ buyer: { member_id, person_name }, is_partial }, context) => {
+    if (is_partial && !member_id && !person_name) context.addIssue({ code: "custom", path: ["buyer"], message: t(key("debtor_required")) });
   });
 
 /** Un aporte, o un abono cuando hay un saldo que no se puede pasar. */
@@ -78,6 +85,8 @@ export const createMovementSchema = (t: TFn) =>
 export type CollectionFormInput = z.input<ReturnType<typeof createCollectionSchema>>;
 export type CollectionFormValues = z.output<ReturnType<typeof createCollectionSchema>>;
 export type ItemFormValues = z.infer<ReturnType<typeof createItemSchema>>;
+export type PartialValues = z.infer<typeof partial>;
+export type FulfillValues = z.infer<ReturnType<typeof createFulfillSchema>>;
 export type CheckoutValues = z.infer<ReturnType<typeof createCheckoutSchema>>;
 export type PaymentValues = z.infer<ReturnType<typeof createPaymentSchema>>;
 export type MovementValues = z.infer<ReturnType<typeof createMovementSchema>>;

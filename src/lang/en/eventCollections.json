@@ -3,7 +3,89 @@
   "tabs": {
     "sell": "Sell",
     "inventory": "Stock",
-    "activity": "Sales and contributions"
+    "activity": "Sales and contributions",
+    "orders": "Orders"
+  },
+  "delivery": {
+    "title": "Delivery methods",
+    "description": "Where members pick up what they set aside in the app, or how you send it. Each collection chooses which ones it offers.",
+    "new": "New delivery method",
+    "empty": "There are no delivery methods yet. Create one to sell in the app.",
+    "error": "The delivery methods could not be loaded.",
+    "not_found": "This delivery method does not exist or was deleted.",
+    "create_heading": "New delivery method",
+    "edit_heading": "Edit delivery method",
+    "church_help": "Offered by the collections of this church's events.",
+    "type": "How it is handed over",
+    "types": {
+      "pickup": "Pick up at a place",
+      "shipping": "Send to an address"
+    },
+    "name_placeholder": {
+      "pickup": "Church office",
+      "shipping": "Home delivery in town"
+    },
+    "address": "Where to pick it up",
+    "address_placeholder": "4th Street 8-20, by the park",
+    "cost": "Shipping cost",
+    "cost_help": "Added to the total. Leave it empty if it is free.",
+    "instructions": "Instructions for the member",
+    "instructions_placeholder": {
+      "pickup": "Sundays from 8 to 11 a.m., with Diana",
+      "shipping": "Arrives in 2 to 4 days"
+    },
+    "active": "Available",
+    "active_help": "Turn it off to stop offering it. Existing orders do not change.",
+    "inactive": "Not available",
+    "save": "Save delivery method",
+    "free": "free",
+    "shipping_price": "Shipping: {price}",
+    "delete": "Delete delivery method",
+    "delete_title": "Delete this delivery method?",
+    "delete_description": "Collections will stop offering it. Existing orders do not change."
+  },
+  "orders": {
+    "filter_label": "Filter orders",
+    "filters": {
+      "reserved": "To hand over",
+      "fulfilled": "Handed over",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "status": {
+      "fulfilled": "Handed over",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "search": "Search code or person",
+    "no_match": "No order matches the search.",
+    "error": "The orders could not be loaded.",
+    "empty": {
+      "reserved": "There are no orders to hand over.",
+      "fulfilled": "No order has been handed over yet.",
+      "cancelled": "There are no cancelled orders.",
+      "expired": "There are no expired orders."
+    },
+    "place": {
+      "pickup": "Picks up at: {place}",
+      "shipping": "Send to: {place}"
+    },
+    "action": {
+      "pickup": "Hand over",
+      "shipping": "Send"
+    },
+    "fulfill": {
+      "pickup": "Hand over to {person}",
+      "shipping": "Send to {person}"
+    },
+    "confirm": {
+      "pickup": "Register delivery",
+      "shipping": "Register shipment"
+    },
+    "shipping": "Shipping",
+    "cancel_title": "Cancel this order?",
+    "cancel_description": "The units go back to the stock and the member gets a notice in the app.",
+    "cancel_confirm": "Cancel order"
   },
   "date": {
     "today": "Today",
@@ -53,7 +135,9 @@
     "sold_out_one": "1 item sold out",
     "sold_out_many": "{count} items sold out",
     "units_one": "1 unit available",
-    "units_many": "{count} units available"
+    "units_many": "{count} units available",
+    "orders_one": "1 order to hand over",
+    "orders_many": "{count} orders to hand over"
   },
   "detail": {
     "title": "Collection",
@@ -127,6 +211,10 @@
     "initial": "Starting units",
     "sale": "Sale",
     "voided_sale": "Voided sale",
+    "order": "Set aside in the app",
+    "released_order": "Released order",
+    "order_of": "Set aside by {person}",
+    "released_order_of": "Released order from {person}",
     "sale_of": "Sale to {person}",
     "voided_sale_of": "Voided sale to {person}"
   },
@@ -176,6 +264,8 @@
     "description": "Compare these amounts with the money you have. Once closed nothing else can be sold, and the money is registered as an income in Finances.",
     "income": "Income in Finances",
     "pending": "{amount} are still owed. To collect them later you will have to reopen the collection.",
+    "orders_one": "1 order was not handed over. Hand it over or cancel it before closing.",
+    "orders_many": "{count} orders were not handed over. Hand them over or cancel them before closing.",
     "error": "The closing could not be calculated.",
     "closed": "This collection is closed.",
     "closed_on": "Collection closed on {date}.",
@@ -198,6 +288,13 @@
     "goal": "Goal",
     "goal_help": "Shows how much is missing. Going over it does not close the collection.",
     "description": "Description",
+    "sells_in_app": "Sell in the app",
+    "sells_in_app_help": "Members set items aside from the app and pay when they receive them.",
+    "deadline": "Last day to order and pick up",
+    "deadline_help": "What is not picked up by then goes back to the stock. Shipments wait until you send them.",
+    "delivery_event_first": "Choose the event first.",
+    "delivery_none": "The church of this event has no delivery methods yet.",
+    "delivery_new": "Create delivery method (opens another tab)",
     "optional": "(optional)",
     "create": "Create collection",
     "save": "Save changes",
@@ -245,13 +342,23 @@
     "sold": "Sale saved. You received {amount}",
     "paid": "Payment saved: {amount}",
     "voided_sale": "Sale voided. The units went back to the stock",
-    "voided_contribution": "Contribution voided"
+    "voided_contribution": "Contribution voided",
+    "delivery_saved": "Delivery method saved",
+    "delivery_deleted": "Delivery method deleted",
+    "order_fulfilled": "Delivery registered",
+    "order_cancelled": "Order cancelled. The units went back to the stock"
   },
   "validation": {
     "event_required": "Choose an event.",
     "name_required": "Write a name.",
     "max_50": "50 characters at most.",
     "max_100": "100 characters at most.",
+    "church_required": "Choose a church.",
+    "address_required": "Write where to pick it up.",
+    "deadline_required": "Choose the last day.",
+    "delivery_required": "Choose at least one delivery method.",
+    "max_255": "255 characters at most.",
+    "max_500": "500 characters at most.",
     "max_1000": "1,000 characters at most.",
     "amount_required": "Write the amount.",
     "amount_max": "The amount is too high.",

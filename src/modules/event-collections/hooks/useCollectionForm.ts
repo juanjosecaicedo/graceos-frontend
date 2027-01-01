@@ -13,6 +13,9 @@ const toValues = (collection?: CollectionAttributes): CollectionFormInput => ({
   name: collection?.name ?? "",
   total_amount: collection?.total_amount ? String(Math.round(collection.total_amount)) : "",
   description: collection?.description ?? "",
+  sells_in_app: collection?.sells_in_app ?? false,
+  order_deadline: collection?.order_deadline ?? "",
+  delivery_method_ids: collection?.delivery_method_ids ?? [],
 });
 
 export function useCollectionForm(collection?: CollectionResource) {
@@ -25,8 +28,14 @@ export function useCollectionForm(collection?: CollectionResource) {
   });
   useFreshForm(form, () => toValues(collection?.attributes), collection?.attributes.updated_at);
 
-  const submit = form.handleSubmit(async ({ event_id, name, total_amount, description }) => {
-    const data = { event_id: event_id!, name, total_amount: total_amount ? Number(total_amount) : null, description: description || null };
+  const submit = form.handleSubmit(async ({ event_id, total_amount, description, order_deadline, ...values }) => {
+    const data = {
+      ...values,
+      event_id: event_id!,
+      total_amount: total_amount ? Number(total_amount) : null,
+      description: description || null,
+      order_deadline: order_deadline || null,
+    };
     try {
       const saved = collection ? await update.mutateAsync({ id: collection.id, data }) : await create.mutateAsync(data);
       router.push(`/${locale}/event-collections/${saved.data.id}`);

@@ -8,6 +8,7 @@ import { BackLink } from "@/modules/sermons/components/back-link";
 import { TextField } from "@/modules/sermons/components/form/text-field";
 import { useCollectionForm } from "../../hooks/useCollectionForm";
 import type { CollectionResource } from "../../types";
+import { AppSales } from "./app-sales";
 import { EventPicker } from "./event-picker";
 import { FormBar } from "./form-bar";
 import { MoneyField } from "./money-field";
@@ -15,7 +16,7 @@ import { MoneyField } from "./money-field";
 export function CollectionForm({ collection }: { collection?: CollectionResource }) {
   const { t, locale } = useTranslation();
   const eventId = useId();
-  const { form: { control, formState: { errors, isSubmitting } }, submit } = useCollectionForm(collection);
+  const { form: { control, setValue, formState: { errors, isSubmitting } }, submit } = useCollectionForm(collection);
   const list = `/${locale}/event-collections`;
 
   return (
@@ -28,13 +29,18 @@ export function CollectionForm({ collection }: { collection?: CollectionResource
         <Controller control={control} name="event_id" render={({ field, fieldState: { invalid, error } }) => (
           <Field data-invalid={invalid} className="gap-2">
             <FieldLabel htmlFor={eventId} className="font-semibold">{t("eventCollections.form.event")}</FieldLabel>
-            <EventPicker id={eventId} ref={field.ref} aria-invalid={invalid} value={field.value} onChange={field.onChange} />
+            <EventPicker id={eventId} ref={field.ref} aria-invalid={invalid} value={field.value} onChange={(id) => {
+              field.onChange(id);
+              // Otro evento puede ser de otra iglesia, con otras entregas.
+              setValue("delivery_method_ids", []);
+            }} />
             {invalid && <FieldError errors={[error]} />}
           </Field>
         )} />
         <TextField control={control} name="name" label={t("eventCollections.form.name")} placeholder={t("eventCollections.form.name_placeholder")} />
         <MoneyField control={control} name="total_amount" isOptional label={t("eventCollections.form.goal")} help={t("eventCollections.form.goal_help")} className="sm:max-w-72" />
         <TextField control={control} name="description" isOptional rows={3} label={t("eventCollections.form.description")} />
+        <AppSales control={control} />
       </div>
       <FormBar
         label={t(collection ? "eventCollections.form.save" : "eventCollections.form.create")}

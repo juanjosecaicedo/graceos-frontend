@@ -46,7 +46,7 @@ export interface ItemData {
 /** Motivos que elige una persona; los demás los pone el sistema. */
 export const MANUAL_REASONS = ["restock", "damaged", "gifted", "lost", "correction"] as const;
 export type ManualReason = (typeof MANUAL_REASONS)[number];
-export type MovementReason = ManualReason | "initial" | "sale" | "voided_sale";
+export type MovementReason = ManualReason | "initial" | "sale" | "voided_sale" | "order" | "released_order";
 
 export interface MovementAttributes {
   variant_id: number;

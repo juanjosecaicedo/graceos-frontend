@@ -12,7 +12,7 @@ export function CollectionRow({ collection }: { collection: CollectionResource }
   const { t, locale } = useTranslation();
   const { canCreate } = useCollectionAccess(collection);
   const { attributes } = collection;
-  const { name, event, pending_amount, items_count, sold_out_count, available_units } = attributes;
+  const { name, event, pending_amount, items_count, sold_out_count, available_units, open_orders_count } = attributes;
   const action = t(canCreate && items_count > 0 ? "eventCollections.list.sell" : "eventCollections.list.view");
 
   const stock = () => {
@@ -33,6 +33,7 @@ export function CollectionRow({ collection }: { collection: CollectionResource }
           ? <p className="font-medium text-amber-700 tabular-nums dark:text-amber-400">{t("eventCollections.list.pending", { amount: formatMoney(pending_amount, locale) })}</p>
           : <p className="font-medium">{t("eventCollections.list.nothing_pending")}</p>}
         <p className="text-muted-foreground">{stock()}</p>
+        {open_orders_count > 0 && <p className="font-medium">{open_orders_count === 1 ? t("eventCollections.list.orders_one") : t("eventCollections.list.orders_many", { count: open_orders_count })}</p>}
       </div>
       <Button asChild variant="outline" className="h-11 w-full px-4 font-semibold sm:w-24">
         <Link href={`/${locale}/event-collections/${collection.id}`} aria-label={`${action}: ${name}`}>{action}</Link>
