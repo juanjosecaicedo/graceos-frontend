@@ -3,6 +3,7 @@
 import { useTranslation } from "@/context/i18n-context";
 import UserAvatar from "@/components/user-avatar";
 import { cn } from "cn";
+import { UsersIcon } from "lucide-react";
 import type { MentionablePerson } from "../types";
 
 interface ChatMentionListProps {
@@ -38,8 +39,17 @@ export function ChatMentionList({ people, active, onHover, onPick }: ChatMention
             index === active ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
           )}
         >
-          <UserAvatar name={person.name} avatar={person.avatar} color={person.color} className="size-8" />
-          <span className="min-w-0 truncate font-medium">{person.name}</span>
+          {person.type === "all" ? (
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <UsersIcon className="size-4" aria-hidden />
+            </span>
+          ) : (
+            <UserAvatar name={person.name} avatar={person.avatar} color={person.color} className="size-8" />
+          )}
+          <span className="min-w-0 truncate">
+            <span className="font-medium">{person.type === "all" ? `@${person.name}` : person.name}</span>
+            {person.type === "all" ? <span className="block text-xs text-muted-foreground">{t("chat.mention.all_hint")}</span> : null}
+          </span>
         </button>
       ))}
     </div>

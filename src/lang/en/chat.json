@@ -243,6 +243,7 @@
   },
   "mention": {
     "list": "People to mention",
-    "unread": "You were mentioned"
+    "unread": "You were mentioned",
+    "all_hint": "Notify the whole group"
   }
 }
