@@ -31,7 +31,7 @@ export function TextField<T extends FieldValues>({ control, name, label, isOptio
             {label}{isOptional && <span className="font-normal text-muted-foreground">{t("sermons.form.optional")}</span>}
           </FieldLabel>
           {rows
-            ? <Textarea {...field} {...aria} rows={rows} className="bg-card" />
+            ? <Textarea {...field} {...aria} rows={rows} placeholder={input.placeholder} className="bg-card" />
             : <Input {...field} {...aria} {...input} className="h-11 bg-card" />}
           {invalid && <FieldError id={`${id}-error`} errors={[error]} />}
         </Field>

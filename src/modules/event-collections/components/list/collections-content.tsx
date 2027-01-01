@@ -30,7 +30,10 @@ export function CollectionsContent() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 text-sm">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-3xl font-bold tracking-tight">{t("eventCollections.title")}</h1>
-        {!isEmpty && newButton}
+        <div className="flex w-full flex-wrap gap-2.5 sm:w-auto">
+          <Button asChild variant="outline" className="h-11 w-full px-4 font-semibold sm:w-auto"><Link href={`/${locale}/event-collections/delivery`}>{t("eventCollections.delivery.title")}</Link></Button>
+          {!isEmpty && newButton}
+        </div>
       </header>
       {isEmpty && (
         <section className="flex max-w-md flex-col items-start gap-3 py-8">

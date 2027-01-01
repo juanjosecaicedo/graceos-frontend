@@ -16,6 +16,7 @@ export function CloseDialog({ collection, open, onClose }: { collection: Collect
   const { t } = useTranslation();
   const { data, isError, refetch } = useCollectionStats(collection.id, open);
   const { toggle } = useCollectionMutations();
+  const { open_orders_count } = collection.attributes;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -27,11 +28,16 @@ export function CloseDialog({ collection, open, onClose }: { collection: Collect
         {data ? <Summary stats={data} /> : isError
           ? <LoadError message={t("eventCollections.close.error")} onRetry={() => refetch()} />
           : <Skeleton className="h-32 rounded-lg" />}
+        {open_orders_count > 0 && (
+          <p className="text-sm font-medium text-pretty text-amber-700 dark:text-amber-400">
+            {open_orders_count === 1 ? t("eventCollections.close.orders_one") : t("eventCollections.close.orders_many", { count: open_orders_count })}
+          </p>
+        )}
         <div className="flex flex-wrap justify-end gap-2.5">
           <Button variant="outline" className="h-11 flex-1 sm:flex-none" onClick={onClose}>{t("eventCollections.actions.cancel")}</Button>
           <Button
             className="h-11 flex-1 font-semibold sm:flex-none"
-            disabled={!data || toggle.isPending}
+            disabled={!data || open_orders_count > 0 || toggle.isPending}
             onClick={() => toggle.mutate({ id: collection.id, close: true }, { onSuccess: onClose })}
           >
             {toggle.isPending && <Spinner />}{t("eventCollections.close.action")}

@@ -1,5 +1,6 @@
 import type { CollectionFilters } from "./index";
 import type { ActivityFilters } from "./money";
+import type { OrderFilters } from "./orders";
 
 const ALL = "event-collections";
 
@@ -13,5 +14,6 @@ export const collectionKeys = {
   statistics: (id: string) => [ALL, "detail", id, "statistics"] as const,
   items: (id: string) => [ALL, "detail", id, "items"] as const,
   movements: (id: string) => [ALL, "detail", id, "movements"] as const,
+  orders: (id: string, filters: OrderFilters) => [ALL, "detail", id, "orders", filters] as const,
   activity: (id: string, filters: ActivityFilters) => [ALL, "detail", id, "activity", filters] as const,
 };

@@ -3,7 +3,89 @@
   "tabs": {
     "sell": "Vender",
     "inventory": "Inventario",
-    "activity": "Ventas y aportes"
+    "activity": "Ventas y aportes",
+    "orders": "Apartados"
+  },
+  "delivery": {
+    "title": "Formas de entrega",
+    "description": "Dónde recogen los miembros lo que apartan en la app, o cómo se lo envías. Cada recaudo elige cuáles ofrece.",
+    "new": "Nueva forma de entrega",
+    "empty": "Aún no hay formas de entrega. Crea una para poder vender en la app.",
+    "error": "No se pudieron cargar las formas de entrega.",
+    "not_found": "Esta forma de entrega no existe o fue eliminada.",
+    "create_heading": "Nueva forma de entrega",
+    "edit_heading": "Editar forma de entrega",
+    "church_help": "La ofrecen los recaudos de los eventos de esta iglesia.",
+    "type": "Cómo se entrega",
+    "types": {
+      "pickup": "Recoger en un lugar",
+      "shipping": "Enviar a una dirección"
+    },
+    "name_placeholder": {
+      "pickup": "Oficina de la iglesia",
+      "shipping": "Domicilio en Guachené"
+    },
+    "address": "Dónde se recoge",
+    "address_placeholder": "Carrera 4 # 8-20, junto al parque",
+    "cost": "Costo del envío",
+    "cost_help": "Se suma al total. Vacío si es gratis.",
+    "instructions": "Indicaciones para el miembro",
+    "instructions_placeholder": {
+      "pickup": "Domingos de 8 a 11 a. m., con Diana",
+      "shipping": "Llega entre 2 y 4 días"
+    },
+    "active": "Disponible",
+    "active_help": "Apágala para no ofrecerla. Lo ya apartado no cambia.",
+    "inactive": "No disponible",
+    "save": "Guardar forma de entrega",
+    "free": "gratis",
+    "shipping_price": "Envío: {price}",
+    "delete": "Eliminar forma de entrega",
+    "delete_title": "¿Eliminar esta forma de entrega?",
+    "delete_description": "Los recaudos dejarán de ofrecerla. Lo ya apartado no cambia."
+  },
+  "orders": {
+    "filter_label": "Filtrar apartados",
+    "filters": {
+      "reserved": "Por entregar",
+      "fulfilled": "Entregados",
+      "cancelled": "Cancelados",
+      "expired": "Vencidos"
+    },
+    "status": {
+      "fulfilled": "Entregado",
+      "cancelled": "Cancelado",
+      "expired": "Venció"
+    },
+    "search": "Buscar código o persona",
+    "no_match": "Ningún apartado coincide con la búsqueda.",
+    "error": "No se pudieron cargar los apartados.",
+    "empty": {
+      "reserved": "No hay apartados por entregar.",
+      "fulfilled": "Aún no se ha entregado ningún apartado.",
+      "cancelled": "No hay apartados cancelados.",
+      "expired": "No hay apartados vencidos."
+    },
+    "place": {
+      "pickup": "Recoge en: {place}",
+      "shipping": "Enviar a: {place}"
+    },
+    "action": {
+      "pickup": "Entregar",
+      "shipping": "Enviar"
+    },
+    "fulfill": {
+      "pickup": "Entregar a {person}",
+      "shipping": "Enviar a {person}"
+    },
+    "confirm": {
+      "pickup": "Registrar entrega",
+      "shipping": "Registrar envío"
+    },
+    "shipping": "Envío",
+    "cancel_title": "¿Cancelar este apartado?",
+    "cancel_description": "Las unidades vuelven al inventario y el miembro recibe un aviso en la app.",
+    "cancel_confirm": "Cancelar apartado"
   },
   "date": {
     "today": "Hoy",
@@ -53,7 +135,9 @@
     "sold_out_one": "1 producto agotado",
     "sold_out_many": "{count} productos agotados",
     "units_one": "1 unidad disponible",
-    "units_many": "{count} unidades disponibles"
+    "units_many": "{count} unidades disponibles",
+    "orders_one": "1 apartado por entregar",
+    "orders_many": "{count} apartados por entregar"
   },
   "detail": {
     "title": "Recaudo",
@@ -127,6 +211,10 @@
     "initial": "Unidades iniciales",
     "sale": "Venta",
     "voided_sale": "Venta anulada",
+    "order": "Apartado en la app",
+    "released_order": "Apartado liberado",
+    "order_of": "Apartado de {person}",
+    "released_order_of": "Apartado liberado de {person}",
     "sale_of": "Venta a {person}",
     "voided_sale_of": "Venta anulada de {person}"
   },
@@ -176,6 +264,8 @@
     "description": "Compara estos valores con el dinero que tienes. Al cerrar no se puede vender más, y lo recaudado se registra como un ingreso en Finanzas.",
     "income": "Ingreso en Finanzas",
     "pending": "Quedan {amount} por cobrar. Para cobrarlos después tendrás que abrir de nuevo el recaudo.",
+    "orders_one": "Hay 1 apartado sin entregar. Entrégalo o cancélalo antes de cerrar.",
+    "orders_many": "Hay {count} apartados sin entregar. Entrégalos o cancélalos antes de cerrar.",
     "error": "No se pudo calcular el cierre.",
     "closed": "Este recaudo está cerrado.",
     "closed_on": "Recaudo cerrado el {date}.",
@@ -198,6 +288,13 @@
     "goal": "Meta",
     "goal_help": "Muestra cuánto falta. Pasarla no cierra el recaudo.",
     "description": "Descripción",
+    "sells_in_app": "Vender en la app",
+    "sells_in_app_help": "Los miembros apartan los productos desde la app y pagan al recibirlos.",
+    "deadline": "Último día para apartar y recoger",
+    "deadline_help": "Lo que no se recoja ese día vuelve al inventario. Los envíos esperan hasta que los despaches.",
+    "delivery_event_first": "Elige primero el evento.",
+    "delivery_none": "La iglesia de este evento aún no tiene formas de entrega.",
+    "delivery_new": "Crear forma de entrega (abre otra pestaña)",
     "optional": "(opcional)",
     "create": "Crear recaudo",
     "save": "Guardar cambios",
@@ -245,13 +342,23 @@
     "sold": "Venta guardada. Recibiste {amount}",
     "paid": "Pago guardado: {amount}",
     "voided_sale": "Venta anulada. Las unidades volvieron al inventario",
-    "voided_contribution": "Aporte anulado"
+    "voided_contribution": "Aporte anulado",
+    "delivery_saved": "Forma de entrega guardada",
+    "delivery_deleted": "Forma de entrega eliminada",
+    "order_fulfilled": "Entrega registrada",
+    "order_cancelled": "Apartado cancelado. Las unidades volvieron al inventario"
   },
   "validation": {
     "event_required": "Elige un evento.",
     "name_required": "Escribe un nombre.",
     "max_50": "Máximo 50 caracteres.",
     "max_100": "Máximo 100 caracteres.",
+    "church_required": "Elige una iglesia.",
+    "address_required": "Escribe dónde se recoge.",
+    "deadline_required": "Elige el último día.",
+    "delivery_required": "Elige al menos una forma de entrega.",
+    "max_255": "Máximo 255 caracteres.",
+    "max_500": "Máximo 500 caracteres.",
     "max_1000": "Máximo 1.000 caracteres.",
     "amount_required": "Escribe el valor.",
     "amount_max": "El valor es demasiado alto.",
