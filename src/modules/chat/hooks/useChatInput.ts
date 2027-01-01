@@ -3,7 +3,8 @@
 import { useState, useRef, useEffect, type ChangeEvent, type KeyboardEvent } from "react";
 import type { EmojiPickerSelection } from "@/components/reui/emoji-picker";
 import type { PendingFile } from "../utils/pending-files";
-import type { ChatMessage, SendMessagePayload } from "../types";
+import { useMentionPicker } from "./useMentionPicker";
+import type { ChatMessage, MentionablePerson, SendMessagePayload } from "../types";
 
 const MAX_HEIGHT = 160;
 
@@ -15,15 +16,18 @@ interface Options {
   onSendMessage: (payload: SendMessagePayload) => Promise<unknown>;
   onTyping: (isTyping: boolean) => void;
   disabled?: boolean;
+  /** Quienes se pueden mencionar con @ (grupos); vacío en chats de dos. */
+  people?: MentionablePerson[];
 }
 
 export function useChatInput({
-  pendingFiles, removeFiles, replyTo, onCancelReply, onSendMessage, onTyping, disabled,
+  pendingFiles, removeFiles, replyTo, onCancelReply, onSendMessage, onTyping, disabled, people = [],
 }: Options) {
   const [text, setText] = useState("");
   const [isSending, setIsSending] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mentions = useMentionPicker({ text, setText, textareaRef, people });
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -32,9 +36,7 @@ export function useChatInput({
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   }, [text]);
 
-  useEffect(() => {
-    if (replyTo) textareaRef.current?.focus();
-  }, [replyTo]);
+  useEffect(() => { if (replyTo) textareaRef.current?.focus(); }, [replyTo]);
 
   const handleTextChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
@@ -67,7 +69,9 @@ export function useChatInput({
         body: body || undefined,
         attachments: pendingFiles.length ? pendingFiles.map((item) => item.file) : undefined,
         reply_to_id: replyTo?.id,
+        mentions: body ? mentions.mentionsFor(body) : undefined,
       });
+      mentions.setMentions([]);
       removeFiles(pendingFiles.map((item) => item.id));
       onCancelReply();
     } catch {
@@ -79,6 +83,7 @@ export function useChatInput({
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (mentions.handleKeyDown(e)) return;
     if (e.key === "Escape" && replyTo) {
       e.stopPropagation();
       onCancelReply();
@@ -89,7 +94,7 @@ export function useChatInput({
   };
 
   return {
-    text, setText, isSending, canSubmit, textareaRef,
+    text, setText, isSending, canSubmit, textareaRef, mentions,
     handleTextChange, handleEmojiSelect, handleKeyDown, handleSubmit,
   };
 }

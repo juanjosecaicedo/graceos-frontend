@@ -58,6 +58,7 @@ export const chatApi = {
       const formData = new FormData();
       if (payload.body) formData.append("body", payload.body);
       if (payload.reply_to_id) formData.append("reply_to_id", String(payload.reply_to_id));
+      payload.mentions?.forEach((m, i) => { formData.append(`mentions[${i}][type]`, m.type); formData.append(`mentions[${i}][id]`, String(m.id)); });
       for (const file of attachments) formData.append("attachments", file);
       init = { body: formData };
     }

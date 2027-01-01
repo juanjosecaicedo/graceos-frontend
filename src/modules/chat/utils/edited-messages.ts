@@ -1,5 +1,5 @@
 import type { InfiniteData } from "@tanstack/react-query";
-import type { ChatMessage } from "../types";
+import type { ChatMention, ChatMessage } from "../types";
 
 type MsgPages = InfiniteData<{ data: ChatMessage[] }>;
 
@@ -12,12 +12,13 @@ export function canEditNow(message: ChatMessage, now = Date.now()): boolean {
     && now - new Date(message.created_at).getTime() < EDIT_WINDOW_MS;
 }
 
-/** Pone el texto nuevo en el mensaje y en las citas a él. */
+/** Pone el texto nuevo (y sus menciones, si llegan) en el mensaje y en las citas a él. */
 export function applyMessageEdit(
   old: MsgPages | undefined,
   id: number,
   body: string,
   editedAt: string | null,
+  mentions?: ChatMention[],
 ): MsgPages | undefined {
   if (!old?.pages) return old;
   return {
@@ -25,7 +26,7 @@ export function applyMessageEdit(
     pages: old.pages.map((page) => ({
       ...page,
       data: page.data.map((m) => {
-        if (m.id === id) return { ...m, body, edited_at: editedAt };
+        if (m.id === id) return { ...m, body, edited_at: editedAt, ...(mentions ? { mentions } : {}) };
         if (m.reply_to?.id === id) return { ...m, reply_to: { ...m.reply_to, body } };
         return m;
       }),

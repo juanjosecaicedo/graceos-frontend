@@ -6,7 +6,7 @@ import { useTranslation } from "@/context/i18n-context";
 import { editChatMessage } from "../api/chatEditApi";
 import { chatKeys } from "../types/chat-keys";
 import { applyMessageEdit } from "../utils/edited-messages";
-import type { ChatMessage } from "../types";
+import type { ChatMessage, SendMessagePayload } from "../types";
 
 type MsgPages = InfiniteData<{ data: ChatMessage[] }>;
 
@@ -18,8 +18,8 @@ export function useEditChatMessage(conversationId: number) {
 
   return useMutation({
     retry: false,
-    mutationFn: ({ message, body }: { message: ChatMessage; body: string }) =>
-      editChatMessage(conversationId, message.id, body),
+    mutationFn: ({ message, body, mentions }: { message: ChatMessage; body: string; mentions?: SendMessagePayload["mentions"] }) =>
+      editChatMessage(conversationId, message.id, body, mentions),
     onMutate: async ({ message, body }) => {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<MsgPages>(key);
@@ -34,7 +34,7 @@ export function useEditChatMessage(conversationId: number) {
     },
     onSuccess: ({ data }) => {
       queryClient.setQueryData<MsgPages>(key, (old) =>
-        applyMessageEdit(old, data.id, data.body ?? "", data.edited_at ?? null),
+        applyMessageEdit(old, data.id, data.body ?? "", data.edited_at ?? null, data.mentions),
       );
       queryClient.invalidateQueries({ queryKey: chatKeys.conversations() });
     },

@@ -240,5 +240,9 @@
     "pinned": "Mensaje fijado",
     "unpinned": "Mensaje desfijado",
     "failed": "No se pudo fijar el mensaje"
+  },
+  "mention": {
+    "list": "Personas para mencionar",
+    "unread": "Te mencionaron"
   }
 }
