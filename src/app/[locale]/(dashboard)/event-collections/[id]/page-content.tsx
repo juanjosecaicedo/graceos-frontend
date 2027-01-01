@@ -1,31 +1,22 @@
-"use client"
+"use client";
 
-import { use } from "react"
-import { useTranslation } from "@/context/i18n-context"
-import { PERMISSIONS } from "@/lib/permissions"
-import { LayoutPage } from "../../layoutPage"
-import { EventCollectionDetails } from "@/modules/event-collections/components"
+import { use } from "react";
+import { LayoutPage } from "@/app/[locale]/(dashboard)/layoutPage";
+import { useTranslation } from "@/context/i18n-context";
+import { PERMISSIONS } from "@/lib/permissions";
+import { CollectionDetail } from "@/modules/event-collections/components/detail/collection-detail";
 
-export default function EventCollectionPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
-  const { t } = useTranslation()
-  const { id } = use(params)
+export default function EventCollectionPageContent({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { t } = useTranslation();
 
   return (
     <LayoutPage
       permission_view={PERMISSIONS.EVENT_COLLECTIONS.VIEW}
-      breadcrumbs={[
-        {
-          label: t("eventCollections.page.breadcrumbs"),
-          href: "/event-collections",
-        },
-        { label: t("eventCollections.page.detail_breadcrumb") },
-      ]}
+      breadcrumbs={[{ label: t("eventCollections.title"), href: "/event-collections" }, { label: t("eventCollections.detail.title") }]}
+      hideHeader
     >
-      <EventCollectionDetails id={parseInt(id)} />
+      <CollectionDetail id={id} />
     </LayoutPage>
-  )
+  );
 }
