@@ -243,6 +243,7 @@
   },
   "mention": {
     "list": "Personas para mencionar",
-    "unread": "Te mencionaron"
+    "unread": "Te mencionaron",
+    "all_hint": "Avisar a todo el grupo"
   }
 }
